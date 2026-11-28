@@ -70,13 +70,13 @@ Words that are also something else stay words: sv `andra` and no `andre` (also "
 | es | `$1,234.56` | `1 coma 234 dólares 56` | `1234 coma 56 dólares` |
 | en | `1.234,56` | `1 point 23456` | `1234 point 56` |
 
-Every other output is the same as `gladia-3`, except where a digit collapse glued two numbers that other steps left side by side (`12 Millionen` → `12 1000000` instead of `121000000`; `5 + 5` → `5 5` instead of `55`).
+Apart from the changes below, every other output is the same as `gladia-3`, except where a digit collapse glued two numbers that other steps left side by side (`12 Millionen` → `12 1000000` instead of `121000000`; `5 + 5` → `5 5` instead of `55`).
 
 #### Codes, capitals and Roman numerals
 
 - A word in capitals is a word: it is lowercased like any other, never spelled out letter by letter, so `NASA`, `Nasa` and `nasa` meet, and a text in capitals reads as the same text in small letters (`I AM HERE` → `i am here`). An acronym written with periods is one word too, whatever its length (`S.N.C.F.` → `sncf`, `U.S.` → `us`).
 - A token that mixes letters and digits is split where letters meet digits, and only there, whatever the case of its letters: `5km` and `5 km` → `5 km`, `1min30` → `1 min 30`, `covid19` → `covid 19`, `MP3` and `mp3` → `mp 3`, `AF447` and `AF 447` → `af 447`. A code whose letters and digits alternate stays spelled out (`A1B2` → `a 1 b 2`). Ordinals, fractions (`2½`) and e-mail addresses are left whole.
-- A Roman numeral is read only in capitals, from `II` to `MMMCMXCIX` (`Louis XIV` → `louis 14`, `el siglo XXI` → `el siglo 21`, `Super Bowl LVIII` → `super bowl 58`, fr `XXe` → `20e`, ro `XX-lea` as `20-lea`), so a word in small letters is never a numeral (da `vi`, cs `v`). A single letter is a numeral only after a name (`Louis V`, `Charles X`, fr `François Ier`), never `I` on its own; a numeral of two or three letters that holds `L`, `C`, `D` or `M` is an acronym (`CD`, `DC`, `CV`, `XL`, `MIX`); a two-letter numeral next to a word in capitals is a word (`VI GÅR HJEM`).
+- A Roman numeral is read only in capitals, from `II` to `MMMCMXCIX` (`Louis XIV` → `louis 14`, `el siglo XXI` → `el siglo 21`, `Super Bowl LVIII` → `super bowl 58`, fr `XXe` → `20e`, ro `XX-lea` as `20-lea`), so a word in small letters is never a numeral (da `vi`, cs `v`). A single letter is a numeral only after a name that does not start the sentence (`under Louis V`, `roi Charles X`, fr `le roi François Ier`), never `I` on its own nor a letter before a hyphen (`X-ray`, ro `V-am`); a numeral of two or three letters that holds `L`, `C`, `D` or `M` is an acronym (`CD`, `DC`, `CV`, `XL`, `MIX`); a two-letter numeral next to a word in capitals is a word (`VI GÅR HJEM`).
 - `v` is glued to a number only when the number has a dot, as a version (`v 2.0` → `v2 point 0`); otherwise it is a word (cs `v 5 hodin`, `2 v 2`).
 
 | Language | Input | `gladia-3` | `gladia-4` |

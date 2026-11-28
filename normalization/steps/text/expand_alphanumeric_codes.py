@@ -88,8 +88,8 @@ class ExpandAlphanumericCodesKeepingDigitRunsStep(TextStep):
     expand_alphanumeric_codes spaces out every letter of a code and of a word in
     capitals ('5km' -> '5 K M', 'NASA' -> 'N A S A').
 
-    Letters of a script written without spaces (Chinese, Japanese, Korean, Thai...)
-    are left as they are, and so are ordinals of ``operators.config.ordinal_suffixes``
+    Only Latin, Greek and Cyrillic letters are split from their digits: a token with
+    a letter of another script (Japanese 'iPhone15を', Arabic) is left as it is, and so are ordinals of ``operators.config.ordinal_suffixes``
     ('1st'), fractions and superscripts ('2½', 'm²'), e-mail addresses and tokens
     holding a protection marker.
     """

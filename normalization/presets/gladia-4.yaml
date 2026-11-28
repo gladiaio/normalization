@@ -70,9 +70,11 @@ stages:
     # Reads numerals in capitals only, up to MMMCMXCIX ("Louis XIV" -> "Louis 14"),
     # where gladia-3's convert_roman_numerals_to_digits reads II to IX in any case
     # (da "vi" -> "6", cs "v" -> "5"). Before the expansion, so a numeral is read as
-    # its digits are (ro "XX-lea" as "20-lea"), and before protect_digit_ordinals'
-    # 2nd run, which holds the ordinal it writes (fr "XXe" -> "20e").
+    # its digits are (ro "XX-lea" as "20-lea", fr "XXe" as "20e").
     - convert_uppercase_roman_numerals_to_digits
+    # Holds the ordinals it writes (de "XX. Jahrhundert" -> "20."), before
+    # protect_number_separators_keeping_numbers_apart reads "20." as a sentence end.
+    - protect_digit_ordinals # 2nd run
     # Holds the ordinals the expansion reads (da "første") as placeholders.
     - expand_written_numbers_to_digits_protecting_ordinals
     # fold_spelled_ordinals runs after the expansion, so a compound the expansion
@@ -89,10 +91,10 @@ stages:
 
     # --- Phase 5: Code and abbreviation expansion ---
     - expand_www_abbreviation
-    # 2nd run: the ordinals written by the number expansion (fr "5ème", nl "4e",
+    # 3rd run: the ordinals written by the number expansion (fr "5ème", nl "4e",
     # it "3ª"). Before expand_alphanumeric_codes, which would space out "5ème",
     # and remove_diacritics, which turns "º" into "o".
-    - protect_digit_ordinals # 2nd run
+    - protect_digit_ordinals # 3rd run
     # Splits a token only where letters meet digits ("5km" -> "5 km", "AF447" ->
     # "AF 447") and leaves a word in capitals whole ("NASA"), where gladia-3's
     # expand_alphanumeric_codes spaces out every letter ("5 k m", "n a s a").

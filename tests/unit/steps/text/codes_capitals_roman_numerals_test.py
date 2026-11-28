@@ -55,9 +55,13 @@ def test_steps_are_registered(step_cls) -> None:
         ("şey ııı", "şey ııı", "şey 3"),
         ("chapitre ii", "chapitre ii", "chapitre 2"),
         # One letter: V or X after a name only; I never.
-        ("Louis V", "Louis 5", "Louis 5"),
-        ("Charles X", "Charles 10", "Charles X"),
+        ("under Louis V", "under Louis 5", "under Louis 5"),
+        ("roi Charles X", "roi Charles 10", "roi Charles X"),
         ("the V sign", "the V sign", "the 5 sign"),
+        # The first word of a sentence is not a name.
+        ("The V sign", "The V sign", "The 5 sign"),
+        ("Louis V", "Louis V", "Louis 5"),
+        ("An X-ray", "An X-ray", "An X-ray"),
         ("V-am spus", "V-am spus", "5-am spus"),
         ("Then I went", "Then I went", "Then I went"),
         ("Marco. I ragazzi", "Marco. I ragazzi", "Marco. I ragazzi"),
@@ -67,6 +71,7 @@ def test_steps_are_registered(step_cls) -> None:
         ("the MIX", "the MIX", "the MIX"),
         # A two-letter numeral in a text in capitals is a word.
         ("VI GÅR HJEM", "VI GÅR HJEM", "6 GÅR HJEM"),
+        ("VI A TU HERMANO", "VI A TU HERMANO", "6 A TU HERMANO"),
         ("LOUIS XIV", "LOUIS 14", "LOUIS XIV"),
         # Placeholders in capitals are not numerals.
         (f"2{DECIMAL}5", f"2{DECIMAL}5", f"2{DECIMAL}5"),
@@ -84,7 +89,7 @@ def test_convert_uppercase_roman_numerals_to_digits(
     ("text", "expected"),
     [
         ("au XXe siècle", "au 20e siècle"),
-        ("François Ier", "François 1er"),
+        ("le roi François Ier", "le roi François 1er"),
         # A letter suffix after one letter counts after a name only.
         ("Ver de terre", "Ver de terre"),
         ("Marine Le Pen", "Marine Le Pen"),
