@@ -7,7 +7,7 @@ A preset declares which steps run in each stage and in what order.
 | Name | Package path | What it adds |
 | --- | --- | --- |
 | `gladia-3` | `normalization/presets/gladia-3.yaml` | The preset behind Gladia's published WER figures |
-| `gladia-4` | `normalization/presets/gladia-4.yaml` | `gladia-3`, plus digit and spelled ordinals normalized to the same form (`premier` and `1re` → `1er`), separate numbers kept apart (`July 4, 1976` → `july 4 1976`), and symbols, apostrophes and Unicode forms read the same in every spelling (`20 °C` → `20 degres celsius`, `Ankara'da` → `ankarada`) |
+| `gladia-4` | `normalization/presets/gladia-4.yaml` | `gladia-3`, plus digit and spelled ordinals normalized to the same form (`premier` and `1re` → `1er`), separate numbers kept apart (`July 4, 1976` → `july 4 1976`), words in capitals and Roman numerals read as words and numbers (`NASA` → `nasa`, `Louis XIV` → `louis 14`), English contractions, word tables, signs, `and` and amounts of one read as said (`it's been` → `it has been`, `Main St.` → `main street`, `five and six` → `5 and 6`, `one dollar` → `1 dollar`), symbols, apostrophes and Unicode forms read the same in every spelling (`20 °C` → `20 degres celsius`, `Ankara'da` → `ankarada`) |
 
 ```python
 load_pipeline("gladia-3", language="en")
@@ -70,6 +70,62 @@ Words that are also something else stay words: sv `andra` and no `andre` (also "
 | es | `$1,234.56` | `1 coma 234 dólares 56` | `1234 coma 56 dólares` |
 | en | `1.234,56` | `1 point 23456` | `1234 point 56` |
 
+Apart from the changes below, every other output is the same as `gladia-3`, except where a digit collapse glued two numbers that other steps left side by side (`12 Millionen` → `12 1000000` instead of `121000000`; `5 + 5` → `5 5` instead of `55`).
+
+#### Codes, capitals and Roman numerals
+
+- A word in capitals is a word: it is lowercased like any other, never spelled out letter by letter, so `NASA`, `Nasa` and `nasa` meet, and a text in capitals reads as the same text in small letters (`I AM HERE` → `i am here`). An acronym written with periods is one word too, whatever its length (`S.N.C.F.` → `sncf`, `U.S.` → `us`).
+- A token that mixes letters and digits is split where letters meet digits, and only there, whatever the case of its letters: `5km` and `5 km` → `5 km`, `1min30` → `1 min 30`, `covid19` → `covid 19`, `MP3` and `mp3` → `mp 3`, `AF447` and `AF 447` → `af 447`. A code whose letters and digits alternate stays spelled out (`A1B2` → `a 1 b 2`). Ordinals, fractions (`2½`) and e-mail addresses are left whole.
+- A Roman numeral is read only in capitals, from `II` to `MMMCMXCIX`, so a word in small letters is never a numeral (da `vi`, cs `v`). After a numeral noun or a regnal name of the language, it is always read, one letter long too, in a text in capitals too (`chapitre V` → `chapitre 5`, `acte III, scène I`, `Henri V`, `Jean-Paul II`, `WORLD WAR II` → `world war 2`, `KAPITEL VI` → `kapitel 6`). Elsewhere, a numeral of two letters or more made of `I`, `V` and `X` is read (`el siglo XXI` → `el siglo 21`) unless it is a word of the language (es `VI A TU HERMANO`, it `VI HO VISTO`); one holding `L`, `C`, `D` or `M` from four letters (`Super Bowl LVIII` → `super bowl 58`; `CD`, `CV`, `MIX` stay words); a single letter only with an ordinal suffix (`le Ve siècle` → `le 5e siecle`). Any other single letter stays a letter (`Malcolm X`, `vitamin C`, `the letter V`). A numeral is read as its digits are (fr `XXe` as `20e`, ro `XX-lea` as `20-lea`, de `XX.` as `20.`).
+- English leaves chat abbreviations and slang as written when they can be a word, an acronym or a single letter (`500 BC` → `500 bc`, `SOS` → `sos`, `U` → `u`, `the garden shed` → `the garden shed`, `he lets me` → `he lets me`), where `gladia-3` rewrites them (`500 because`, `so is`, `you`, `she would`, `let us`). Contractions and slang that cannot be a word are still expanded (`don't` and `dont` → `do not`, `gonna` → `going to`, `lemme` → `let me`).
+- A regnal number is written the way the language says it, so the numeral and the spoken form meet: as an ordinal in English, German, Dutch, Danish, Swedish and Norwegian (`Henry V`, `Henry the Fifth` and `Henry 5th` → `henry 5th`; de `Ludwig XIV.` and `Ludwig der Vierzehnte` → `ludwig 14.`; sv `Karl XII` and `Karl den tolfte` → `karl 12:e`; da `Christian X` and `Christian den tiende` → `christian 10.`), the article between the name and the ordinal dropped; as an ordinal up to ten and a cardinal above in Spanish, Italian and Portuguese (`Felipe VI` and `Felipe sexto` → `felipe 6º`, `Alfonso XIII` and `Alfonso trece` → `alfonso 13`); as a cardinal except the first in French (`Louis XIV` and `Louis quatorze` → `louis 14`, `François Ier` and `François premier` → `francois 1er`); as a cardinal in Romanian and Finnish (ro `Carol I` and `Carol întâi` → `carol 1`, fi `Kaarle XII` and `Kaarle kahdestoista` → `kaarle 12`). This applies only after a regnal name of the language's list.
+- `v` is glued to a number only when the number has a dot, as a version (`v 2.0` → `v2 point 0`); otherwise it is a word (cs `v 5 hodin`, `2 v 2`).
+
+| Language | Input | `gladia-3` | `gladia-4` |
+| --- | --- | --- | --- |
+| en | `I AM HERE AND IT IS FINE` | `i a m h e r e a n d i t i s f i n e` | `i am here and it is fine` |
+| fr | `la NASA` | `la n a s a` | `la nasa` |
+| fr | `la S.N.C.F.` | `la s n c f` | `la sncf` |
+| pl | `Mam 10km do domu i 10 km do pracy.` | `mam 10 k m do domu i 10 km do pracy` | `mam 10 km do domu i 10 km do pracy` |
+| de | `3mal` | `3 m a l` | `3 mal` |
+| en | `flight AF447` | `flight a f 447` | `flight af 447` |
+| fr | `Louis XIV` | `louis x i v` | `louis 14` |
+| es | `el siglo XXI` | `el siglo x x i` | `el siglo 21` |
+| fr | `chapitre V` | `chapitre 5` | `chapitre 5` |
+| en | `WORLD WAR II` | `w o r l d w a r 2` | `world war 2` |
+| en | `Malcolm X` | `malcolm x` | `malcolm x` |
+| en | `Henry V` / `Henry the Fifth` | `henry 5` / `henry the 5th` | `henry 5th` / `henry 5th` |
+| es | `Felipe VI` / `Felipe sexto` | `felipe 6` / `felipe sexto` | `felipe 6º` / `felipe 6º` |
+| da | `vi går hjem` | `6 gar hjem` | `vi gar hjem` |
+| cs | `Bydlím v Praze.` | `bydlim 5 praze` | `bydlim v praze` |
+| cs | `v 5 hodin` | `v5 hodin` | `v 5 hodin` |
+| en | `500 BC` | `500 b e c a u s e` | `500 bc` |
+| en | `the garden shed is old` | `the garden she would is old` | `the garden shed is old` |
+
+#### English contractions, tables and numbers
+
+- `'s` is read `has` and `'d` `had` before a participle only those take, so the contracted and the expanded forms meet (`it's been` and `it has been` → `it has been`, `he'd gone` → `he had gone`, `you'd better` → `you had better`). Before any other word they stay `is` and `would` (`it's called`, `it's made of wood`, `I'd need`, `he'd come`). `oclock` reads as `o'clock` (`five oclock` → `5:00`).
+- The word table no longer makes two different words equal: `can't` → `cannot`, never `could not`; `talk`, `solution`, `peoples`, `tonnes`, `pound`, `because` and `telephone` stay as said, and `cuz` meets `because`. `all right` and `alright` meet as `all right`, also before a hyphenated word (`all right-handed`). The one-off phrase entries are gone (`fire fire`).
+- `St` is `saint` before a capitalised name (`St. Paul`, `St.Louis`) and `street` after a capitalised name or a number (`Main St.`, `10 Downing St`, `42nd St`); before a name wins. `Rep`, `Gen`, `Gov`, `Col`, `Hon` and `Pres` are expanded only before a capitalised name (`Gen. Patton` → `general patton`, but `Gen Z`, `a rep`, `.gov` stay). `No.` before a number is `number` (`No. 1` → `number one`). A text without capitals gives nothing to read: `st paul` stays `st paul`.
+- `minus`, `negative` and `positive` before a number stay words (`it is minus two` → `it is minus 2`, `tested positive five days ago` → `tested positive 5 days ago`); `point` before a number is a decimal mark, except after a word that makes it the noun (`at this point two people`, `my point one`, `West Point`): `two point five` → `2 point 5`, and `point five`, `.5`, `0.5` and `zero point five` all give `0 point 5`.
+- `and` joins only the parts of one number (`one hundred and five` → `105`, `two thousand and twelve` → `2012`); between two numbers it stays a word, as typed (`five and six` and `5 and 6` → `5 and 6`, `chapters one, four and seven` → `chapters 1 4 and 7`, `one hundred and two hundred` → `100 and 200`). A number word hyphenated to the next word is read apart from it (`a three-year-old` → `a 3 year old`, `twenty-one-year-old` → `21 year old`).
+- A 1 in a decimal or an amount is a digit, typed or spoken (`one point five` and `1.5` → `1 point 5`; `one dollar`, `1 dollar` and `$1` → `1 dollar`; `one percent` and `1%` → `1 percent`; `£1` → `1 pound`). A number followed by a currency word is an amount, so `5 pound`, `five pounds` and `£5` meet as `5 pounds`, and a scale after a currency amount is read (`$1M`, `$1 million` and `one million dollars` → `1000000 dollars`). A lone 1 is still written `one` (`I have 1 dog` → `i have one dog`, `No. 1` → `number one`).
+
+| Language | Input | `gladia-3` | `gladia-4` |
+| --- | --- | --- | --- |
+| en | `it's been a long day` | `it is been a long day` | `it has been a long day` |
+| en | `he'd gone home` | `he would gone home` | `he had gone home` |
+| en | `five oclock` | `5 of the clock` | `5:00` |
+| en | `I can't swim` | `i could not swim` | `i cannot swim` |
+| en | `we need to talk` | `we need to talked` | `we need to talk` |
+| en | `on Main St.` | `on main saint` | `on main street` |
+| en | `gen z` | `general z` | `gen z` |
+| en | `it is minus two outside` | `it is 2 outside` | `it is minus 2 outside` |
+| en | `at this point two people left` | `at this 2 people left` | `at this point 2 people left` |
+| en | `five and six` | `56` | `5 and 6` |
+| en | `one point five` | `15` | `1 point 5` |
+| en | `I gave him one dollar` | `i gave him one` | `i gave him 1 dollar` |
+| en | `1% of the people` | `one% of the people` | `1 percent of the people` |
 Every other output is the same as `gladia-3`, except where a digit collapse glued two numbers that other steps left side by side (`12 Millionen` → `12 1000000` instead of `121000000`).
 
 #### Symbols, apostrophes and Unicode forms

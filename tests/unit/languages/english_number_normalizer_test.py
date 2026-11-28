@@ -230,3 +230,64 @@ def test_every_number_num2words2_writes_expands_to_its_digits(number: int) -> No
     written = num2words(number, lang="en")
     assert written is not None
     assert _pipeline().normalize(written) == str(number)
+
+
+# gladia-4's switches (#147, #148, #149): off in gladia-3's normalizer.
+_GLADIA_4 = EnglishNumberNormalizer(
+    keep_ordinal_before_number=True,
+    keep_one_in_number_runs=True,
+    keep_sign_and_point_words=True,
+    keep_and_between_numbers=True,
+    keep_one_in_amounts=True,
+    split_hyphens_after_number_words=True,
+)
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("it is minus two outside", "it is minus 2 outside"),
+        ("ten minus three", "10 minus 3"),
+        ("he tested negative two days ago", "he tested negative 2 days ago"),
+        ("he tested positive five days ago", "he tested positive 5 days ago"),
+        ("at this point two people left", "at this point 2 people left"),
+        ("two point five", "2.5"),
+        ("44 point 5", "44.5"),
+        ("five and six", "5 and 6"),
+        ("between five and ten", "between 5 and 10"),
+        ("one hundred and five", "105"),
+        ("two thousand and twelve", "2012"),
+        ("2000 and twelve", "2012"),
+        ("one point five", "1.5"),
+        ("one and a half hours", "1.5 hours"),
+        ("one dollar", "$1"),
+        ("one percent", "1%"),
+        ("one per cent", "1%"),
+        ("1 per cent", "1%"),
+        ("1 dollar", "$1"),
+        ("5 pound", "£5"),
+        ("point five", "0.5"),
+        ("it is .5 of it", "it is 0.5 of it"),
+        ("a good point two", "a good point 2"),
+        ("$1M", "$1000000"),
+        ("$20k", "$20000"),
+        ("I have 1 dog", "I have one dog"),
+        ("a three-year-old child", "a 3 year-old child"),
+        ("an o-ring", "an o-ring"),
+    ],
+)
+def test_gladia_4_switches(text: str, expected: str) -> None:
+    assert _GLADIA_4(text) == expected
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("it is minus two outside", "it is -2 outside"),
+        ("five and six", "56"),
+        ("one dollar", "$one"),
+        ("a three-year-old child", "a three-year-old child"),
+    ],
+)
+def test_gladia_3_normalizer_is_unchanged(text: str, expected: str) -> None:
+    assert EnglishNumberNormalizer()(text) == expected

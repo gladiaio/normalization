@@ -7,6 +7,14 @@ from normalization.languages.norwegian.ordinals import (
     ORDINAL_SUFFIXES,
     SPELLED_ORDINALS,
 )
+from normalization.languages.norwegian.roman_numerals import (
+    NUMERAL_NOUNS,
+    REGNAL_ARTICLES,
+    REGNAL_NAMES,
+    REGNAL_ORDINAL_MAX,
+    REGNAL_SPELLED_ORDINALS,
+    ROMAN_SHAPED_WORDS,
+)
 from normalization.languages.registry import register_language
 
 _NORWEGIAN_DIGIT_WORDS: dict[str, str] = {
@@ -27,6 +35,12 @@ _NORWEGIAN_DIGIT_WORDS: dict[str, str] = {
 }
 
 NORWEGIAN_CONFIG = LanguageConfig(
+    numeral_nouns=NUMERAL_NOUNS,
+    regnal_names=REGNAL_NAMES,
+    roman_shaped_words=ROMAN_SHAPED_WORDS,
+    regnal_ordinal_max=REGNAL_ORDINAL_MAX,
+    regnal_articles=REGNAL_ARTICLES,
+    regnal_spelled_ordinals=REGNAL_SPELLED_ORDINALS,
     code="no",
     roman_numerals_uppercase_only=True,
     expand_all_caps_letter_by_letter=False,
