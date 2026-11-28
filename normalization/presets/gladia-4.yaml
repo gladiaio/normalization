@@ -7,7 +7,7 @@ stages:
     # native digits / separators are visible to every protect and numeric step.
     - apply_character_replacements
     # Hold digit ordinals ("1er", "1.", "1:a") before any step reads their mark:
-    # protect_number_separator_commas would turn da "1. 2" into "1 ¤ 2" -> "12",
+    # protect_number_separators_keeping_numbers_apart would read da "1. 2" as a sentence end,
     # and convert_dots_to_words_in_technical_contexts es "1.er" into "1 punto er".
     - protect_digit_ordinals
 
@@ -19,7 +19,10 @@ stages:
     - protect_time_colon
     - protect_unit_decimal
     - protect_unit_slash
-    - protect_number_separator_commas
+    # Keeps two numbers apart across a comma, a sentence end, a hyphen, a slash,
+    # a colon or an apostrophe ("July 4, 1976", "2-3 days", "05/02/2024"), where
+    # gladia-3's protect_number_separator_commas joins "4, 1976" into "41976".
+    - protect_number_separators_keeping_numbers_apart
 
     # --- Phase 2: Pre-casefold transforms ---
     # These steps rely on original casing (degree symbols, acronyms) or must
@@ -47,10 +50,10 @@ stages:
     - convert_dots_to_words_in_technical_contexts
     # protect_decimal_separator runs here for the first time (decimal patterns
     # only become distinct from thousand-separators after remove_thousand_separators).
-    # protect_number_separator_commas runs a second time to cover any new
-    # comma-separated digit groups exposed by the numeric transforms above.
+    # protect_number_separators_keeping_numbers_apart runs a second time to cover
+    # any new separated digit groups exposed by the numeric transforms above.
     - protect_decimal_separator
-    - protect_number_separator_commas # 2nd run
+    - protect_number_separators_keeping_numbers_apart # 2nd run
     - normalize_punctuation_between_number_words
     - convert_digit_word_sequences_to_digits
 
@@ -67,7 +70,7 @@ stages:
     - protect_decimal_separator # 2nd run
     - protect_phone_plus_symbol # 2nd run
     - protect_email_symbols # 2nd run
-    - protect_number_separator_commas # 3rd run
+    - protect_number_separators_keeping_numbers_apart # 3rd run
 
     # --- Phase 5: Code and abbreviation expansion ---
     # convert_roman_numerals_to_digits must run before expand_alphanumeric_codes
@@ -78,7 +81,9 @@ stages:
     # it "3ª"). Before expand_alphanumeric_codes, which would space out "5ème",
     # and remove_diacritics, which turns "º" into "o".
     - protect_digit_ordinals # 2nd run
-    - expand_alphanumeric_codes
+    # Keeps the digits of a code whole ("80kg" -> "80 k g"), which gladia-3's
+    # expand_alphanumeric_codes spaces out for its digit collapse to join again.
+    - expand_alphanumeric_codes_keeping_digit_runs
 
     # --- Phase 6: Casefold and cleanup ---
     - casefold_text
@@ -110,14 +115,14 @@ stages:
 
     # --- Phase 2: Time and digit collapsing ---
     - format_time_patterns_with_ampm
-    # First digit-collapse pass: collapses within each number-separator-bounded
-    # group independently before the markers are removed.
-    - remove_spaces_between_adjacent_digits
-    - fix_one_word_in_numeric_contexts
-    # Removing markers may join previously separated digit groups; collapse
-    # spaces again immediately after so those groups are merged correctly.
-    - remove_number_separator_markers
-    - remove_spaces_between_adjacent_digits # 2nd run: after marker removal
+    # First digit-collapse pass. remove_spaces_within_digit_sequences joins only
+    # the groups of one number (a dictated sequence, a phone number, a number with
+    # a thousands space), never two numbers side by side ("2020 50", "2 3 days").
+    # Runs first, so a "one" it turns into "1" is in the run of groups that the
+    # collapse reads ("one 620 911 3040"). Sees through the marker glued to a number
+    # ("2:1" -> "2 ¶one" -> "2 ¶1").
+    - fix_one_word_in_numeric_contexts_across_number_separators
+    - remove_spaces_within_digit_sequences
 
     # --- Phase 3: Late restores (must follow digit collapsing) ---
     - restore_phone_plus_symbol
@@ -133,7 +138,7 @@ stages:
     - remove_trailing_period
     # Final digit-collapse pass: late restores above (phone plus, unit slash)
     # can produce new adjacent-digit sequences that need collapsing.
-    - remove_spaces_between_adjacent_digits # 3rd run: after late restores
+    - remove_spaces_within_digit_sequences # 2nd run: after late restores
     # After every digit-collapse pass: turn ¶ list commas into spaces so
     # "sixty, seventy" / "60, 70" stay "60 70" instead of "6070".
     - restore_number_list_commas

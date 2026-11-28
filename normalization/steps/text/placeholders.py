@@ -263,6 +263,90 @@ class ProtectNumberSeparatorCommasStep(TextStep):
         return text
 
 
+# A comma or a sentence end followed by a space, between two numbers
+# ("July 4, 1976", "in 1984. 19 people").
+_RE_PUNCTUATION_BETWEEN_NUMBERS = re.compile(r"(\d)[,;.!?]\s+(?=\d)")
+# Digit groups chained by one kind of hyphen, slash, colon or apostrophe
+# ("2-3", "05/02/2024", "2:1", "5'10", "555-123-4567").
+_RE_SYMBOL_CHAIN = re.compile(r"(?<!\d)\d+(?:\s*[-\u2013\u2014/:']\s*\d+)+")
+_RE_CHAIN_SEPARATOR = re.compile(r"\s*([-\u2013\u2014/:'])\s*")
+_HYPHENS = "-\u2013\u2014"
+_APOSTROPHE = "'"
+# Lengths of the groups of a hyphenated date: year first (2024-05-02) or last
+# (02-05-2024, 02-05-24).
+_YEAR_DIGITS = 4
+_DAY_MONTH_MAX_DIGITS = 2
+_SHORT_YEAR_DIGITS = 2
+_DATE_GROUPS = 3
+# A hyphenated local phone number: 555-1234.
+_LOCAL_PHONE_GROUP_DIGITS = (3, 4)
+# Digits of a thousands group (Swiss 1'000).
+_THOUSANDS_GROUP_DIGITS = 3
+
+
+def _is_hyphenated_date(groups: list[str]) -> bool:
+    if len(groups) != _DATE_GROUPS:
+        return False
+    first, middle, last = (len(g) for g in groups)
+    if middle > _DAY_MONTH_MAX_DIGITS:
+        return False
+    if first == _YEAR_DIGITS:
+        return last <= _DAY_MONTH_MAX_DIGITS
+    return first <= _DAY_MONTH_MAX_DIGITS and last in (_SHORT_YEAR_DIGITS, _YEAR_DIGITS)
+
+
+def _is_one_hyphenated_number(groups: list[str]) -> bool:
+    """A phone number or a code written with hyphens, not a range or a date."""
+    if len(groups) > len(_LOCAL_PHONE_GROUP_DIGITS):
+        return not _is_hyphenated_date(groups)
+    if any(g.startswith("0") for g in groups):
+        return True
+    return tuple(len(g) for g in groups) == _LOCAL_PHONE_GROUP_DIGITS
+
+
+@register_step
+class ProtectNumberSeparatorsKeepingNumbersApartStep(TextStep):
+    """Keep two numbers apart when a separator stands between them.
+
+    A comma or a sentence end followed by a space ("July 4, 1976", "1984. 19"),
+    a hyphen or dash ("2-3 days", "2024-05-02"), a slash ("3/4", "05/02/2024"),
+    a colon ("2:1"; a time such as "10:30" is protected before) and an apostrophe
+    ("5'10") are replaced by the list marker, which the digit collapse never
+    crosses and which is restored as a space at the end. Between the groups of a
+    hyphen, slash, colon or apostrophe chain the marker is glued to the next group
+    ("2 ¶1"), which tells fix_one_word_in_numeric_contexts_across_number_separators
+    that the two sides were digits.
+
+    A number written with hyphens that is a phone number or a code (three groups
+    or more that are not a date, a group with a leading zero, or 555-1234), and a
+    number written with an apostrophe between thousands (1'000), are joined here:
+    their separator is removed.
+
+    Uses TextStep directly: one pass handles several separators, and what a hyphen
+    becomes depends on the whole chain of groups.
+    """
+
+    name = "protect_number_separators_keeping_numbers_apart"
+
+    def __call__(self, text: str, operators: LanguageOperators) -> str:
+        marker = ProtectPlaceholder.NUMBER_LIST_COMMA.value
+        text = _RE_PUNCTUATION_BETWEEN_NUMBERS.sub(rf"\1 {marker} ", text)
+
+        def _mark_chain(match: re.Match) -> str:
+            chain = match.group(0)
+            separators = set(_RE_CHAIN_SEPARATOR.findall(chain))
+            groups = _RE_CHAIN_SEPARATOR.split(chain)[::2]
+            if separators <= set(_HYPHENS) and _is_one_hyphenated_number(groups):
+                return "".join(groups)
+            if separators == {_APOSTROPHE} and all(
+                len(g) == _THOUSANDS_GROUP_DIGITS for g in groups[1:]
+            ):
+                return "".join(groups)
+            return f" {marker}".join(groups)
+
+        return _RE_SYMBOL_CHAIN.sub(_mark_chain, text)
+
+
 @register_step
 class RemoveNumberSeparatorMarkersStep(TextStep):
     """Strip ¤ markers from the text.

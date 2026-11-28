@@ -12,6 +12,8 @@ _PROTECTION_MARKERS = [
     ProtectPlaceholder.PHONE_PLUS.value,
 ]
 
+_RE_DIGIT_RUN_OR_CHARACTER = re.compile(r"\d+|\D")
+
 
 @register_step
 class ExpandAlphanumericCodesStep(TextStep):
@@ -39,9 +41,9 @@ class ExpandAlphanumericCodesStep(TextStep):
             word = match.group(0)
             has_digit = any(c.isdigit() for c in word)
             if word.isupper():
-                return " ".join(word)
+                return self._space_out(word)
             if has_digit:
-                return " ".join(word.upper())
+                return self._space_out(word.upper())
             return word
 
         def _should_process(match: re.Match) -> str:
@@ -70,3 +72,22 @@ class ExpandAlphanumericCodesStep(TextStep):
             return word
 
         return re.sub(r"\b[A-Za-z0-9]{2,}\b", _should_process, text)
+
+    def _space_out(self, word: str) -> str:
+        return " ".join(word)
+
+
+@register_step
+class ExpandAlphanumericCodesKeepingDigitRunsStep(ExpandAlphanumericCodesStep):
+    """Space out uppercase words and alphanumeric codes, keeping each run of digits whole.
+
+    'ABC123' -> 'A B C 123', '80kg' -> '80 K G'. Same as expand_alphanumeric_codes
+    otherwise. That step writes '8 0 K G' and leaves the digits to be joined by
+    remove_spaces_between_adjacent_digits; remove_spaces_within_digit_sequences
+    keeps two groups of digits apart, so the run is kept whole here.
+    """
+
+    name = "expand_alphanumeric_codes_keeping_digit_runs"
+
+    def _space_out(self, word: str) -> str:
+        return " ".join(_RE_DIGIT_RUN_OR_CHARACTER.findall(word))

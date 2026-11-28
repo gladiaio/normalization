@@ -87,6 +87,9 @@ class NormalizationPipeline:
                 "remove_number_separator_markers",
                 "restore_number_list_commas",
             },
+            "protect_number_separators_keeping_numbers_apart": {
+                "restore_number_list_commas",
+            },
             # These write ordinal placeholders (constants.protectors.ordinal_placeholder).
             "fold_spelled_ordinals": {"restore_ordinals"},
             "protect_digit_ordinals": {"restore_ordinals"},
