@@ -60,6 +60,11 @@ FINNISH_REPLACEMENTS_KEEPING_STANDARD_WORDS: dict[str, str] = {
         for word, replacement in FINNISH_REPLACEMENTS.items()
         if word not in _STANDARD_WORDS
     },
+    # gladia-4 keeps "ä" and "ö": a pronoun is written as spelled, so the spoken "mä",
+    # "tää" and "nää" (matched folded, "ma", "taa", "naa") meet "minä", "tämä", "nämä".
+    "ma": "minä",
+    "taa": "tämä",
+    "naa": "nämä",
     # The spoken forms of "olla" for every person "oo" (ole) has: "mä oon" = "minä olen".
     "oon": "olen",
     "oot": "olet",
