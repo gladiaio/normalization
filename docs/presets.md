@@ -145,7 +145,7 @@ Every other output is the same as `gladia-3`, except where a digit collapse glue
 
 | Language | Input | `gladia-3` | `gladia-4` |
 | --- | --- | --- | --- |
-| de | `gemäß § 5 Abs. 2 BGB` | `gemass : 5 abs 2 b g b` | `gemass 5 abs 2 b g b` |
+| de | `gemäß § 5 Abs. 2 BGB` | `gemass : 5 abs 2 b g b` | `gemass 5 abs 2 bgb` |
 | tr | `Türkiye'nin 81 ili` | `turkiye nin 81 ili` | `turkiyenin 81 ili` |
 | uk | `обʼєкт` / `об'єкт` | `обʼєкт` / `об єкт` | `обєкт` |
 | tr | `Irak ve ırak` | `irak ve ırak` | `ırak ve ırak` |
