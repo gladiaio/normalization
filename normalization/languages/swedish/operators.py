@@ -100,6 +100,8 @@ SWEDISH_CONFIG = LanguageConfig(
     canonical_ordinal_suffix=CANONICAL_SUFFIX,
     canonical_ordinal_suffix_by_ending=CANONICAL_SUFFIX_BY_ENDING,
     spelled_ordinals=SPELLED_ORDINALS,
+    # "sånt" and "nåt" fold to "sant" (true) and "nat" (the folded "nät", net).
+    standard_words_matching_folded_keys=frozenset({"sant", "nat"}),
 )
 
 

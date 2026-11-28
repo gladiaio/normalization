@@ -14,6 +14,31 @@ Runs first in the pipeline so that script-level variants (letter forms, native
 digits, vowel marks) are unified before protection, numeric, and symbol steps.
 Skipped when the language does not define ``character_replacements``.
 
+### `apply_folded_sentence_level_replacements_keeping_standard_words`
+
+**Base class:** `TextStep`
+
+Apply multi-word phrase replacements, matching case and accents alike.
+
+Same table as apply_sentence_level_replacements_keeping_standard_words, but a
+phrase matches whatever its case and accents: a phrase written without accents
+matches the accented text (fr "super predateur" matches "super prédateur"), as it
+would once remove_diacritics has run. The text is not folded: only the matched
+phrase is replaced. Applies longest match first. No effect when no table is set.
+
+### `apply_folded_word_replacements_across_words`
+
+**Base class:** `TextStep`
+
+Apply the word-table entries whose key folds to several words.
+
+A key written with a hyphen, a slash or an apostrophe (fr "week-end", da "km/t")
+is split into several words by remove_symbols, so no single token of the word
+stage can match it. Reads the table of
+apply_folded_word_replacements_keeping_standard_words, folded like the text, and
+replaces those keys longest first, between spaces. Runs after the folds of
+text_pre, before the word stage.
+
 ### `apply_sentence_level_replacements`
 
 **Base class:** `TextStep`
@@ -22,6 +47,18 @@ Apply multi-word phrase replacements (e.g. 'good bye' -> 'goodbye').
 
 Reads operators.config.sentence_replacements. Applies longest match first so that more specific phrases take priority over shorter overlapping ones.
 No effect when the dict is empty.
+
+### `apply_sentence_level_replacements_keeping_standard_words`
+
+**Base class:** `TextStep`
+
+Apply multi-word phrase replacements, leaving standard words as they are.
+
+Same as apply_sentence_level_replacements, but reads
+operators.config.sentence_replacements_keeping_standard_words, the table without
+the entries that rewrite a standard word into another word (nl 'checks' ->
+'cheques'). Falls back to operators.config.sentence_replacements when a language
+does not set it. Applies longest match first. No effect when neither is set.
 
 ### `casefold_text`
 
@@ -122,6 +159,17 @@ Expand contractions (it's -> it is, can't -> cannot).
 
 Delegates to operators.expand_contractions().
 
+### `expand_contractions_and_short_forms`
+
+**Base class:** `TextStep`
+
+Expand contractions and the short forms expand_contractions leaves alone.
+
+Same as expand_contractions, plus the short forms written with an apostrophe inside
+or after a word, or glued to a number (nl "zo'n" -> "zo een", "foto's" -> "fotos",
+"14u30" -> "14 uur 30"), so a later step does not split them into stray letters.
+Delegates to operators.expand_contractions_and_short_forms().
+
 ### `expand_written_numbers_to_digits`
 
 **Base class:** `TextStep`
@@ -163,6 +211,18 @@ Convert number words back to digits when adjacent to 'dot' (IPs/versions).
 'zero dot one dot two' -> '0 dot 1 dot 2'.
 Single-character entries (e.g. 'o') are excluded to avoid false positives
 in non-numeric contexts.
+
+### `fix_dot_adjacent_number_words_matching_folded_words`
+
+**Base class:** `TextStep`
+
+Convert number words back to digits next to the dot word, in folded spelling.
+
+Same as fix_dot_adjacent_number_words ('zero dot one' -> '0 dot 1'), which runs
+after remove_diacritics, but with operators.config.digit_words and the dot word
+folded like the text (casefold, symbols, diacritics), so a digit word written with
+an accent matches (fr "deux point zéro" -> "2 point 0"). Single-character digit
+words are skipped, as there.
 
 ### `fix_one_word_in_numeric_contexts`
 
@@ -526,6 +586,22 @@ Restore † placeholder back to /.
 
 ## Word Steps
 
+### `apply_folded_word_replacements_keeping_standard_words`
+
+**Base class:** `WordStep`
+
+Apply single-word replacements written in natural spelling to the folded words.
+
+Same table as apply_word_replacements_keeping_standard_words, with every key and
+value folded like the text before the word stage (casefold, symbols, diacritics):
+a key written with a capital, an accent or a "²" matches (es "núm", da
+"grøntsager", "dB", "m²"), and a value never brings back an accent the text lost
+(es "etcétera" -> "etcetera", da "og så videre" -> "og sa videre"). A key written
+with a dot is an abbreviation read with its dot and is left out, and so is a key
+that folds onto a standard word (sv "sånt" onto "sant"). Keys that fold to
+several words ("week-end") are applied by apply_folded_word_replacements_across_words.
+Skips email tokens.
+
 ### `apply_word_replacements`
 
 **Base class:** `WordStep`
@@ -533,3 +609,15 @@ Restore † placeholder back to /.
 Apply single-word replacements from the language operators.
 
 Skips email tokens. Uses a cached Replacer keyed on the language code.
+
+### `apply_word_replacements_keeping_standard_words`
+
+**Base class:** `WordStep`
+
+Apply single-word replacements, leaving letters and standard words as they are.
+
+Same as apply_word_replacements, but reads
+operators.get_word_replacements_keeping_standard_words(): the table without the
+entries that rewrite a single letter or a standard word into another word (nl 'k' ->
+'ik', 'u' -> 'je'), which a token seen without its context cannot tell apart.
+Skips email tokens.

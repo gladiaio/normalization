@@ -1,5 +1,7 @@
 from . import (
     apply_character_replacements,
+    apply_folded_sentence_level_replacements_keeping_standard_words,
+    apply_folded_word_replacements_across_words,
     apply_sentence_level_replacements,
     apply_sentence_level_replacements_keeping_standard_words,
     casefold_text,
@@ -19,6 +21,7 @@ from . import (
     expand_www_abbreviation,
     fix_ampm_letter_spacing,
     fix_dot_adjacent_number_words,
+    fix_dot_adjacent_number_words_matching_folded_words,
     fix_one_word_in_numeric_contexts,
     fix_version_number_v_prefix,
     fold_spelled_ordinals,
@@ -45,6 +48,8 @@ from . import (
 
 __all__ = [
     "apply_character_replacements",
+    "apply_folded_sentence_level_replacements_keeping_standard_words",
+    "apply_folded_word_replacements_across_words",
     "apply_sentence_level_replacements",
     "apply_sentence_level_replacements_keeping_standard_words",
     "casefold_text",
@@ -64,6 +69,7 @@ __all__ = [
     "expand_written_numbers_to_digits_protecting_ordinals",
     "fix_ampm_letter_spacing",
     "fix_dot_adjacent_number_words",
+    "fix_dot_adjacent_number_words_matching_folded_words",
     "fix_one_word_in_numeric_contexts",
     "fix_version_number_v_prefix",
     "fold_spelled_ordinals",

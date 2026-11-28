@@ -39,7 +39,9 @@ stages:
     - protect_space_separated_letter_spelling
     # gladia-4 reads the replacement tables without the entries that rewrite a letter
     # or a standard word into another word (nl "k" -> "ik", "u" -> "je", "checks").
-    - apply_sentence_level_replacements_keeping_standard_words
+    # A phrase matches whatever its case and accents (fr "super predateur" matches
+    # "super prédateur"), as the text is not folded yet.
+    - apply_folded_sentence_level_replacements_keeping_standard_words
     # Also the short forms expand_contractions splits into stray letters (nl "zo'n",
     # "foto's", "14u30"), before remove_symbols and expand_alphanumeric_codes see them.
     - expand_contractions_and_short_forms
@@ -96,9 +98,15 @@ stages:
     # remove_filler_words runs after casefold so that mixed-case fillers
     # (e.g. "Um", "UH") are matched reliably against the lowercase config list.
     - remove_filler_words
+    # The word table is compiled to the folded spelling of the text (casefold,
+    # symbols, diacritics). Its keys that fold to several words ("week-end", "km/t")
+    # are replaced here, as no single word of the word stage can match them.
+    - apply_folded_word_replacements_across_words
 
   word:
-    - apply_word_replacements_keeping_standard_words
+    # Keys and values folded like the text: "núm", "grøntsager", "dB" and "m²" match,
+    # and a value keeps no accent the text lost ("etcétera" -> "etcetera").
+    - apply_folded_word_replacements_keeping_standard_words
 
   text_post:
     # --- Phase 1: Restore protected symbols and resolve placeholders ---
@@ -109,7 +117,8 @@ stages:
     - restore_unit_decimal_as_word
     # fix_dot_adjacent_number_words must run before restore_decimal_separator
     # so that "zero dot one" → "0 dot 1" is done while "dot" is still a word.
-    - fix_dot_adjacent_number_words
+    # digit_words and the dot word folded like the text (fr "zéro" matches "zero").
+    - fix_dot_adjacent_number_words_matching_folded_words
     - fix_version_number_v_prefix
     - restore_decimal_separator_with_word
     - convert_decimal_periods_to_decimal_word

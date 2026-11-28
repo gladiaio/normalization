@@ -137,3 +137,8 @@ class LanguageConfig:
     Used by apply_character_replacements to unify script-level variants (letter forms,
     native digits, vowel marks) before any other step sees the text.
     None = step is skipped."""
+    standard_words_matching_folded_keys: frozenset[str] | None = None
+    """Standard words that a key of the word table spells once folded (sv 'sant', the
+    folded 'sånt'; 'nat', the folded 'nät'). Folded, the text cannot tell them apart,
+    so apply_folded_word_replacements_keeping_standard_words leaves those keys out.
+    None = no key is left out."""
