@@ -1,0 +1,6 @@
+input,expected
+łaska laska,łaska laska
+Zażółć gęślą jaźń,zażółć gęślą jaźń
+5€ i 5 € i €5 i 5 euro,5 euro i 5 euro i 5 euro i 5 euro
+5 zł,5 złotych
+5 złotych,5 złotych

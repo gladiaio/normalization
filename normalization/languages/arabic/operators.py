@@ -87,6 +87,31 @@ ARABIC_CONFIG = LanguageConfig(
         "£": "جنيه",
         "¥": "ين",
     },
+    # gladia-4's currency words, one form after every number: Arabic says the word in
+    # the singular, the dual or the plural depending on the number and on how it is
+    # spelled, so every form is read as the singular ("خمسة دولارات" -> "5 دولار").
+    currency_words={
+        "USD": ("دولار", "دولار"),
+        "EUR": ("يورو", "يورو"),
+        "GBP": ("جنيه", "جنيه"),
+        "JPY": ("ين", "ين"),
+        "SAR": ("ريال", "ريال"),
+        "AED": ("درهم", "درهم"),
+    },
+    currency_word_variants={
+        "دولارات": "USD",
+        "دولاران": "USD",
+        "دولارين": "USD",
+        "دولارا": "USD",
+        "جنيهات": "GBP",
+        "جنيهان": "GBP",
+        "جنيهين": "GBP",
+        "جنيها": "GBP",
+        "ريالات": "SAR",
+        "ريالا": "SAR",
+        "دراهم": "AED",
+        "درهما": "AED",
+    },
     character_replacements={
         **_HARAKAT,
         **_TATWEEL,
