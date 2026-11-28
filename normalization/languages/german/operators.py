@@ -5,6 +5,7 @@ from normalization.languages.base import LanguageConfig, LanguageOperators
 from normalization.languages.german.clock_times import (
     CLOCK_HOUR_WORDS,
     CLOCK_MINUTES_BEFORE_HOUR,
+    CLOCK_NAMED_HOURS,
     CLOCK_TIME_PREPOSITIONS,
     CLOCK_TIME_WORDS_AFTER,
 )
@@ -39,6 +40,7 @@ GERMAN_CONFIG = LanguageConfig(
     clock_time_prepositions=CLOCK_TIME_PREPOSITIONS,
     clock_time_words_after=CLOCK_TIME_WORDS_AFTER,
     clock_hour_words=CLOCK_HOUR_WORDS,
+    clock_named_hours=CLOCK_NAMED_HOURS,
     clock_minutes_before_hour=CLOCK_MINUTES_BEFORE_HOUR,
     decimal_separator=",",
     decimal_word="komma",

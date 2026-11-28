@@ -3,8 +3,11 @@ import re
 from normalization.languages.base import LanguageConfig, LanguageOperators
 from normalization.languages.portuguese.clitics import merge_hyphenated_clitics
 from normalization.languages.portuguese.clock_times import (
+    CLOCK_FULL_HOUR_CUES,
+    CLOCK_HOUR_NUMBERS,
     CLOCK_HOUR_WORDS,
     CLOCK_MINUTES_AFTER_HOUR,
+    CLOCK_NAMED_HOURS,
     CLOCK_TIME_PREPOSITIONS,
     CLOCK_TIME_WORDS_AFTER,
     CLOCK_TIME_WORDS_BEFORE,
@@ -40,8 +43,11 @@ PORTUGUESE_CONFIG = LanguageConfig(
     code="pt",
     clock_time_words_before=CLOCK_TIME_WORDS_BEFORE,
     clock_time_prepositions=CLOCK_TIME_PREPOSITIONS,
+    clock_full_hour_cues=CLOCK_FULL_HOUR_CUES,
     clock_time_words_after=CLOCK_TIME_WORDS_AFTER,
     clock_hour_words=CLOCK_HOUR_WORDS,
+    clock_hour_numbers=CLOCK_HOUR_NUMBERS,
+    clock_named_hours=CLOCK_NAMED_HOURS,
     clock_minutes_after_hour=CLOCK_MINUTES_AFTER_HOUR,
     decimal_separator=",",
     decimal_word="virgula",

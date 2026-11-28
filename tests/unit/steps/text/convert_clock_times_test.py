@@ -18,13 +18,13 @@ def test_step_is_registered():
 @pytest.mark.parametrize(
     ("language", "text", "expected"),
     [
-        ("de", "12.30 Uhr", "12:30 Uhr"),
-        ("de", "bis 17.45 Uhr", "bis 17:45 Uhr"),
+        ("de", "12.30 Uhr", "12:30"),
+        ("de", "bis 17.45 Uhr", "bis 17:45"),
         ("da", "kl. 19.30", "kl. 19:30"),
         ("it", "alle 15.45", "alle 15:45"),
         ("fr", "il est 14h30", "il est 14:30"),
         ("fr", "quatorze heures trente", "14:30"),
-        ("de", "zwölf Uhr dreißig", "12:30 Uhr"),
+        ("de", "zwölf Uhr dreißig", "12:30"),
         ("nl", "om 14u30", "om 14:30"),
         ("en", "five o clock", "5:00"),
         ("fr", "à huit heures et quart", "à 8:15"),
@@ -39,6 +39,20 @@ def test_step_is_registered():
         ("en", "half past one", "1:30"),
         ("de", "um halb eins", "um 12:30"),
         ("fr", "à deux heures et demie", "à 2:30"),
+        # A whole hour after a preposition or a cue, with an hour word or alone
+        # after a full-hour cue; named hours after a preposition.
+        ("fr", "à 8 heures", "à 8:00"),
+        ("fr", "à 8h", "à 8:00"),
+        ("de", "um acht Uhr", "um 8:00"),
+        ("de", "um 8.00", "um 8:00"),
+        ("es", "a las ocho", "a las 8:00"),
+        ("es", "a la una y media", "a la 1:30"),
+        ("it", "alle otto", "alle 8:00"),
+        ("da", "klokken otte", "klokken 8:00"),
+        ("en", "at eight o'clock", "at 8:00"),
+        ("fr", "à midi", "à 12:00"),
+        ("fr", "à midi et demi", "à 12:30"),
+        ("en", "by midnight", "by 0:00"),
     ],
 )
 def test_clock_times_are_read(language: str, text: str, expected: str):
@@ -70,6 +84,12 @@ def test_clock_times_are_read(language: str, text: str, expected: str):
         ("fr", "à quatre vingt pour cent"),
         # A percent word after a time is an amount.
         ("da", "klokken 5.25 procent"),
+        # Without a preposition, an hour word may be a duration; a named hour is
+        # a word.
+        ("fr", "pendant 8 heures"),
+        ("de", "8 Uhr morgens"),
+        ("fr", "le Midi"),
+        ("fr", "à une amie"),
         # A lone hour word may be a duration.
         ("fr", "pendant 8 heures"),
         # A one-word phrase needs a clock time word.

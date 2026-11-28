@@ -140,13 +140,26 @@ class LanguageConfig:
     spoken minutes with a fixed meaning ("um halb zehn") and a clock hour of 1-12
     with its minutes said as words ("at eight thirty") are read. Read by
     convert_clock_times (gladia-4)."""
+    clock_full_hour_cues: list[str] | None = None
+    """Words after which a bare hour is a whole hour, as typed (es ["a las", "a la"],
+    da ["klokken"]): "a las ocho" -> "a las 8:00". Read by convert_clock_times
+    (gladia-4)."""
     clock_time_words_after: list[str] | None = None
     """Words written right after a clock time, as typed (de ["Uhr"], nl ["uur"]):
-    "12.30 Uhr" is a time. Read by convert_clock_times (gladia-4)."""
-    clock_hour_words: dict[str, str] | None = None
-    """Words written between the hour and the minutes, mapped to the word written
-    after the time ("h" -> "" in French: "14h30" -> "14:30"; "Uhr" -> "Uhr" in German:
-    "12 Uhr 30" -> "12:30 Uhr"). Read by convert_clock_times (gladia-4)."""
+    "12.30 Uhr" is a time, written "12:30" like "12:30". Read by convert_clock_times
+    (gladia-4)."""
+    clock_hour_words: list[str] | None = None
+    """Words written after the hour, before its minutes or alone (fr ["h", "heures"],
+    de ["Uhr"]): "14h30" -> "14:30", "à 8 heures" -> "à 8:00". Alone, only after a
+    clock time word or a preposition ("pendant 8 heures" is a duration). Read by
+    convert_clock_times (gladia-4)."""
+    clock_hour_numbers: dict[str, int] | None = None
+    """Words read as an hour in a clock time only (es {"una": 1}: "a la una"). Read
+    by convert_clock_times (gladia-4)."""
+    clock_named_hours: dict[str, int] | None = None
+    """Names of an hour, read as that whole hour after a clock time word or a
+    preposition only (fr {"midi": 12, "minuit": 0}: "à midi" -> "à 12:00", "le Midi"
+    stays). Read by convert_clock_times (gladia-4)."""
     clock_full_hour_words: list[str] | None = None
     """Words that make the hour before them a full hour ("o clock" in English:
     "five o clock" -> "5:00"). Read by convert_clock_times (gladia-4)."""

@@ -74,10 +74,13 @@ Every other output is the same as `gladia-3`, except where a digit collapse glue
 
 #### Clock times, dates, dots and e-mail addresses
 
-One canonical form per clock time in every language: `H:MM`, the hour without a leading zero and the minutes on two digits. A full hour keeps its `:00` (`8:00`), as `gladia-3` writes `ten o'clock` → `10:00`; a word written after the time stays after it (de `Uhr`, nl `uur`).
+One canonical form per clock time in every language: `H:MM`, the hour without a leading zero and the minutes on two digits. A whole hour keeps its `:00` (`8:00`), as `gladia-3` writes `ten o'clock` → `10:00`; a word written after the time goes (de `12:30 Uhr` → `12:30`, nl `uur`, es `h`), so every written form of one time meets.
+
+- A whole hour after a clock time word or a preposition is one time whatever its form: with an hour word (fr `à 8 heures`, `à 8h`, `à huit heures`; de `um 8 Uhr`, `um acht Uhr`; nl `om 8 uur`; en `at eight o'clock`), with `.00` (`um 8.00`), as `8:00`, or alone after a word that only marks a clock time (es `a las ocho`, `a la una`; it `alle otto`, `all'una`; pt `às oito`; da `klokken otte`; sv `klockan åtta`; no `klokka åtte`; fi `klo 8`) → `8:00`. Without a preposition an hour word stays as typed (`pendant 8 heures`, `8 Stunden`, `8 Uhr morgens`). `en at eight`, with no hour word, is not read.
+- Named hours after a preposition are whole hours: fr `midi`, `minuit`; en `noon`, `midnight`; de `Mitternacht`; nl `middernacht`; es `mediodía`, `medianoche`; it `mezzogiorno`, `mezzanotte`; pt `meio-dia`, `meia-noite` → `12:00`, `0:00` (`à midi et demi` → `à 12:30`). Elsewhere they stay words (`le Midi`).
 
 - An hour of 0-23 and two-digit minutes joined by a dot are a time next to a word that marks a clock time (de `Uhr`; nl `uur`; da `kl.`, `klokken`; sv `klockan`; no `klokka`; fi `klo`; it `alle`; es `las`, `h`; pt `às`), unless an amount follows (`klokken 5.25 procent`). A preposition that also comes before amounts and years (de `um`, `bis`; nl `om`; fr `à`; en `at`) does not make a dotted number a time (`um 2.50 Meter`). Elsewhere a dot before one or two digits that end the number is a decimal in every language (`3.5 Prozent` → `3 komma 5 prozent`, see #53).
-- An hour and minutes around an hour word are a time, digits or words (`14h30`, `14 heures 30`, `quatorze heures trente` → `14:30`; nl `14u30` → `14:30`; de `zwölf Uhr dreißig` → `12:30 uhr`). A lone hour word stays (`8 heures` may be a duration).
+- An hour and minutes around an hour word are a time, digits or words (`14h30`, `14 heures 30`, `quatorze heures trente` → `14:30`; nl `14u30` → `14:30`; de `zwölf Uhr dreißig` → `12:30`).
 - Spoken minutes with a fixed meaning are read: after the hour, next to a clock time word or an hour word (fr `et quart`, `et demie`, `moins le quart`; es `y media`, `y cuarto`, `menos cuarto`; it `e mezza`, `e un quarto`, `meno un quarto`; pt `e meia`, `e um quarto`); before the hour (en `half past`, `quarter past`, `quarter to`; de `viertel nach`, `viertel vor`; nl `kwart over`, `kwart voor`; da, no, sv `kvart over`/`över`, `kvart i`/`på`), and `halb`, `half`, `halv` after a clock time word only (`um halb zehn` → `um 9:30`). An hour and minutes said as words after a clock time word are a time (da `klokken nitten tredive` → `klokken 19:30`); after a preposition, a clock hour of 1-12 only, so a year said in two pairs stays a year (en `at eight thirty` → `at 8:30`, de `ab zwanzig fünfundzwanzig` → `ab 2025`), and en `five o clock` → `5:00`.
 - A number before `am`/`pm` is a time only with an hour of 1-12 and minutes of 00-59 (`in 2020 am I right` keeps its year).
 - Three dotted digit groups that form a valid date (`D.M.YYYY`, `DD.MM.YY`) are a date, kept apart like `24/12/2023`; five or more dotted groups of two digits are a phone number, joined like `06 12 34 56 78`. The dot word is written in domains, file names, IP addresses and versions only: a dotted abbreviation loses its dots (`a.k.a.`, `t.ex.`, `G.m.b.H.`), and two words joined by a dot are a sentence end unless the second is a domain ending or a file extension (`home.Then` → `home then`, `example.com` → `example dot com`).
@@ -85,8 +88,11 @@ One canonical form per clock time in every language: `H:MM`, the hour without a 
 
 | Language | Input | `gladia-3` | `gladia-4` |
 | --- | --- | --- | --- |
-| de | `12.30 Uhr` | `1230 uhr` | `12:30 uhr` |
-| de | `um 09:30 Uhr` | `um 09:30 uhr` | `um 9:30 uhr` |
+| de | `12.30 Uhr` | `1230 uhr` | `12:30` |
+| fr | `à 8 heures` / `à 8h` / `à 8:00` | `a 8 heures` / `a 8 h` / `a 8:00` | `a 8:00` |
+| es | `a las ocho` / `a las 8:00` | `a las 8` / `a las 8:00` | `a las 8:00` |
+| fr | `à midi` | `a midi` | `a 12:00` |
+| de | `um 09:30 Uhr` | `um 09:30 uhr` | `um 9:30` |
 | de | `um halb zehn` | `um halb 10` | `um 9:30` |
 | fr | `il est 14h30` | `il est 14 h 30` | `il est 14:30` |
 | fr | `à huit heures et quart` | `a 8 heures et quart` | `a 8:15` |

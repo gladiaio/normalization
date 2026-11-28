@@ -1,6 +1,7 @@
 from normalization.languages.base import LanguageConfig, LanguageOperators
 from normalization.languages.registry import register_language
 from normalization.languages.swedish.clock_times import (
+    CLOCK_FULL_HOUR_CUES,
     CLOCK_MINUTES_BEFORE_HOUR,
     CLOCK_TIME_WORDS_BEFORE,
 )
@@ -29,6 +30,7 @@ _SWEDISH_DIGIT_WORDS: dict[str, str] = {
 SWEDISH_CONFIG = LanguageConfig(
     code="sv",
     clock_time_words_before=CLOCK_TIME_WORDS_BEFORE,
+    clock_full_hour_cues=CLOCK_FULL_HOUR_CUES,
     clock_minutes_before_hour=CLOCK_MINUTES_BEFORE_HOUR,
     decimal_separator=",",
     decimal_word="komma",

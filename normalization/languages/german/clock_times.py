@@ -4,8 +4,10 @@
 CLOCK_TIME_PREPOSITIONS: list[str] = ["um", "gegen", "ab", "bis"]
 # Words written right after a clock time, as typed.
 CLOCK_TIME_WORDS_AFTER: list[str] = ["Uhr"]
-# Words between the hour and the minutes -> the word written after the time.
-CLOCK_HOUR_WORDS: dict[str, str] = {"Uhr": "Uhr"}
+# Words written after the hour, before its minutes or alone.
+CLOCK_HOUR_WORDS: list[str] = ["Uhr"]
+# Names of an hour, read after a clock time word or a preposition only.
+CLOCK_NAMED_HOURS: dict[str, int] = {"Mitternacht": 0}
 # Spoken minutes said before the hour -> minutes added (negative: taken away).
 CLOCK_MINUTES_BEFORE_HOUR: dict[str, int] = {
     "halb": -30,

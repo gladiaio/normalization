@@ -1,5 +1,6 @@
 from normalization.languages.base import LanguageConfig, LanguageOperators
 from normalization.languages.norwegian.clock_times import (
+    CLOCK_FULL_HOUR_CUES,
     CLOCK_MINUTES_BEFORE_HOUR,
     CLOCK_TIME_WORDS_BEFORE,
 )
@@ -33,6 +34,7 @@ _NORWEGIAN_DIGIT_WORDS: dict[str, str] = {
 NORWEGIAN_CONFIG = LanguageConfig(
     code="no",
     clock_time_words_before=CLOCK_TIME_WORDS_BEFORE,
+    clock_full_hour_cues=CLOCK_FULL_HOUR_CUES,
     clock_minutes_before_hour=CLOCK_MINUTES_BEFORE_HOUR,
     roman_numerals_uppercase_only=True,
     expand_all_caps_letter_by_letter=False,

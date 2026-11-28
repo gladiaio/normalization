@@ -36,8 +36,9 @@ Lowercase all text using str.casefold().
 Write a clock time as the hour, the time colon and two-digit minutes.
 
 One rule for every language, read from its clock time data
-(``clock_time_words_before``, ``clock_time_prepositions``,
-``clock_time_words_after``, ``clock_hour_words``,
+(``clock_time_words_before``, ``clock_time_prepositions``, ``clock_full_hour_cues``,
+``clock_time_words_after``, ``clock_hour_words``, ``clock_hour_numbers``,
+``clock_named_hours``,
 ``clock_full_hour_words``, ``clock_minutes_after_hour``,
 ``clock_minutes_before_hour``):
 
@@ -45,7 +46,7 @@ One rule for every language, read from its clock time data
   marks a clock time ("12.30 Uhr", "kl. 19.30", "alle 15.45"), as "9:30" is; a
   preposition that also comes before amounts ("um 2.50 Meter") is not enough;
 - an hour and minutes around a clock hour word ("14h30", "14 heures 30",
-  "zwölf Uhr dreißig" -> "12:30 Uhr"), digits or words;
+  "zwölf Uhr dreißig" -> "12:30"), digits or words;
 - an hour before a full hour word ("five o clock" -> "5:00");
 - spoken minutes with a fixed meaning: after the hour, next to a clock time word
   or a clock hour word ("a las tres y media" -> "3:30", "huit heures et quart"
@@ -54,11 +55,19 @@ One rule for every language, read from its clock time data
 - an hour and minutes said as words after a clock time word ("klokken nitten
   tredive" -> "19:30"), or a clock hour of 1-12 and its minutes after a
   preposition ("at eight thirty" -> "8:30"; "ab zwanzig fünfundzwanzig" is a
-  year), unless the words read together are another number (fr "quatre vingt").
+  year), unless the words read together are another number (fr "quatre vingt");
+- a whole hour after a clock time word or a preposition: with an hour word
+  ("à 8 heures", "um acht Uhr", "at eight o'clock" -> "8:00"), with ".00"
+  ("um 8.00"), alone after a full-hour cue ("a las ocho", "klokken otte"), or
+  named ("à midi" -> "12:00", "by midnight" -> "0:00").
+
+A word written after a time goes ("12:30 Uhr" -> "12:30"), so every written
+form of one time meets.
 
 Not read: a time followed by an amount's unit (a currency or "%": "um 3.50
-Euro"), an hour or minutes out of range, a lone hour word ("8 heures", which
-may be a duration). Hours and minutes said as words are read with the
+Euro"), an hour or minutes out of range, an hour word without a clock time word
+or a preposition ("pendant 8 heures", which may be a duration), a named hour
+elsewhere ("le Midi"). Hours and minutes said as words are read with the
 language's number expansion. The colon is the time-colon placeholder, which
 restore_time_colon writes back. Runs before every number step.
 

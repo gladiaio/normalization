@@ -1,5 +1,6 @@
 from normalization.languages.base import LanguageConfig, LanguageOperators
 from normalization.languages.danish.clock_times import (
+    CLOCK_FULL_HOUR_CUES,
     CLOCK_MINUTES_BEFORE_HOUR,
     CLOCK_TIME_WORDS_BEFORE,
 )
@@ -27,6 +28,7 @@ _DANISH_DIGIT_WORDS: dict[str, str] = {
 DANISH_CONFIG = LanguageConfig(
     code="da",
     clock_time_words_before=CLOCK_TIME_WORDS_BEFORE,
+    clock_full_hour_cues=CLOCK_FULL_HOUR_CUES,
     clock_minutes_before_hour=CLOCK_MINUTES_BEFORE_HOUR,
     decimal_separator=",",
     decimal_word="komma",
