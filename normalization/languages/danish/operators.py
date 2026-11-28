@@ -111,6 +111,9 @@ DANISH_CONFIG = LanguageConfig(
         "~": "cirka",
         "&": "og",
     },
+    # æ, ø and å are letters of the Danish alphabet: 'hår' (hair) is not 'har' (has).
+    kept_letters="æøå",
+    joined_hyphen_prefixes=["e"],
 )
 
 

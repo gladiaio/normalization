@@ -314,6 +314,24 @@ Format '5 45 p m' -> '5:45 pm' and '545 pm' -> '5:45 pm'.
 Reads operators.config.am_word and operators.config.pm_word.
 No-op when either is None.
 
+### `join_hyphenated_compounds`
+
+**Base class:** `TextStep`
+
+Write a compound that is spelled both with a hyphen and closed in its closed form.
+
+- a prefix of ``operators.config.joined_hyphen_prefixes`` joins the next word across
+  a hyphen ('e-mail' -> 'email', fr 'micro-ondes' -> 'microondes');
+- a compound of ``joined_hyphen_compounds`` written with its hyphen is written closed
+  ('week-end' -> 'weekend', 'good-bye' -> 'goodbye', 'T-shirt' -> 'Tshirt');
+- a suffix of ``joined_gender_suffixes`` joins the word across '*', ':' or '_'
+  (de 'Kund*innen' -> 'Kundinnen').
+
+Any other hyphen between two letters is left to remove_symbols, which writes a
+space: 'well-known' meets 'well known', 'Jean-Pierre' meets 'Jean Pierre', and the
+clitics written with a hyphen (pt 'diga-me', ro 's-a') stay apart. Matched in any
+case, as whole words.
+
 ### `join_words_at_apostrophes`
 
 **Base class:** `TextStep`
@@ -528,11 +546,15 @@ Normalize text by removing diacritics and converting special accented letters to
 
 **Base class:** `TextStep`
 
-Remove the accents of Latin, Greek, Cyrillic, Hebrew and Arabic letters, keep every
-other letter whole, and write the result in composed form (NFC).
+Remove the accents of a letter, keep the letters a language reads as its own, and
+write the result in composed form (NFC).
 
 remove_diacritics, except that:
 
+- the letters of ``operators.config.kept_letters`` are kept whole (de 'schön' is not
+  'schon', da 'hår' is not 'har', vi 'bán' is not 'ban'), after the variants of
+  ``letter_variants`` are mapped to them (ro 'ş' -> 'ș'). The other accents are
+  folded ('café' -> 'cafe').
 - a nonspacing mark is removed only on a Latin, Greek, Cyrillic, Hebrew or Arabic
   letter (accents, niqqud, harakat). In the other scripts it is part of the letter
   and is kept (Hindi "लूना", Bengali "বাংলা", Japanese "です"), and so is the breve
@@ -546,6 +568,20 @@ remove_diacritics, except that:
 **Base class:** `TextStep`
 
 Remove filler words defined in the language config (um, uh, euh, etc.).
+
+### `remove_filler_words_matching_folded_words`
+
+**Base class:** `TextStep`
+
+Remove filler words, matching each word in its fully folded form.
+
+The filler lists are matched against text that remove_diacritics folded, so they
+are written folded (da 'oh' for 'øh'). In a language whose letters
+remove_diacritics_keeping_letters keeps (``config.kept_letters``), a word is a
+filler when its fully folded form is in the list as written, exactly as with
+remove_filler_words after remove_diacritics: da 'øh' is removed, and an entry
+written with a kept letter (no 'nå') still matches nothing. Without kept letters it
+is remove_filler_words.
 
 ### `remove_hash_before_numbers`
 
@@ -810,6 +846,19 @@ Restore ‡ placeholder with the language-specific decimal word.
 
 Restore † placeholder back to /.
 
+### `spell_inserted_words_with_kept_letters`
+
+**Base class:** `TextStep`
+
+Write the words the restore steps insert with the letters the language keeps.
+
+The restore steps write config values that earlier presets wrote folded, after
+remove_diacritics ran (ro decimal word 'virgula'). In gladia-4, where
+remove_diacritics_keeping_letters keeps ro 'ă', a spoken 'virgulă' keeps it too,
+so ``operators.config.inserted_word_spellings`` maps the inserted word to that
+spelling ('3,5' -> '3 virgulă 5', like 'trei virgulă cinci'). Whole words only.
+None = step is skipped.
+
 ## Word Steps
 
 ### `apply_word_replacements`
@@ -819,3 +868,15 @@ Restore † placeholder back to /.
 Apply single-word replacements from the language operators.
 
 Skips email tokens. Uses a cached Replacer keyed on the language code.
+
+### `apply_word_replacements_matching_folded_words`
+
+**Base class:** `WordStep`
+
+Apply single-word replacements, matching each word in its fully folded form.
+
+The word tables are matched against words that remove_diacritics folded. In a
+language whose letters remove_diacritics_keeping_letters keeps
+(``config.kept_letters``), a word is replaced when its fully folded form matches,
+exactly as with apply_word_replacements after remove_diacritics; a word that no
+entry matches keeps its letters. Without kept letters it is apply_word_replacements.

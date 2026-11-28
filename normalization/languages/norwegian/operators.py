@@ -121,6 +121,9 @@ NORWEGIAN_CONFIG = LanguageConfig(
         "~": "cirka",
         "&": "og",
     },
+    # æ, ø and å are letters of the Norwegian alphabet: 'så' is not 'sa'.
+    kept_letters="æøå",
+    joined_hyphen_prefixes=["e"],
 )
 
 

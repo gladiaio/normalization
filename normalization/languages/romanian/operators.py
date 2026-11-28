@@ -89,6 +89,12 @@ ROMANIAN_CONFIG = LanguageConfig(
         "~": "aproximativ",
         "&": "și",
     },
+    # ă, â, î, ș and ț are letters of the Romanian alphabet: 'fată' is not 'fata'.
+    kept_letters="ăâîșț",
+    # The cedilla forms are an older spelling of ș and ț.
+    letter_variants={"ş": "ș", "ţ": "ț"},
+    # The decimal word is written folded above, which gladia-3 reads.
+    inserted_word_spellings={"virgula": "virgulă"},
 )
 
 

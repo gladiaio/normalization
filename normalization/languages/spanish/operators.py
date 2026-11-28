@@ -136,6 +136,7 @@ SPANISH_CONFIG = LanguageConfig(
         "~": "aproximadamente",
         "&": "y",
     },
+    joined_hyphen_prefixes=["e"],
 )
 
 

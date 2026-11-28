@@ -116,6 +116,9 @@ SWEDISH_CONFIG = LanguageConfig(
         "~": "cirka",
         "&": "och",
     },
+    # å, ä and ö are letters of the Swedish alphabet: 'höra' is not 'hora'.
+    kept_letters="åäö",
+    joined_hyphen_prefixes=["e"],
 )
 
 

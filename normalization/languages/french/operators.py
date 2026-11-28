@@ -116,6 +116,21 @@ FRENCH_CONFIG = LanguageConfig(
         "~": "environ",
         "&": "et",
     },
+    joined_hyphen_prefixes=["e", "micro", "co", "anti", "multi", "mini"],
+    joined_hyphen_compounds=[
+        "week-end",
+        "start-up",
+        "t-shirt",
+        "wi-fi",
+        "basket-ball",
+        "volley-ball",
+        "hand-ball",
+        "water-polo",
+        "ping-pong",
+        "cd-rom",
+        "best-seller",
+        "pop-corn",
+    ],
 )
 
 

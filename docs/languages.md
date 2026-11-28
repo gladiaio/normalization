@@ -15,7 +15,11 @@ Pass a language code to `load_pipeline` or `--language`. Unknown codes fall back
 | `nl` | Dutch |
 | `no` | Norwegian |
 | `sv` | Swedish |
-| `tr` | Turkish (`gladia-4` lowers `I` to `ı` and `İ` to `i`; no number words yet) |
+| `tr` | Turkish (`gladia-4` lowers `I` to `ı` and `İ` to `i`, and keeps its letters; no number words yet) |
+| `vi` | Vietnamese (`gladia-4` keeps tones and letters; no number words yet) |
+| `pl` | Polish (`gladia-4` keeps its letters; no number words yet) |
+| `cs` | Czech (`gladia-4` keeps its letters; no number words yet) |
+| `hu` | Hungarian (`gladia-4` keeps its letters; no number words yet) |
 </div>
 
 ## What "language-aware" means

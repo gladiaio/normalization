@@ -8,6 +8,9 @@ TURKISH_CONFIG = LanguageConfig(
     code="tr",
     # Turkish pairs dotless I with ı and dotted İ with i.
     lowercase_letters={"I": "ı", "İ": "i"},
+    # ç ğ ı ö ş ü are letters of the Turkish alphabet: 'ışık' is not 'isik'. The
+    # circumflex (â î û) is an optional accent and is folded: 'kâr' is 'kar'.
+    kept_letters="çğıöşü",
 )
 
 

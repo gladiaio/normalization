@@ -97,6 +97,8 @@ FINNISH_CONFIG = LanguageConfig(
         "~": "noin",
         "&": "ja",
     },
+    # å, ä and ö are letters of the Finnish alphabet: 'päivää' is not 'paivaa'.
+    kept_letters="åäö",
 )
 
 

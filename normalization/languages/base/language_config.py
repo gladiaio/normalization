@@ -162,3 +162,29 @@ class LanguageConfig:
     ``str.casefold()`` (tr {'I': 'ı', 'İ': 'i'}). Read by
     casefold_text_with_language_letters (gladia-4) before it lowers the rest.
     None = ``str.casefold()`` alone."""
+    kept_letters: str | None = None
+    """The lowercase letters with a mark that this language reads as letters of their
+    own, kept whole by remove_diacritics_keeping_letters (gladia-4): da 'æøå',
+    de 'äöü', tr 'çğıöşü'. Every other mark is folded as an accent ('é' -> 'e').
+    None = every accent of a Latin, Greek or Cyrillic letter is folded."""
+    letter_variants: CharacterReplacements | None = None
+    """Lowercase letters written two ways, mapped to the one form
+    remove_diacritics_keeping_letters keeps (ro {'ş': 'ș', 'ţ': 'ț'}: the cedilla
+    forms to the comma forms). None = no mapping."""
+    joined_hyphen_prefixes: list[str] | None = None
+    """Prefixes written both with a hyphen and closed (en 'e', 'co', 'non': 'e-mail'
+    and 'email'), joined to the next word across a hyphen by
+    join_hyphenated_compounds (gladia-4). None = no prefix is joined."""
+    joined_hyphen_compounds: list[str] | None = None
+    """Compounds written both with a hyphen and closed (fr 'week-end', en 'good-bye'),
+    written with their hyphen; join_hyphenated_compounds (gladia-4) writes them closed.
+    None = no compound is joined."""
+    joined_gender_suffixes: list[str] | None = None
+    """Suffixes of a gender-inclusive form, joined to the word across '*', ':' or '_'
+    (de 'innen', 'in': 'Kund*innen' -> 'Kundinnen') by join_hyphenated_compounds
+    (gladia-4). None = those signs are left to remove_symbols."""
+    inserted_word_spellings: dict[str, str] | None = None
+    """Words that the steps after remove_diacritics_keeping_letters insert from a config
+    value written folded (ro decimal word 'virgula'), mapped to their spelling with the
+    language's kept letters ('virgulă'), so a typed '3,5' meets a spoken 'trei virgulă
+    cinci'. Applied by spell_inserted_words_with_kept_letters (gladia-4). None = none."""

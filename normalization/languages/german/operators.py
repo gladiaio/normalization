@@ -104,6 +104,17 @@ GERMAN_CONFIG = LanguageConfig(
         "~": "etwa",
         "&": "und",
     },
+    # ä, ö and ü are letters of their own: 'schön' is not 'schon'. ß is lowered to 'ss'.
+    kept_letters="äöü",
+    joined_hyphen_prefixes=["e"],
+    joined_hyphen_compounds=[
+        "make-up",
+        "start-up",
+        "t-shirt",
+        "check-in",
+        "log-in",
+    ],
+    joined_gender_suffixes=["innen", "in"],
 )
 
 

@@ -124,6 +124,7 @@ PORTUGUESE_CONFIG = LanguageConfig(
         "~": "cerca de",
         "&": "e",
     },
+    joined_hyphen_prefixes=["e"],
 )
 
 

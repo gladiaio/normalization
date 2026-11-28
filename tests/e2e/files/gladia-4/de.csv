@@ -4,7 +4,7 @@ Es kostet €50,es kostet 50 euros
 "3,14",3 komma 14
 "1.234,56",1234 komma 56
 2 < 5,2 kleiner als 5
-5 > 3,5 grosser als 3
+5 > 3,5 grösser als 3
 50°C,50 grad celsius
 admin+tag@example.com,admin tag at example punkt com
 test@example.com,test at example punkt com
@@ -12,7 +12,7 @@ x = 5,x gleich 5
 "Der Preis ist 99,99",der preis ist 99 komma 99
 francois.dupont@gladia.io,francois punkt dupont at gladia punkt io
 www.example.com,w w w punkt example punkt com
-Version 1.0.0 veröffentlicht,version 1 punkt 0 punkt 0 veroffentlicht
+Version 1.0.0 veröffentlicht,version 1 punkt 0 punkt 0 veröffentlicht
 api.endpoint.v2,api punkt endpoint punkt v2
 Kontaktiere mich bei john@example.com bitte,kontaktiere mich bei john at example punkt com bitte
 "Die Temperatur ist 98,6 Grad",die temperatur ist 98 komma 6 grad
@@ -24,7 +24,7 @@ internet suche heute,internetsuche heute
 wild card spiel,wildcard spiel
 national parks tour,nationalparks tour
 also naja hallo,hallo
-äh ähm hallo,ah ahm hallo
+äh ähm hallo,äh ähm hallo
 hm okay,okay
 halt mal so,mal so
 st. petersburg,st petersburg
@@ -73,7 +73,7 @@ zwanzig dreißig Euro,20 30 euro
 20-30 Euro,20 30 euro
 "1, 2, 3",1 2 3
 "eins, zwei, drei",1 2 3
-gemäß § 5 Abs. 2 BGB,gemass 5 abs 2 b g b
+gemäß § 5 Abs. 2 BGB,gemäss 5 abs 2 b g b
 Goethe († 1832) starb in Weimar,goethe 1832 starb in weimar
 Wie geht's?,wie gehts
 Ich hab's gesehen,ich habs gesehen
@@ -81,7 +81,7 @@ Ich hab's gesehen,ich habs gesehen
 -5 Grad,minus 5 grad
 2 + 2 = 4,2 plus 2 gleich 4
 zwei plus zwei ist vier,2 plus 2 ist 4
-Müller & Söhne,muller und sohne
+Müller & Söhne,müller und söhne
 schön und schon,schön und schon
 Mütter und Mutter,mütter und mutter
 Straße,strasse

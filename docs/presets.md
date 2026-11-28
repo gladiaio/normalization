@@ -7,7 +7,7 @@ A preset declares which steps run in each stage and in what order.
 | Name | Package path | What it adds |
 | --- | --- | --- |
 | `gladia-3` | `normalization/presets/gladia-3.yaml` | The preset behind Gladia's published WER figures |
-| `gladia-4` | `normalization/presets/gladia-4.yaml` | `gladia-3`, plus digit and spelled ordinals normalized to the same form (`premier` and `1re` → `1er`), separate numbers kept apart (`July 4, 1976` → `july 4 1976`), and symbols, apostrophes and Unicode forms read the same in every spelling (`20 °C` → `20 degres celsius`, `Ankara'da` → `ankarada`) |
+| `gladia-4` | `normalization/presets/gladia-4.yaml` | `gladia-3`, plus digit and spelled ordinals normalized to the same form (`premier` and `1re` → `1er`), separate numbers kept apart (`July 4, 1976` → `july 4 1976`), symbols, apostrophes and Unicode forms read the same in every spelling (`20 °C` → `20 degres celsius`, `Ankara'da` → `ankarada`), the letters of each language kept (`schön` ≠ `schon`) and hyphenated compounds closed (`e-mail` → `email`) |
 
 ```python
 load_pipeline("gladia-3", language="en")
@@ -100,6 +100,38 @@ Every other output is the same as `gladia-3`, except where a digit collapse glue
 | ja | `１４：３０に` | `1430に` | `14:30に` |
 | ko | `한국` | 6 code points | 2 code points |
 | ja | `東京、大阪、京都` | `東京 大阪 京都` | `東京大阪京都` |
+
+#### Letters kept per language, hyphenated compounds
+
+`gladia-3` removes every accent in every language, so different words become one (`schön` and `schon`, da `hår` and `har`, vi `bán`, `bạn`, `bàn` and `ban`). `gladia-4` keeps the letters with a mark that a language's alphabet counts as letters of their own, and folds the marks that are optional accents:
+
+| Language | Letters kept | Folded |
+| --- | --- | --- |
+| vi | every vowel with its tone, `ă â ê ô ơ ư đ` | none |
+| da, no | `æ ø å` | other accents (`é`) |
+| sv, fi | `å ä ö` | other accents (`é`, `š`) |
+| de | `ä ö ü` | other accents; `ß` is written `ss` |
+| tr | `ç ğ ı ö ş ü` | the circumflex (`â î û`): `kâr` is `kar` |
+| ro | `ă â î ș ț` (cedilla `ş ţ` written `ș ț`) | none |
+| pl | `ą ć ę ł ń ó ś ź ż` | none |
+| cs | `á č ď é ě í ň ó ř š ť ú ů ý ž` | none |
+| hu | `á é í ó ö ő ú ü ű` | none |
+| fr, es, it, pt, en, nl, ar and the other languages | none | every accent, as in `gladia-3` (`mangé` is `mange`) |
+
+The filler lists and word tables of these languages are written in folded form: a word still matches them in its folded form, exactly as in `gladia-3`, and keeps its letters when nothing matches.
+
+A hyphen between two letters is still a space (`well-known` and `well known` meet, `Jean-Pierre` and `Jean Pierre`, and Portuguese and Romanian clitics stay apart), except in the compounds a language spells both with a hyphen and closed, which are written closed: after a listed prefix (`e-mail` → `email`, fr `micro-ondes` → `microondes`, en `non-profit` → `nonprofit`), in a listed compound (`week-end` → `weekend`, `good-bye` → `goodbye`, `T-shirt` → `tshirt`, de `Make-up` → `makeup`), and German gender-inclusive forms (`Kund*innen`, `Kund:innen`, `Kund_innen` → `kundinnen`).
+
+| Language | Input | `gladia-3` | `gladia-4` |
+| --- | --- | --- | --- |
+| de | `schön und schon` | `schon und schon` | `schön und schon` |
+| vi | `bán bạn bàn ban` | `ban ban ban ban` | `bán bạn bàn ban` |
+| da | `hår` | `har` | `hår` |
+| ro | `ţară şi țară și` | `tara si tara si` | `țară și țară și` |
+| fr | `il a mangé` | `il a mange` | `il a mange` |
+| en | `e-mail` | `e mail` | `email` |
+| fr | `le week-end` | `le week end` | `le weekend` |
+| de | `Kund*innen` | `kund innen` | `kundinnen` |
 
 ## Custom preset
 

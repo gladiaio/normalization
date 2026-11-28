@@ -114,6 +114,7 @@ ITALIAN_CONFIG = LanguageConfig(
         "~": "circa",
         "&": "e",
     },
+    joined_hyphen_prefixes=["e"],
 )
 
 

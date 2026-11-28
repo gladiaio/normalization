@@ -109,6 +109,9 @@ stages:
     # "п'ять", "geht's"), after expand_contractions read the contractions with
     # theirs, and before expand_alphanumeric_codes_keeping_digit_runs reads "l'OTAN".
     - join_words_at_apostrophes
+    # Writes closed the compounds a language spells both ways ("e-mail", "week-end",
+    # de "Kund*innen"); any other hyphen between two letters stays a space.
+    - join_hyphenated_compounds
     - expand_www_abbreviation
     - convert_roman_numerals_to_digits
     # 2nd run: the ordinals written by the number expansion (fr "5ème", nl "4e",
@@ -125,16 +128,19 @@ stages:
     # Keeps combining marks for remove_diacritics_keeping_letters ("İstanbul" is not
     # cut at the dot of its "İ").
     - remove_symbols_keeping_combining_marks
-    # Removes accents only on Latin, Greek, Cyrillic, Hebrew and Arabic letters and
-    # writes the result composed (NFC): Hangul is not left as jamo.
+    # Keeps the letters a language reads as its own (de "ö", da "å", vi tones) and folds
+    # the other accents; removes marks only on Latin, Greek, Cyrillic, Hebrew and Arabic
+    # letters, and writes the result composed (NFC): Hangul is not left as jamo.
     - remove_diacritics_keeping_letters
     - remove_standalone_currency_symbols
     # remove_filler_words runs after casefold so that mixed-case fillers
     # (e.g. "Um", "UH") are matched reliably against the lowercase config list.
-    - remove_filler_words
+    # The filler lists and word tables are written folded: a word matches in its fully
+    # folded form, as after gladia-3's remove_diacritics, and keeps its letters otherwise.
+    - remove_filler_words_matching_folded_words
 
   word:
-    - apply_word_replacements
+    - apply_word_replacements_matching_folded_words
 
   text_post:
     # --- Phase 1: Restore protected symbols and resolve placeholders ---
@@ -151,6 +157,9 @@ stages:
     - convert_decimal_periods_to_decimal_word
     - remove_trailing_apostrophe_space
     - remove_non_numeric_trailing_dots
+    # The words restored above from a config value written folded keep the language's
+    # letters (ro "virgula" -> "virgulă"), like the same word spoken.
+    - spell_inserted_words_with_kept_letters
 
     # --- Phase 2: Time and digit collapsing ---
     - format_time_patterns_with_ampm

@@ -146,6 +146,7 @@ DUTCH_CONFIG = LanguageConfig(
         "~": "ongeveer",
         "&": "en",
     },
+    joined_hyphen_prefixes=["e"],
 )
 
 

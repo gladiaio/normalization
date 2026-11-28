@@ -128,6 +128,19 @@ ENGLISH_CONFIG = LanguageConfig(
         "&": "and",
         "#": "sharp",
     },
+    joined_hyphen_prefixes=["e", "co", "non", "anti", "micro", "multi"],
+    joined_hyphen_compounds=[
+        "good-bye",
+        "week-end",
+        "t-shirt",
+        "make-up",
+        "start-up",
+        "set-up",
+        "log-in",
+        "on-line",
+        "wi-fi",
+        "web-site",
+    ],
 )
 
 

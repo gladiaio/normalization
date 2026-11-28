@@ -26,6 +26,7 @@ from . import (
     fold_compatibility_characters,
     fold_spelled_ordinals,
     format_time_patterns_with_ampm,
+    join_hyphenated_compounds,
     join_words_at_apostrophes,
     normalize_numeric_time_formats,
     normalize_punctuation_between_number_words,
@@ -36,6 +37,7 @@ from . import (
     remove_diacritics,
     remove_diacritics_keeping_letters,
     remove_filler_words,
+    remove_filler_words_matching_folded_words,
     remove_hash_before_numbers,
     remove_non_numeric_trailing_dots,
     remove_placeholder_characters_from_input,
@@ -51,6 +53,7 @@ from . import (
     remove_trailing_period,
     remove_zero_minutes_from_time,
     replace_currency,
+    spell_inserted_words_with_kept_letters,
 )
 
 __all__ = [
@@ -81,6 +84,7 @@ __all__ = [
     "fold_compatibility_characters",
     "fold_spelled_ordinals",
     "format_time_patterns_with_ampm",
+    "join_hyphenated_compounds",
     "join_words_at_apostrophes",
     "normalize_numeric_time_formats",
     "normalize_punctuation_between_number_words",
@@ -91,6 +95,7 @@ __all__ = [
     "remove_diacritics",
     "remove_diacritics_keeping_letters",
     "remove_filler_words",
+    "remove_filler_words_matching_folded_words",
     "remove_hash_before_numbers",
     "remove_non_numeric_trailing_dots",
     "remove_placeholder_characters_from_input",
@@ -106,4 +111,5 @@ __all__ = [
     "remove_trailing_period",
     "remove_zero_minutes_from_time",
     "replace_currency",
+    "spell_inserted_words_with_kept_letters",
 ]

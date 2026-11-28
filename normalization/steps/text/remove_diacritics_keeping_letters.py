@@ -33,11 +33,15 @@ def _drops(mark: str, base: str | None) -> bool:
 
 @register_step
 class RemoveDiacriticsKeepingLettersStep(TextStep):
-    """Remove the accents of Latin, Greek, Cyrillic, Hebrew and Arabic letters, keep every
-    other letter whole, and write the result in composed form (NFC).
+    """Remove the accents of a letter, keep the letters a language reads as its own, and
+    write the result in composed form (NFC).
 
     remove_diacritics, except that:
 
+    - the letters of ``operators.config.kept_letters`` are kept whole (de 'schön' is not
+      'schon', da 'hår' is not 'har', vi 'bán' is not 'ban'), after the variants of
+      ``letter_variants`` are mapped to them (ro 'ş' -> 'ș'). The other accents are
+      folded ('café' -> 'cafe').
     - a nonspacing mark is removed only on a Latin, Greek, Cyrillic, Hebrew or Arabic
       letter (accents, niqqud, harakat). In the other scripts it is part of the letter
       and is kept (Hindi "लूना", Bengali "বাংলা", Japanese "です"), and so is the breve
@@ -50,14 +54,23 @@ class RemoveDiacriticsKeepingLettersStep(TextStep):
     name = "remove_diacritics_keeping_letters"
 
     def __call__(self, text: str, operators: LanguageOperators) -> str:
+        kept = frozenset(operators.config.kept_letters or "")
+        text = unicodedata.normalize("NFC", text)
+        if operators.config.letter_variants:
+            text = text.translate(str.maketrans(operators.config.letter_variants))
         parts: list[str] = []
         base: str | None = None  # the last character that is not a combining mark
-        for c in unicodedata.normalize("NFKD", text):
-            if unicodedata.category(c)[0] == "M":
-                if unicodedata.category(c) == "Mn" and _drops(c, base):
-                    continue
-                parts.append(c)
+        for char in text:
+            if char in kept:
+                base = char
+                parts.append(char)
                 continue
-            base = c
-            parts.append(ADDITIONAL_DIACRITICS.get(c, c))
+            for c in unicodedata.normalize("NFKD", char):
+                if unicodedata.category(c)[0] == "M":
+                    if unicodedata.category(c) == "Mn" and _drops(c, base):
+                        continue
+                    parts.append(c)
+                    continue
+                base = c
+                parts.append(ADDITIONAL_DIACRITICS.get(c, c))
         return unicodedata.normalize("NFC", "".join(parts))
