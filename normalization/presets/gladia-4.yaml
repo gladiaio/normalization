@@ -46,7 +46,9 @@ stages:
     # runs a second time immediately after to cover those new patterns.
     - convert_word_based_time_patterns
     - protect_time_colon # 2nd run: covers HH:MM produced by the step above
-    - remove_thousand_separators
+    # Reads a number written with either convention whole ("1,000" and "1.000"
+    # in Spanish, "$1,200,000,000", "1,234.56") and leaves an IP address alone.
+    - remove_thousand_separators_in_either_convention
     - convert_dots_to_words_in_technical_contexts
     # protect_decimal_separator runs here for the first time (decimal patterns
     # only become distinct from thousand-separators after remove_thousand_separators).
