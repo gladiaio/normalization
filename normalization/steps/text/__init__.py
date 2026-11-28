@@ -1,6 +1,7 @@
 from . import (
     apply_character_replacements,
     apply_sentence_level_replacements,
+    apply_sentence_level_replacements_keeping_standard_words,
     casefold_text,
     casefold_text_with_language_letters,
     convert_comparison_operators_to_words,
@@ -15,6 +16,7 @@ from . import (
     convert_roman_numerals_to_digits,
     convert_signs_in_names_to_words,
     convert_word_based_time_patterns,
+    expand_abbreviations_around_names,
     expand_alphanumeric_codes,
     expand_contractions,
     expand_written_numbers_to_digits,
@@ -34,6 +36,7 @@ from . import (
     placeholders,
     protect_plus_word_before_digit_words,
     protect_plus_word_before_phone_numbers,
+    read_regnal_ordinals,
     remove_acronym_periods,
     remove_diacritics,
     remove_diacritics_keeping_letters,
@@ -54,12 +57,14 @@ from . import (
     remove_trailing_period,
     remove_zero_minutes_from_time,
     replace_currency,
+    spell_oclock_word_as_written,
     spell_inserted_words_with_kept_letters,
 )
 
 __all__ = [
     "apply_character_replacements",
     "apply_sentence_level_replacements",
+    "apply_sentence_level_replacements_keeping_standard_words",
     "casefold_text",
     "casefold_text_with_language_letters",
     "convert_comparison_operators_to_words",
@@ -74,6 +79,7 @@ __all__ = [
     "convert_roman_numerals_to_digits",
     "convert_signs_in_names_to_words",
     "convert_word_based_time_patterns",
+    "expand_abbreviations_around_names",
     "expand_alphanumeric_codes",
     "expand_contractions",
     "expand_written_numbers_to_digits",
@@ -92,6 +98,7 @@ __all__ = [
     "normalize_punctuation_between_number_words",
     "placeholders",
     "protect_plus_word_before_digit_words",
+    "read_regnal_ordinals",
     "protect_plus_word_before_phone_numbers",
     "remove_acronym_periods",
     "remove_diacritics",
@@ -113,5 +120,6 @@ __all__ = [
     "remove_trailing_period",
     "remove_zero_minutes_from_time",
     "replace_currency",
+    "spell_oclock_word_as_written",
     "spell_inserted_words_with_kept_letters",
 ]

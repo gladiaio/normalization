@@ -39,6 +39,24 @@ class LanguageOperators:
         """Expand contractions (e.g. it's -> it is). No-op by default."""
         return text
 
+    def expand_contractions_without_slang(self, text: str) -> str:
+        """Expand contractions, leaving chat abbreviations and slang as written.
+
+        Read by expand_contractions_without_slang (gladia-4). Same as
+        expand_contractions by default; a language whose expansion also rewrites
+        slang overrides it.
+        """
+        return self.expand_contractions(text)
+
+    def expand_abbreviations_around_names(self, text: str) -> str:
+        """
+        Expand the abbreviations whose reading depends on the words around them, read
+        from their case before casefolding (en "St. Paul" -> "saint", "Main St." ->
+        "street", "No. 1" -> "number 1"). Read by expand_abbreviations_around_names
+        (gladia-4). No-op by default.
+        """
+        return text
+
     def normalize_numeric_time_formats(self, text: str) -> str:
         """Normalize numeric time formats (e.g. 05:45pm -> 5:45 pm). No-op by default."""
         return text
@@ -55,6 +73,16 @@ class LanguageOperators:
     def get_word_replacements(self) -> dict[str, str]:
         """Return the word-level replacement dict for this language. Empty by default."""
         return {}
+
+    def get_word_replacements_keeping_standard_words(self) -> dict[str, str]:
+        """
+        Return the word-level replacement dict without the entries that rewrite a single
+        letter or a standard word into another word (nl "k" -> "ik", "u" -> "je").
+
+        Read by apply_word_replacements_keeping_standard_words. Only a language whose
+        table has such entries overrides this; the rest return get_word_replacements().
+        """
+        return self.get_word_replacements()
 
     def get_compound_minutes(self) -> dict[str, str]:
         """Build compound minute expressions for this language (e.g. 'twenty-one' → '21').

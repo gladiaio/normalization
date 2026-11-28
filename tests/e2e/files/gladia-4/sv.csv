@@ -1,15 +1,12 @@
 input,expected
 tio euro,10 euros
-2 < 5,2 mindre än 5
 50°C,50 grader celsius
 Det kostar €50,det kostar 50 euros
 tjugo fem kronor,25 kronor
 10 kr,10 kronor
 mej heter Anna,mig heter anna
-hallo eh där,hallo där
 test@example.com,test snabel a example punkt com
 www.example.com,w w w punkt example punkt com
-x = 5,x är lika med 5
 Het woord [inaudible] is hier,het woord inaudible is hier
 "1.234,56",1234 komma 56
 "3,14",3 komma 14
@@ -18,9 +15,6 @@ ping pong,ping pong
 "8,75%",8 komma 75 procent
 den första maj,den 1:a maj
 den 1:a maj,den 1:a maj
-för första gången,för 1:a gången
-på tredje våningen,på 3:e våningen
-på 3:e våningen,på 3:e våningen
 den tjugoandra maj,den 22:a maj
 den 22:a maj,den 22:a maj
 den första maj 2024,den 1:a maj 2024
@@ -33,9 +27,23 @@ den 3:a maj,den 3:e maj
 den 11:e maj,den 11:e maj
 den första 2 maj,den 1:a 2 maj
 den 1 maj,den 1 maj
+2 < 5,2 mindre än 5
+hallo eh där,hallo där
+x = 5,x är lika med 5
+för första gången,för 1:a gången
+på tredje våningen,på 3:e våningen
+på 3:e våningen,på 3:e våningen
 nitton åttiofyra,1984
 Han föddes nitton åttiofyra.,han föddes 1984
 tjugo till trettio kronor,20 till 30 kronor
+vi hade sex,vi hade 6
+Karl XII,karl 12:e
+SVT,svt
+5km,5 km
+VI HADE SEX,vi hade 6
+Karl den tolfte,karl 12:e
+Gustav II Adolf,gustav 2:a adolf
+Gustav den andre Adolf,gustav 2:a adolf
 3 kap. 5 §,3 kap 5
 20 °C,20 grader celsius
 -5 grader,minus 5 grader
