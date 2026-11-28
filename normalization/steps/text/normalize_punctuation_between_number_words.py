@@ -31,6 +31,8 @@ class NormalizePunctuationBetweenNumberWordsStep(TextStep):
     """
 
     name = "normalize_punctuation_between_number_words"
+    _digit_word_joining_punctuation = "[,.…\u060c]"
+    _digit_word_list_punctuation = ""
 
     def __call__(self, text: str, operators: LanguageOperators) -> str:
         number_words = operators.config.number_words
@@ -61,9 +63,39 @@ class NormalizePunctuationBetweenNumberWordsStep(TextStep):
         digit_group = f"(?:{_word_alternation(comma_words)})"
         # Include Arabic comma (U+060C) for digit-by-digit ASR.
         text = re.sub(
-            rf"({digit_group})\s*[,.…\u060c]+\s*(?={digit_group})",
+            rf"({digit_group})\s*{self._digit_word_joining_punctuation}+\s*(?={digit_group})",
             r"\1 ",
             text,
             flags=re.IGNORECASE,
         )
+        if self._digit_word_list_punctuation:
+            # Spaced off the words, so the number expansion reads each word whole
+            # ("uno, dos" -> "uno , dos" -> "1 , 2").
+            text = re.sub(
+                rf"({digit_group})\s*({self._digit_word_list_punctuation}+)\s*(?={digit_group})",
+                r"\1 \2 ",
+                text,
+                flags=re.IGNORECASE,
+            )
         return text
+
+
+@register_step
+class NormalizePunctuationBetweenNumberWordsKeepingListsStep(
+    NormalizePunctuationBetweenNumberWordsStep
+):
+    """Normalize punctuation between spelled number words, keeping a list apart.
+
+    Same as normalize_punctuation_between_number_words, except that a comma
+    between digit words stays, spaced off the words so the number
+    expansion reads each of them ("uno, dos" -> "uno , dos"): "one, two, three" is a list, as
+    "1, 2, 3" is, and gives "1 2 3" (normalize_punctuation_between_number_words
+    removes it, and the digit words are read as the one number "123"). A dot or an
+    ellipsis is still removed, as speech recognition writes one between dictated
+    digits ("un. Deux. Trois."), and so is the Arabic comma, for the same reason
+    (the typed "٠، ٥، ١" is read as one number too).
+    """
+
+    name = "normalize_punctuation_between_number_words_keeping_lists"
+    _digit_word_joining_punctuation = "[.…\u060c]"
+    _digit_word_list_punctuation = ","

@@ -1,4 +1,11 @@
 from normalization.languages.base import LanguageConfig, LanguageOperators
+from normalization.languages.norwegian.clock_times import (
+    CLOCK_FULL_HOUR_CUES,
+    CLOCK_MINUTES_BEFORE_HOUR,
+    CLOCK_RANGE_ENDS,
+    CLOCK_RANGE_STARTS,
+    CLOCK_TIME_WORDS_BEFORE,
+)
 from normalization.languages.norwegian.number_normalizer import (
     NorwegianNumberNormalizer,
 )
@@ -6,6 +13,14 @@ from normalization.languages.norwegian.ordinals import (
     CANONICAL_SUFFIX,
     ORDINAL_SUFFIXES,
     SPELLED_ORDINALS,
+)
+from normalization.languages.norwegian.roman_numerals import (
+    NUMERAL_NOUNS,
+    REGNAL_ARTICLES,
+    REGNAL_NAMES,
+    REGNAL_ORDINAL_MAX,
+    REGNAL_SPELLED_ORDINALS,
+    ROMAN_SHAPED_WORDS,
 )
 from normalization.languages.registry import register_language
 
@@ -27,12 +42,24 @@ _NORWEGIAN_DIGIT_WORDS: dict[str, str] = {
 }
 
 NORWEGIAN_CONFIG = LanguageConfig(
+    numeral_nouns=NUMERAL_NOUNS,
+    regnal_names=REGNAL_NAMES,
+    roman_shaped_words=ROMAN_SHAPED_WORDS,
+    regnal_ordinal_max=REGNAL_ORDINAL_MAX,
+    regnal_articles=REGNAL_ARTICLES,
+    regnal_spelled_ordinals=REGNAL_SPELLED_ORDINALS,
     code="no",
+    clock_range_starts=CLOCK_RANGE_STARTS,
+    clock_range_ends=CLOCK_RANGE_ENDS,
+    clock_time_words_before=CLOCK_TIME_WORDS_BEFORE,
+    clock_full_hour_cues=CLOCK_FULL_HOUR_CUES,
+    clock_minutes_before_hour=CLOCK_MINUTES_BEFORE_HOUR,
     roman_numerals_uppercase_only=True,
     expand_all_caps_letter_by_letter=False,
     decimal_separator=",",
     decimal_word="komma",
     thousand_separator=" ",
+    reads_years_said_in_pairs=True,
     symbols_to_words={
         "@": "krollalfa",
         ".": "punkt",
@@ -53,6 +80,21 @@ NORWEGIAN_CONFIG = LanguageConfig(
         "¥": "yens",
         "kr": "kroner",
     },
+    # gladia-4's currency words: Norwegian says "1 krone" and "5 kroner", "5 dollar".
+    currency_words={
+        "NOK": ("krone", "kroner"),
+        "DKK": ("krone", "kroner"),
+        "SEK": ("krone", "kroner"),
+        "EUR": ("euro", "euro"),
+        "USD": ("dollar", "dollar"),
+        "GBP": ("pund", "pund"),
+        "JPY": ("yen", "yen"),
+        "CENT": ("cent", "cent"),
+    },
+    currency_word_variants={"euros": "EUR", "dollars": "USD", "cents": "CENT"},
+    currency_symbols={"kr.": "NOK", "kr": "NOK"},
+    currency_subunit_words=["øre", "cent"],
+    currency_and_words=["og"],
     filler_words=[
         "eh",
         "øh",
@@ -105,6 +147,26 @@ NORWEGIAN_CONFIG = LanguageConfig(
     digit_ordinal_suffixes=ORDINAL_SUFFIXES,
     canonical_ordinal_suffix=CANONICAL_SUFFIX,
     spelled_ordinals=SPELLED_ORDINALS,
+    degree_words={
+        "°": ("grad", "grader"),
+        "°C": ("grad celsius", "grader celsius"),
+        "°F": ("grad fahrenheit", "grader fahrenheit"),
+    },
+    spoken_symbols={
+        "-": "minus",
+        "×": "ganger",
+        "÷": "delt på",
+        "±": "pluss minus",
+        "≥": "større enn eller lik",
+        "≤": "mindre enn eller lik",
+        "~": "cirka",
+        "&": "og",
+    },
+    # æ, ø and å are letters of the Norwegian alphabet: 'så' is not 'sa'.
+    kept_letters="æøå",
+    # ">" is stored folded above ("storre enn"), which gladia-3 reads.
+    spelled_symbols_to_words={">": "større enn"},
+    joined_hyphen_prefixes=["e"],
 )
 
 
@@ -115,10 +177,20 @@ class NorwegianOperators(LanguageOperators):
         self._number_normalizer = NorwegianNumberNormalizer(
             NORWEGIAN_CONFIG.currency_symbol_to_word,
         )
+        # gladia-4 writes currency symbols with convert_currency_symbols_to_words, after
+        # the whole amount, and agrees the word with it: its expansion leaves them.
+        self._number_normalizer_leaving_currency = NorwegianNumberNormalizer()
 
     def expand_written_numbers(self, text: str) -> str:
         """Convert Norwegian spelled-out numbers to digits (e.g. tjue fem → 25)."""
         return self._number_normalizer(text)
+
+    def expand_written_numbers_protecting_ordinals(self, text: str) -> str:
+        """Like expand_written_numbers, leaving currency symbols to gladia-4's currency
+        steps."""
+        return self._number_normalizer_leaving_currency(
+            self.join_years_said_in_pairs(text)
+        )
 
     def get_word_replacements(self) -> dict[str, str]:
         from normalization.languages.norwegian.replacements import (
