@@ -248,6 +248,17 @@ Normalize punctuation between spelled number words.
 Falls back to number_words for the digit comma/dot class when digit_words
 is unset. No-op when number_words is empty.
 
+### `normalize_time_formats_keeping_quantities`
+
+**Base class:** `TextStep`
+
+Normalize time formats, leaving quantities that look like a time as they are.
+
+Same as normalize_numeric_time_formats, except that a language can tell a time from
+a quantity said the same way (ro "la opt zece oameni", "după trei și jumătate de
+ani"), and read a time the same whichever way it is written ("la opt și treizeci",
+"la 8:30"). Delegates to operators.normalize_time_formats_keeping_quantities().
+
 ### `protect_decimal_separator`
 
 **Base class:** `ProtectStep`

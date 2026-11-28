@@ -7,7 +7,7 @@ A preset declares which steps run in each stage and in what order.
 | Name | Package path | What it adds |
 | --- | --- | --- |
 | `gladia-3` | `normalization/presets/gladia-3.yaml` | The preset behind Gladia's published WER figures |
-| `gladia-4` | `normalization/presets/gladia-4.yaml` | `gladia-3`, plus digit and spelled ordinals normalized to the same form (`premier` and `1re` → `1er`) |
+| `gladia-4` | `normalization/presets/gladia-4.yaml` | `gladia-3`, plus digit and spelled ordinals normalized to the same form (`premier` and `1re` → `1er`), and German, French, Italian, Portuguese and Romanian standard words kept and numbers read in context (`eines`, `Monsieur` → `monsieur`, `l'otto marzo` → `l 8 marzo`, `la opt și treizeci` → `la 8:30`) |
 
 ```python
 load_pipeline("gladia-3", language="en")
@@ -40,7 +40,39 @@ An ordinal is never a bare number, so it is not glued to a number next to it: da
 | nl | `de 1ste mei` | `de 1 is het e mei` | `de 1e mei` |
 | es | `el 1.º de mayo` | `el 1 o de mayo` | `el 1º de mayo` |
 
-Words that are also something else stay words: sv `andra` and no `andre` (also "other"), fr `seconde`, es `segundo` and `cuarto`, it `secondo` and `prima`, pt `segundo` and `segunda`, de `Erstens`. A number followed by a period is read as an ordinal in Danish, Norwegian and German only when another word follows it (`am 1. Mai`), not at the end of the text (`Ich habe 3.` → `ich habe 3`). Every other output is the same as `gladia-3`.
+Words that are also something else stay words: sv `andra` and no `andre` (also "other"), fr `seconde`, es `segundo` and `cuarto`, it `secondo` and `prima`, pt `segundo` and `segunda`, de `Erstens`. A number followed by a period is read as an ordinal in Danish, Norwegian and German only when another word follows it (`am 1. Mai`), not at the end of the text (`Ich habe 3.` → `ich habe 3`).
+
+#### German, French, Italian, Portuguese and Romanian words and numbers
+
+`gladia-4` keeps the standard words that the `gladia-3` tables rewrite into another word, and reads numbers and times from their context:
+
+- German: `eines` (the article), `einmal` and `konnt` stay as they are (`gladia-3`: `eins`, `mal`, `konnen`).
+- French: an abbreviated title becomes its full word, and the full word stays as it is: `Mr`, `Mr.` and `M.` before a name, and `Monsieur`, all give `monsieur`; `MM.` gives `messieurs`; `Mme`, `Mlle` and `Dr` give `madame`, `mademoiselle` and `docteur`. `M` without its dot, or with no name after it, is a letter (`la lettre M`). `traitée` and `kilowattheures` keep their agreement. `pour 100` and `pour cent` are `pourcent` only after a number (`20 pour 100`, as `20 %`); elsewhere they are "for a hundred" (`de la place pour 100 personnes`).
+- Italian: a number after an elided article or preposition is read (`l'otto marzo` → `l 8 marzo`, as `l'8 marzo`; `nell'ottantadue` → `nell 82`), and so are elided tens and hundreds (`vent'anni` → `20 anni`, `cent'anni` → `100 anni`; not the idiom `a quattr'occhi`). A number of two digits or more before `mila`, `milioni` or `miliardi` is multiplied (`25 mila` → `25000`).
+- Portuguese: a verb and its clitic are two words, written with a hyphen or a space (`disse-me` and `disse me` → `disse me`, `dar-te-ei` → `dar te ei`). Only the hyphenated `e-mail` is glued (`pai e mãe e mail` stays apart), and the plural is kept (`emails`). The Brazilian nouns `controle` and `equipe` are written the Portugal way only after a determiner (`o controle` → `o controlo`, `as equipes` → `as equipas`); their verb forms stay (`que tu controles`).
+- Romanian: an ordinal after `de-al`/`de-a` is read (`cel de-al doilea` → `cel de al 2`), and `întâi` after a noun (`Liga întâi` → `liga 1`; not the adverb in `mai întâi`). The `de` between a number and the next word is dropped only before a counted noun (`20 de oameni` → `20 oameni`; `am 20 de făcut`, `în 2024 de Crăciun` keep it). After `la` or `după`, a phrase followed by a counted noun, by `de` and a word that is not a time of day, or after a verb of price, is a quantity, not a time (`după trei și jumătate de ani`, `costă la trei și douăzeci`). After `la`, any minutes are read (`la opt și treizeci` → `la 8:30`), and a written time loses its leading zero and `:00` (`08:30` → `8:30`, `la 8:00` → `la 8`, as `la opt`).
+
+| Language | Input | `gladia-3` | `gladia-4` |
+| --- | --- | --- | --- |
+| de | `das Haus eines Freundes` | `das haus eins freundes` | `das haus eines freundes` |
+| de | `auf einmal war er weg` | `auf mal war er weg` | `auf einmal war er weg` |
+| fr | `Monsieur Dupont` | `m dupont` | `monsieur dupont` |
+| fr | `M. Dupont` | `m dupont` | `monsieur dupont` |
+| fr | `MM. Dupont et Durand` | `m m dupont et durand` | `messieurs dupont et durand` |
+| fr | `de la place pour 100 personnes` | `de la place pourcent personnes` | `de la place pour 100 personnes` |
+| it | `l'otto marzo` | `l otto marzo` | `l 8 marzo` |
+| it | `vent'anni fa` | `vent anni fa` | `20 anni fa` |
+| it | `25 mila euro` | `25 mila euro` | `25000 euro` |
+| pt | `disse-me que sim` | `disseme que sim` | `disse me que sim` |
+| pt | `pai e mãe e mail` | `pai e mae email` | `pai e mae e mail` |
+| pt | `que tu controles isso` | `que tu controlos isso` | `que tu controles isso` |
+| ro | `cel de-al doilea` | `cel de al doilea` | `cel de al 2` |
+| ro | `am 20 de făcut` | `am 20 facut` | `am 20 de facut` |
+| ro | `după trei și jumătate de ani` | `dupa 3:30 de ani` | `dupa 3 si jumatate de ani` |
+| ro | `la opt și treizeci` | `la 8 si 30` | `la 8:30` |
+| ro | `la 8:00` | `la 8:00` | `la 8` |
+
+Every other output is the same as `gladia-3`.
 
 ## Custom preset
 
