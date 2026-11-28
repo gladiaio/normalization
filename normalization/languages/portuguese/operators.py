@@ -125,6 +125,8 @@ PORTUGUESE_CONFIG = LanguageConfig(
         "&": "e",
     },
     joined_hyphen_prefixes=["e"],
+    # Elided preposition ('copo d'água'): a word of its own.
+    elision_prefixes=["d"],
 )
 
 

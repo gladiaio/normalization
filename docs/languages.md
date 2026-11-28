@@ -5,6 +5,7 @@ Pass a language code to `load_pipeline` or `--language`. Unknown codes fall back
 <div class="gladia-hero-center" markdown="1">
 | Code | Language |
 | --- | --- |
+| `ca` | Catalan (`gladia-4` keeps elided words apart; no number words yet) |
 | `da` | Danish |
 | `de` | German |
 | `en` | English |

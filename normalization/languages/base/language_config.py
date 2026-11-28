@@ -188,3 +188,8 @@ class LanguageConfig:
     value written folded (ro decimal word 'virgula'), mapped to their spelling with the
     language's kept letters ('virgulă'), so a typed '3,5' meets a spoken 'trei virgulă
     cinci'. Applied by spell_inserted_words_with_kept_letters (gladia-4). None = none."""
+    elision_prefixes: list[str] | None = None
+    """Elided words written with an apostrophe before the next word (fr 'l', 'qu',
+    'jusqu'; it 'dell', 'quest'): an apostrophe after one of them, at the start of a
+    word, is a space ('l'ordinateur' -> 'l ordinateur'), where join_words_at_apostrophes
+    (gladia-4) removes any other apostrophe between two letters. None = no elision."""

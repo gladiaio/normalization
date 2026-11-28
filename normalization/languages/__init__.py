@@ -1,5 +1,6 @@
 from . import (
     arabic,
+    catalan,
     czech,
     danish,
     dutch,
@@ -25,6 +26,7 @@ register_language(LanguageOperators)
 
 __all__ = [
     "arabic",
+    "catalan",
     "czech",
     "danish",
     "dutch",

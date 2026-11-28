@@ -144,6 +144,7 @@ Pipelines are defined declaratively in **YAML presets**. Each preset lists the s
 | Code | Language |
 | ---- | -------- |
 | `ar` | Arabic   |
+| `ca` | Catalan (`gladia-4` only: keeps elided words apart; no number words yet) |
 | `da` | Danish   |
 | `de` | German   |
 | `en` | English  |
