@@ -5,6 +5,7 @@ from normalization.languages.danish import DanishOperators
 from normalization.languages.english import EnglishOperators
 from normalization.languages.german import GermanOperators
 from normalization.languages.norwegian import NorwegianOperators
+from normalization.languages.polish import PolishOperators
 from normalization.languages.romanian import RomanianOperators
 from normalization.languages.spanish import SpanishOperators
 from normalization.pipeline.loader import load_pipeline
@@ -121,3 +122,8 @@ def test_english_gladia_4_word_table_keeps_the_millimetre() -> None:
 def test_mm_by_preset(language: str, text: str, gladia_3: str, gladia_4: str) -> None:
     assert load_pipeline("gladia-3", language).normalize(text) == gladia_3
     assert load_pipeline("gladia-4", language).normalize(text) == gladia_4
+
+
+def test_language_without_a_list_of_its_own_removes_the_neutral_sounds() -> None:
+    # Polish has a module (its letters) but no list: "yyy" is still a hesitation.
+    assert step("no yyy nie wiem", PolishOperators()) == "no nie wiem"

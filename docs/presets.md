@@ -355,7 +355,7 @@ Words that are also something else stay words: sv `andra` and no `andre` (also "
 - A sound also matches its lengthened forms (`euhhh`, `ummm`, `hmmmm`, `ăăă`), never a shorter one: `mm` matches `mmm`, not the letter `m`.
 - Sounds are matched on the speaker's spelling, before diacritics are removed: da `øh` is removed and `ohm` is kept, no `å` is never the sound `a`, es `está` is never `este`, ro `ă` is removed and `a` is kept.
 - `mm` after a number is the millimetre and is kept (`a 5 mm screw`).
-- A language without a module removes `hmm`, `mhm`, `mmm`, `eee` and `yyy` and their lengthened forms.
+- A language without a list of its own (one without a module, or tr, pl, cs, hu, vi, ca) removes `hmm`, `mhm`, `mmm`, `eee` and `yyy` and their lengthened forms.
 
 | Language | Input | `gladia-3` | `gladia-4` |
 | --- | --- | --- | --- |
