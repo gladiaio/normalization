@@ -4,6 +4,11 @@ from typing import cast
 import contractions
 
 from normalization.languages.base import LanguageConfig, LanguageOperators
+from normalization.languages.english.clock_times import (
+    CLOCK_FULL_HOUR_WORDS,
+    CLOCK_MINUTES_BEFORE_HOUR,
+    CLOCK_TIME_WORDS_BEFORE,
+)
 from normalization.languages.english.number_normalizer import EnglishNumberNormalizer
 from normalization.languages.english.replacements import ENGLISH_REPLACEMENTS
 from normalization.languages.english.sentence_replacements import (
@@ -49,6 +54,9 @@ _TIME_WORDS: dict[str, str] = {
 
 ENGLISH_CONFIG = LanguageConfig(
     code="en",
+    clock_time_words_before=CLOCK_TIME_WORDS_BEFORE,
+    clock_full_hour_words=CLOCK_FULL_HOUR_WORDS,
+    clock_minutes_before_hour=CLOCK_MINUTES_BEFORE_HOUR,
     decimal_separator=".",
     decimal_word="point",
     thousand_separator=",",

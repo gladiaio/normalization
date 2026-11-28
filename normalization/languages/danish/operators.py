@@ -1,4 +1,8 @@
 from normalization.languages.base import LanguageConfig, LanguageOperators
+from normalization.languages.danish.clock_times import (
+    CLOCK_MINUTES_BEFORE_HOUR,
+    CLOCK_TIME_WORDS_BEFORE,
+)
 from normalization.languages.danish.number_normalizer import DanishNumberNormalizer
 from normalization.languages.danish.ordinals import CANONICAL_SUFFIX, ORDINAL_SUFFIXES
 from normalization.languages.danish.sentence_replacements import (
@@ -22,6 +26,8 @@ _DANISH_DIGIT_WORDS: dict[str, str] = {
 
 DANISH_CONFIG = LanguageConfig(
     code="da",
+    clock_time_words_before=CLOCK_TIME_WORDS_BEFORE,
+    clock_minutes_before_hour=CLOCK_MINUTES_BEFORE_HOUR,
     decimal_separator=",",
     decimal_word="komma",
     thousand_separator=".",

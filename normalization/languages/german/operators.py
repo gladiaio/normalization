@@ -2,6 +2,12 @@ import re
 
 from normalization.constants.protectors import ordinal_placeholder
 from normalization.languages.base import LanguageConfig, LanguageOperators
+from normalization.languages.german.clock_times import (
+    CLOCK_HOUR_WORDS,
+    CLOCK_MINUTES_BEFORE_HOUR,
+    CLOCK_TIME_WORDS_AFTER,
+    CLOCK_TIME_WORDS_BEFORE,
+)
 from normalization.languages.german.number_normalizer import GermanNumberNormalizer
 from normalization.languages.german.ordinals import (
     CANONICAL_SUFFIX,
@@ -30,6 +36,10 @@ _GERMAN_DIGIT_WORDS: dict[str, str] = {
 
 GERMAN_CONFIG = LanguageConfig(
     code="de",
+    clock_time_words_before=CLOCK_TIME_WORDS_BEFORE,
+    clock_time_words_after=CLOCK_TIME_WORDS_AFTER,
+    clock_hour_words=CLOCK_HOUR_WORDS,
+    clock_minutes_before_hour=CLOCK_MINUTES_BEFORE_HOUR,
     decimal_separator=",",
     decimal_word="komma",
     thousand_separator=".",

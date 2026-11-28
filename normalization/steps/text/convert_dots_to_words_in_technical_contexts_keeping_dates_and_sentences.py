@@ -87,9 +87,7 @@ class ConvertDotsToWordsInTechnicalContextsKeepingDatesAndSentencesStep(
 
     def __call__(self, text: str, operators: LanguageOperators) -> str:
         text = _RE_DOTTED_DIGIT_GROUPS.sub(_read_digit_groups, text)
-        text = _RE_DOTTED_ABBREVIATION.sub(
-            lambda m: m.group(0).replace(".", " "), text
-        )
+        text = _RE_DOTTED_ABBREVIATION.sub(lambda m: m.group(0).replace(".", " "), text)
         text = _RE_TWO_DOTTED_WORDS.sub(_split_sentences, text)
         return super().__call__(text, operators)
 

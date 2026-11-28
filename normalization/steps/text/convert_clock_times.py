@@ -1,0 +1,267 @@
+import re
+from typing import NamedTuple
+
+from normalization.constants.protectors import ProtectPlaceholder
+from normalization.languages.base import LanguageOperators
+from normalization.steps.base import TextStep
+from normalization.steps.registry import register_step
+
+_MAX_HOUR = 23
+_MAX_MINUTE = 59
+_MINUTES_PER_HOUR = 60
+# A spoken hour before "half past", "quarter to", "halb": a clock hour of 1 to 12;
+# the hour before 1 is 12 ("quarter to one" -> "12:45").
+_MAX_SPOKEN_HOUR = 12
+# Minutes said as words: from 10 ("ten") to 59; a lone "five" after an hour is
+# rather a count ("at eight five people").
+_MIN_SPOKEN_MINUTE = 10
+# Most words a spoken number of minutes is said with ("twenty five").
+_MAX_MINUTE_WORDS = 2
+_PERCENT = "%"
+
+_WORD = r"[^\W\d_]+(?:['-][^\W\d_]+)*"
+_HOUR = rf"\d{{1,2}}|{_WORD}"
+_NOT_AFTER_NUMBER = r"(?<![\w.,§])"
+# The number goes no further: no digit, decimal group or word glued after it.
+_END = r"(?![\w§]|[.,]\d)"
+
+
+class _Patterns(NamedTuple):
+    dotted_after_cue: re.Pattern[str] | None
+    dotted_before_cue: re.Pattern[str] | None
+    hour_word: re.Pattern[str] | None
+    full_hour: re.Pattern[str] | None
+    minutes_after_hour: re.Pattern[str] | None
+    minutes_before_hour: re.Pattern[str] | None
+    spoken_after_cue: re.Pattern[str] | None
+
+
+def _alternation(
+    words: list[str] | dict[str, str] | dict[str, int] | None,
+) -> str | None:
+    if not words:
+        return None
+    ordered = sorted(words, key=lambda w: len(w), reverse=True)
+    return "|".join(re.escape(w).replace(r"\ ", r"\s+") for w in ordered)
+
+
+def _compile(pattern: str | None) -> re.Pattern[str] | None:
+    return re.compile(pattern, re.IGNORECASE) if pattern else None
+
+
+def _build_patterns(operators: LanguageOperators) -> _Patterns:
+    config = operators.config
+    cue = _alternation(config.clock_time_words_before)
+    after = _alternation(config.clock_time_words_after)
+    hour_words = _alternation(config.clock_hour_words)
+    full_hour = _alternation(config.clock_full_hour_words)
+    after_hour = _alternation(config.clock_minutes_after_hour)
+    before_hour = _alternation(config.clock_minutes_before_hour)
+    cue_group = rf"(?<!\w)(?P<cue>{cue})\s+" if cue else None
+    return _Patterns(
+        dotted_after_cue=_compile(
+            cue_group and rf"{cue_group}(?P<h>\d{{1,2}})\.(?P<m>\d{{2}}){_END}"
+        ),
+        dotted_before_cue=_compile(
+            after
+            and rf"{_NOT_AFTER_NUMBER}(?P<h>\d{{1,2}})\.(?P<m>\d{{2}})(?=\s*(?:{after})(?!\w))"
+        ),
+        hour_word=_compile(
+            hour_words
+            and rf"{_NOT_AFTER_NUMBER}(?P<h>\d{{1,2}}(?=\s*[^\W\d_])|{_WORD}(?=\s))\s*"
+            rf"(?P<hw>{hour_words})(?![^\W\d_])\s*(?P<m>\d{{2}}{_END}|{_WORD}(?:\s+{_WORD})?)"
+        ),
+        full_hour=_compile(
+            full_hour and rf"{_NOT_AFTER_NUMBER}(?P<h>{_HOUR})\s+(?:{full_hour})(?!\w)"
+        ),
+        minutes_after_hour=_compile(
+            after_hour
+            and rf"(?:{cue_group or '(?!)'})?{_NOT_AFTER_NUMBER}(?P<h>{_HOUR})\s+"
+            rf"(?:(?P<hw>{hour_words or '(?!)'})\s+)?(?P<phrase>{after_hour})(?!\w)"
+        ),
+        minutes_before_hour=_compile(
+            before_hour
+            and rf"(?:{cue_group or '(?!)'})?(?<!\w)(?P<phrase>{before_hour})\s+"
+            rf"(?P<h>{_HOUR}){_END}"
+        ),
+        spoken_after_cue=_compile(
+            cue_group and rf"{cue_group}(?P<h>{_WORD})\s+(?P<m>{_WORD}(?:\s+{_WORD})?)"
+        ),
+    )
+
+
+def _phrase_minutes(table: dict[str, int], said: str) -> int:
+    said = " ".join(said.lower().split())
+    return {k.lower(): v for k, v in table.items()}[said]
+
+
+def _time(hour: int, minute: int) -> str:
+    return f"{hour}{ProtectPlaceholder.TIME_COLON.value}{minute:02d}"
+
+
+@register_step
+class ConvertClockTimesStep(TextStep):
+    """Write a clock time as the hour, the time colon and two-digit minutes.
+
+    One rule for every language, read from its clock time data
+    (``clock_time_words_before``, ``clock_time_words_after``, ``clock_hour_words``,
+    ``clock_full_hour_words``, ``clock_minutes_after_hour``,
+    ``clock_minutes_before_hour``):
+
+    - an hour of 0-23 and two-digit minutes joined by a dot, next to a clock time
+      word ("um 9.30", "12.30 Uhr", "kl. 19.30"), as "9:30" is;
+    - an hour and minutes around a clock hour word ("14h30", "14 heures 30",
+      "zwölf Uhr dreißig" -> "12:30 Uhr"), digits or words;
+    - an hour before a full hour word ("five o clock" -> "5:00");
+    - spoken minutes with a fixed meaning: after the hour, next to a clock time word
+      or a clock hour word ("a las tres y media" -> "3:30", "huit heures et quart"
+      -> "8:15"); before the hour ("half past three" -> "3:30", "um halb zehn" ->
+      "9:30"), a one-word phrase only after a clock time word;
+    - an hour and minutes said as words after a clock time word ("klokken nitten
+      tredive", "at eight thirty" -> "8:30").
+
+    Not read: a time followed by an amount's unit (a currency or "%": "um 3.50
+    Euro"), an hour or minutes out of range, a lone hour word ("8 heures", which
+    may be a duration). Hours and minutes said as words are read with the
+    language's number expansion. The colon is the time-colon placeholder, which
+    restore_time_colon writes back. Runs before every number step.
+    """
+
+    name = "convert_clock_times"
+
+    def __init__(self) -> None:
+        self._cache: dict[int, _Patterns] = {}
+
+    def __call__(self, text: str, operators: LanguageOperators) -> str:
+        key = id(operators.config)
+        if key not in self._cache:
+            self._cache[key] = _build_patterns(operators)
+        patterns = self._cache[key]
+        reader = _Reader(operators)
+        steps = (
+            (patterns.minutes_before_hour, reader.minutes_before_hour),
+            (patterns.minutes_after_hour, reader.minutes_after_hour),
+            (patterns.dotted_after_cue, reader.dotted),
+            (patterns.dotted_before_cue, reader.dotted),
+            (patterns.hour_word, reader.hour_word),
+            (patterns.full_hour, reader.full_hour),
+            (patterns.spoken_after_cue, reader.spoken_after_cue),
+        )
+        for pattern, read in steps:
+            if pattern is not None:
+                text = pattern.sub(read, text)
+        return text
+
+
+class _Reader:
+    """The replacements of ConvertClockTimesStep's patterns for one language."""
+
+    def __init__(self, operators: LanguageOperators) -> None:
+        self._operators = operators
+        self._config = operators.config
+
+    def _number(self, said: str) -> int | None:
+        if said.isdigit():
+            return int(said)
+        read = self._operators.expand_written_numbers(said).strip()
+        return int(read) if read.isdigit() else None
+
+    def _amount_follows(self, match: re.Match[str]) -> bool:
+        rest = match.string[match.end() :].lstrip()
+        if not rest:
+            return False
+        if rest.startswith(_PERCENT):
+            return True
+        symbols = self._config.currency_symbol_to_word
+        if any(rest.startswith(symbol) for symbol in symbols):
+            return True
+        following = rest.split(maxsplit=1)[0].lower().strip(".,;:!?")
+        currency_words = {w.lower() for w in symbols.values()}
+        return following in currency_words or f"{following}s" in currency_words
+
+    @staticmethod
+    def _cue(match: re.Match[str]) -> str:
+        cue = match.groupdict().get("cue")
+        return f"{cue} " if cue else ""
+
+    def dotted(self, match: re.Match[str]) -> str:
+        hour, minute = int(match["h"]), int(match["m"])
+        if hour > _MAX_HOUR or minute > _MAX_MINUTE or self._amount_follows(match):
+            return match.group(0)
+        return self._cue(match) + _time(hour, minute)
+
+    def hour_word(self, match: re.Match[str]) -> str:
+        hour = self._number(match["h"])
+        if hour is None or hour > _MAX_HOUR:
+            return match.group(0)
+        said = match["m"].split()
+        for count in range(len(said), 0, -1):
+            words = said[:count]
+            minute = self._number(" ".join(words))
+            is_digits = words[0].isdigit()
+            if minute is None or minute > _MAX_MINUTE:
+                continue
+            if not is_digits and minute < _MIN_SPOKEN_MINUTE:
+                continue
+            rest = " ".join(said[count:])
+            after = self._after_word(match["hw"])
+            time = _time(hour, minute) + (f" {after}" if after else "")
+            return time + (f" {rest}" if rest else "")
+        return match.group(0)
+
+    def _after_word(self, hour_word: str | None) -> str:
+        if not hour_word:
+            return ""
+        table = {k.lower(): v for k, v in (self._config.clock_hour_words or {}).items()}
+        return table.get(" ".join(hour_word.lower().split()), "")
+
+    def full_hour(self, match: re.Match[str]) -> str:
+        hour = self._number(match["h"])
+        if hour is None or hour > _MAX_HOUR:
+            return match.group(0)
+        return _time(hour, 0)
+
+    def minutes_after_hour(self, match: re.Match[str]) -> str:
+        if not match.groupdict().get("cue") and not match["hw"]:
+            return match.group(0)
+        hour = self._number(match["h"])
+        if hour is None or hour > _MAX_HOUR:
+            return match.group(0)
+        table = self._config.clock_minutes_after_hour or {}
+        hour, minute = self._shift(hour, _phrase_minutes(table, match["phrase"]))
+        after = self._after_word(match["hw"])
+        return self._cue(match) + _time(hour, minute) + (f" {after}" if after else "")
+
+    def minutes_before_hour(self, match: re.Match[str]) -> str:
+        phrase = match["phrase"]
+        if not match.groupdict().get("cue") and len(phrase.split()) == 1:
+            return match.group(0)
+        hour = self._number(match["h"])
+        if hour is None or not 1 <= hour <= _MAX_SPOKEN_HOUR:
+            return match.group(0)
+        if self._amount_follows(match):
+            return match.group(0)
+        table = self._config.clock_minutes_before_hour or {}
+        hour, minute = self._shift(hour, _phrase_minutes(table, phrase))
+        return self._cue(match) + _time(hour, minute)
+
+    @staticmethod
+    def _shift(hour: int, minutes: int) -> tuple[int, int]:
+        total = hour * _MINUTES_PER_HOUR + minutes
+        shifted, minute = divmod(total, _MINUTES_PER_HOUR)
+        if shifted <= 0 and hour <= _MAX_SPOKEN_HOUR:
+            shifted += _MAX_SPOKEN_HOUR
+        return shifted, minute
+
+    def spoken_after_cue(self, match: re.Match[str]) -> str:
+        hour = self._number(match["h"])
+        if hour is None or hour > _MAX_HOUR:
+            return match.group(0)
+        said = match["m"].split()
+        for count in range(len(said), 0, -1):
+            minute = self._number(" ".join(said[:count]))
+            if minute is None or not _MIN_SPOKEN_MINUTE <= minute <= _MAX_MINUTE:
+                continue
+            rest = " ".join(said[count:])
+            return self._cue(match) + _time(hour, minute) + (f" {rest}" if rest else "")
+        return match.group(0)

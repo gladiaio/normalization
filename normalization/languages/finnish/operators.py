@@ -1,4 +1,7 @@
 from normalization.languages.base import LanguageConfig, LanguageOperators
+from normalization.languages.finnish.clock_times import (
+    CLOCK_TIME_WORDS_BEFORE,
+)
 from normalization.languages.finnish.number_normalizer import FinnishNumberNormalizer
 from normalization.languages.registry import register_language
 
@@ -17,6 +20,7 @@ _FINNISH_DIGIT_WORDS: dict[str, str] = {
 
 FINNISH_CONFIG = LanguageConfig(
     code="fi",
+    clock_time_words_before=CLOCK_TIME_WORDS_BEFORE,
     decimal_separator=",",
     decimal_word="pilkku",
     thousand_separator=" ",

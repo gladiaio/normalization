@@ -4,6 +4,12 @@ from normalization.languages.base import (
     LanguageConfig,
     LanguageOperators,
 )
+from normalization.languages.dutch.clock_times import (
+    CLOCK_HOUR_WORDS,
+    CLOCK_MINUTES_BEFORE_HOUR,
+    CLOCK_TIME_WORDS_AFTER,
+    CLOCK_TIME_WORDS_BEFORE,
+)
 from normalization.languages.dutch.number_normalizer import DutchNumberNormalizer
 from normalization.languages.dutch.ordinals import (
     CANONICAL_SUFFIX,
@@ -52,6 +58,10 @@ _DUTCH_DIGIT_WORDS: dict[str, str] = {
 
 DUTCH_CONFIG = LanguageConfig(
     code="nl",
+    clock_time_words_before=CLOCK_TIME_WORDS_BEFORE,
+    clock_time_words_after=CLOCK_TIME_WORDS_AFTER,
+    clock_hour_words=CLOCK_HOUR_WORDS,
+    clock_minutes_before_hour=CLOCK_MINUTES_BEFORE_HOUR,
     decimal_separator=",",
     decimal_word="komma",
     thousand_separator=" ",

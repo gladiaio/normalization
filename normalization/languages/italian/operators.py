@@ -1,4 +1,8 @@
 from normalization.languages.base import LanguageConfig, LanguageOperators
+from normalization.languages.italian.clock_times import (
+    CLOCK_MINUTES_AFTER_HOUR,
+    CLOCK_TIME_WORDS_BEFORE,
+)
 from normalization.languages.italian.number_normalizer import ItalianNumberNormalizer
 from normalization.languages.italian.ordinals import (
     CANONICAL_SUFFIX,
@@ -26,6 +30,8 @@ _ONE_TO_NINE: dict[str, str] = {
 
 ITALIAN_CONFIG = LanguageConfig(
     code="it",
+    clock_time_words_before=CLOCK_TIME_WORDS_BEFORE,
+    clock_minutes_after_hour=CLOCK_MINUTES_AFTER_HOUR,
     decimal_separator=",",
     decimal_word="virgola",
     thousand_separator=".",

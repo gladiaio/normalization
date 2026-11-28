@@ -128,6 +128,32 @@ class LanguageConfig:
     number stays apart ("zwanzig dreißig" -> "20 30"). Read only by
     expand_written_numbers_protecting_ordinals (gladia-4); earlier presets keep the
     expansion as it is."""
+    clock_time_words_before: list[str] | None = None
+    """Words written right before a clock time, as typed (de ["um", "gegen"], da
+    ["klokken", "kl."], en ["at"]). Next to one of them, an hour of 0-23 and two-digit
+    minutes joined by a dot ("um 9.30") are a time, and so are an hour and minutes
+    said as words ("klokken nitten tredive"). Read by convert_clock_times (gladia-4).
+    None = only the forms that need no such word are read."""
+    clock_time_words_after: list[str] | None = None
+    """Words written right after a clock time, as typed (de ["Uhr"], nl ["uur"]):
+    "12.30 Uhr" is a time. Read by convert_clock_times (gladia-4)."""
+    clock_hour_words: dict[str, str] | None = None
+    """Words written between the hour and the minutes, mapped to the word written
+    after the time ("h" -> "" in French: "14h30" -> "14:30"; "Uhr" -> "Uhr" in German:
+    "12 Uhr 30" -> "12:30 Uhr"). Read by convert_clock_times (gladia-4)."""
+    clock_full_hour_words: list[str] | None = None
+    """Words that make the hour before them a full hour ("o clock" in English:
+    "five o clock" -> "5:00"). Read by convert_clock_times (gladia-4)."""
+    clock_minutes_after_hour: dict[str, int] | None = None
+    """Spoken minutes said after the hour, mapped to the minutes they add (negative:
+    take away): fr {"et quart": 15, "moins le quart": -15}, es {"y media": 30}. Read
+    after a clock time word or a clock hour word only ("a las tres y media",
+    "huit heures et quart"). Read by convert_clock_times (gladia-4)."""
+    clock_minutes_before_hour: dict[str, int] | None = None
+    """Spoken minutes said before the hour, mapped to the minutes they add to it
+    (negative: take away): en {"half past": 30, "quarter to": -15}, de {"halb": -30}
+    ("halb zehn" -> "9:30"). A one-word phrase is read after a clock time word only
+    ("um halb zehn"). Read by convert_clock_times (gladia-4)."""
     am_word: str | None = None
     """Canonical AM time designator (e.g. "am" for English).
     Used by am/pm time formatting steps. None = am/pm steps are skipped."""

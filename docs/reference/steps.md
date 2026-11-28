@@ -29,6 +29,35 @@ No effect when the dict is empty.
 
 Lowercase all text using str.casefold().
 
+### `convert_clock_times`
+
+**Base class:** `TextStep`
+
+Write a clock time as the hour, the time colon and two-digit minutes.
+
+One rule for every language, read from its clock time data
+(``clock_time_words_before``, ``clock_time_words_after``, ``clock_hour_words``,
+``clock_full_hour_words``, ``clock_minutes_after_hour``,
+``clock_minutes_before_hour``):
+
+- an hour of 0-23 and two-digit minutes joined by a dot, next to a clock time
+  word ("um 9.30", "12.30 Uhr", "kl. 19.30"), as "9:30" is;
+- an hour and minutes around a clock hour word ("14h30", "14 heures 30",
+  "zwölf Uhr dreißig" -> "12:30 Uhr"), digits or words;
+- an hour before a full hour word ("five o clock" -> "5:00");
+- spoken minutes with a fixed meaning: after the hour, next to a clock time word
+  or a clock hour word ("a las tres y media" -> "3:30", "huit heures et quart"
+  -> "8:15"); before the hour ("half past three" -> "3:30", "um halb zehn" ->
+  "9:30"), a one-word phrase only after a clock time word;
+- an hour and minutes said as words after a clock time word ("klokken nitten
+  tredive", "at eight thirty" -> "8:30").
+
+Not read: a time followed by an amount's unit (a currency or "%": "um 3.50
+Euro"), an hour or minutes out of range, a lone hour word ("8 heures", which
+may be a duration). Hours and minutes said as words are read with the
+language's number expansion. The colon is the time-colon placeholder, which
+restore_time_colon writes back. Runs before every number step.
+
 ### `convert_comparison_operators_to_words`
 
 **Base class:** `TextStep`
@@ -79,6 +108,29 @@ whether the words make one number.
 **Base class:** `TextStep`
 
 Convert dots in domains, IPs, versions, file extensions to the language dot word, defined in language config in operator.
+
+### `convert_dots_to_words_in_technical_contexts_keeping_dates_and_sentences`
+
+**Base class:** `TextStep`
+
+Write the dot word only in a technical name, not in a date, a phone number or a sentence.
+
+Before convert_dots_to_words_in_technical_contexts reads what is left, one rule
+for every language:
+
+- a dotted abbreviation loses its dots, in lower case as in upper case
+  ("a.k.a." -> "a k a", "t.ex." -> "t ex", "G.m.b.H." -> "G m b H");
+- two words joined by a dot are a sentence written without its space when the
+  second one starts with a capital ("home.Then", "M.Dupont") or is neither a
+  domain ending nor a file extension ("casa.luego"): the dot becomes a space.
+  A two-letter ending is a country domain ("example.de");
+- three digit groups that form a valid date, D.M.YYYY or DD.MM.YY, are kept
+  apart like a date written with slashes ("24.12.2023" -> "24 12 2023");
+- five groups or more of two digits are a phone number, joined like the
+  spaced form ("06.12.34.56.78" -> "0612345678").
+
+Domains, file names, IP addresses and versions keep the dot word
+("example.com", "report.pdf", "192.168.1.1", "1.2.3").
 
 ### `convert_oclock_to_numeric_time`
 
@@ -165,6 +217,17 @@ reads (da 'første', 'enogtyvende') becomes an ordinal placeholder, which
 restore_ordinals writes with the language's canonical suffix ('1.', '21.').
 Delegates to operators.expand_written_numbers_protecting_ordinals().
 
+### `expand_written_numbers_to_digits_protecting_ordinals_keeping_emails`
+
+**Base class:** `TextStep`
+
+Convert written numbers to digits, leaving e-mail addresses as they are.
+
+Same as expand_written_numbers_to_digits_protecting_ordinals, run on the text
+between the addresses that protect_email_symbols_keeping_sentence_end holds as
+one token: an expansion that splits letters from digits ("john123" ->
+"john 123") would cut the address apart.
+
 ### `expand_www_abbreviation`
 
 **Base class:** `TextStep`
@@ -241,6 +304,18 @@ Format '5 45 p m' -> '5:45 pm' and '545 pm' -> '5:45 pm'.
 Reads operators.config.am_word and operators.config.pm_word.
 No-op when either is None.
 
+### `format_time_patterns_with_ampm_reading_clock_hours`
+
+**Base class:** `TextStep`
+
+Format '5 45 p m' -> '5:45 pm' and '545 pm' -> '5:45 pm', for a valid clock time only.
+
+Same as format_time_patterns_with_ampm, except that the hour must be 1 to 12
+and the minutes 00 to 59: a year or a count before the word "am" ("in 2020 am
+I right", "the 1950 AM radio") stays a number, where format_time_patterns_with_ampm
+writes "20:20 am". Reads operators.config.am_word and operators.config.pm_word.
+No-op when either is None.
+
 ### `normalize_numeric_time_formats`
 
 **Base class:** `TextStep`
@@ -287,6 +362,24 @@ digits ("un. Deux. Trois."), and so is the Arabic comma, for the same reason
 
 Protect the decimal separator from being removed by RemoveSymbolsStep.
 
+### `protect_decimal_separator_in_either_convention`
+
+**Base class:** `ProtectStep`
+
+Protect the decimal separator, and the other separator before one or two digits.
+
+Same as protect_decimal_separator, which protects the language's own decimal
+separator between any two digit groups. The other separator ("." when the
+language writes ",", and the reverse) is protected too when one or two digits
+follow it and the number goes no further ("3.5 Prozent" in German): such a
+group cannot be a thousands group, and it would otherwise be read as two
+numbers. Numbers with more groups ("1.2.3", "192.168.1.1") and a number glued
+to a letter ("v1.5") are left alone, and so is one followed by a dot, a day
+and a month ("am 3.5." in German). A clock time ("12.30 Uhr") is held
+before this step runs. This is the rule of the open fix for #53 (PR #62),
+which changes protect_decimal_separator itself; gladia-4 takes it under this
+name so that gladia-3 does not change.
+
 ### `protect_digit_ordinals`
 
 **Base class:** `TextStep`
@@ -309,6 +402,23 @@ writes the placeholder back with the language's canonical suffix.
 Replace @ and . inside email addresses with placeholders.
 
 A single email match requires protecting two different symbols (@ → EMAIL_AT, . → EMAIL_DOT) in one pass. ProtectStep handles exactly one placeholder per substitution.
+
+### `protect_email_symbols_keeping_sentence_end`
+
+**Base class:** `TextStep`
+
+Hold an e-mail address as one token, its @ and dots as placeholders.
+
+Same placeholders as protect_email_symbols, with two differences:
+
+- the address cannot end with a dot, so the full stop of the sentence after
+  it stays punctuation ("john@example.com. Thanks" -> "... dot com thanks",
+  where protect_email_symbols writes "... dot com dot thanks");
+- the address is lower-cased and its placeholders are glued to its parts, so
+  it is one token, which expand_alphanumeric_codes leaves whole
+  ("JOHN.DOE@EXAMPLE.COM" and "john123@example.com" are not spelled out).
+
+Uses TextStep directly: one match holds two different placeholders.
 
 ### `protect_hyphenated_letter_spelling`
 
@@ -434,6 +544,15 @@ Remove filler words defined in the language config (um, uh, euh, etc.).
 **Base class:** `TextStep`
 
 Remove # symbol before numbers (#1 -> 1).
+
+### `remove_leading_zero_from_clock_times`
+
+**Base class:** `TextStep`
+
+Write the hour of a clock time without its leading zero ("09:30" -> "9:30").
+
+A time is written the same whether it was typed with two hour digits or said
+("nine thirty" -> "9:30"). Runs after restore_time_colon.
 
 ### `remove_letter_spelling_markers`
 

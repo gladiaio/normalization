@@ -7,7 +7,7 @@ A preset declares which steps run in each stage and in what order.
 | Name | Package path | What it adds |
 | --- | --- | --- |
 | `gladia-3` | `normalization/presets/gladia-3.yaml` | The preset behind Gladia's published WER figures |
-| `gladia-4` | `normalization/presets/gladia-4.yaml` | `gladia-3`, plus digit and spelled ordinals normalized to the same form (`premier` and `1re` → `1er`), and separate numbers kept apart (`July 4, 1976` → `july 4 1976`) |
+| `gladia-4` | `normalization/presets/gladia-4.yaml` | `gladia-3`, plus digit and spelled ordinals normalized to the same form (`premier` and `1re` → `1er`), and separate numbers kept apart (`July 4, 1976` → `july 4 1976`), clock times written one way (`12.30 Uhr`, `14h30`, `half past three` → `H:MM`), dotted dates and abbreviations read without a dot word, and e-mail addresses kept whole |
 
 ```python
 load_pipeline("gladia-3", language="en")
@@ -71,6 +71,34 @@ Words that are also something else stay words: sv `andra` and no `andre` (also "
 | en | `1.234,56` | `1 point 23456` | `1234 point 56` |
 
 Every other output is the same as `gladia-3`, except where a digit collapse glued two numbers that other steps left side by side (`12 Millionen` → `12 1000000` instead of `121000000`; `5 + 5` → `5 5` instead of `55`).
+
+#### Clock times, dates, dots and e-mail addresses
+
+One canonical form per clock time in every language: `H:MM`, the hour without a leading zero and the minutes on two digits. A full hour keeps its `:00` (`8:00`), as `gladia-3` writes `ten o'clock` → `10:00`; a word written after the time stays after it (de `Uhr`, nl `uur`).
+
+- An hour of 0-23 and two-digit minutes joined by a dot are a time next to a clock time word of the language (de `um`, `Uhr`; nl `om`, `uur`; da `kl.`, `klokken`; sv `klockan`; no `klokka`; fi `klo`; it `alle`; es `las`, `h`; pt `às`; fr `à`; en `at`), unless an amount follows (`um 3.50 Euro`). Elsewhere a dot before one or two digits that end the number is a decimal in every language (`3.5 Prozent` → `3 komma 5 prozent`, see #53).
+- An hour and minutes around an hour word are a time, digits or words (`14h30`, `14 heures 30`, `quatorze heures trente` → `14:30`; nl `14u30` → `14:30`; de `zwölf Uhr dreißig` → `12:30 uhr`). A lone hour word stays (`8 heures` may be a duration).
+- Spoken minutes with a fixed meaning are read: after the hour, next to a clock time word or an hour word (fr `et quart`, `et demie`, `moins le quart`; es `y media`, `y cuarto`, `menos cuarto`; it `e mezza`, `e un quarto`, `meno un quarto`; pt `e meia`, `e um quarto`); before the hour (en `half past`, `quarter past`, `quarter to`; de `viertel nach`, `viertel vor`; nl `kwart over`, `kwart voor`; da, no, sv `kvart over`/`över`, `kvart i`/`på`), and `halb`, `half`, `halv` after a clock time word only (`um halb zehn` → `um 9:30`). An hour and minutes said as words after a clock time word are a time (da `klokken nitten tredive` → `klokken 19:30`, en `at eight thirty` → `at 8:30`), and en `five o clock` → `5:00`.
+- A number before `am`/`pm` is a time only with an hour of 1-12 and minutes of 00-59 (`in 2020 am I right` keeps its year).
+- Three dotted digit groups that form a valid date (`D.M.YYYY`, `DD.MM.YY`) are a date, kept apart like `24/12/2023`; five or more dotted groups of two digits are a phone number, joined like `06 12 34 56 78`. The dot word is written in domains, file names, IP addresses and versions only: a dotted abbreviation loses its dots (`a.k.a.`, `t.ex.`, `G.m.b.H.`), and two words joined by a dot are a sentence end unless the second is a domain ending or a file extension (`home.Then` → `home then`, `example.com` → `example dot com`).
+- An e-mail address does not take the full stop after it, and is read as one token: capitals and digits are not spelled out (`JOHN.DOE@EXAMPLE.COM` → `john dot doe at example dot com`, `john123@example.com` → `john123 at example dot com`). The dot word at the end of a sentence is kept (`il fait le point`).
+
+| Language | Input | `gladia-3` | `gladia-4` |
+| --- | --- | --- | --- |
+| de | `12.30 Uhr` | `1230 uhr` | `12:30 uhr` |
+| de | `um 09:30 Uhr` | `um 09:30 uhr` | `um 9:30 uhr` |
+| de | `um halb zehn` | `um halb 10` | `um 9:30` |
+| fr | `il est 14h30` | `il est 14 h 30` | `il est 14:30` |
+| fr | `à huit heures et quart` | `a 8 heures et quart` | `a 8:15` |
+| es | `a las tres y media` | `a las 3 y media` | `a las 3:30` |
+| en | `half past three` | `half past 3` | `3:30` |
+| en | `in 2020 am I right` | `in 20:20 am i right` | `in 2020 am i right` |
+| de | `am 24.12.2023` | `am 24 punkt 12 punkt 2023` | `am 24 12 2023` |
+| fr | `06.12.34.56.78` | `06 point 12 point 34 point 5678` | `0612345678` |
+| en | `I went home.Then I slept` | `i went home dot then i slept` | `i went home then i slept` |
+| sv | `t.ex.` | `t punkt ex` | `t ex` |
+| en | `write to john@example.com. Thanks` | `write to john at example dot com dot thanks` | `write to john at example dot com thanks` |
+| fr | `il fait le point` | `il fait le` | `il fait le point` |
 
 ## Custom preset
 
