@@ -57,8 +57,8 @@ from . import (
     remove_trailing_period,
     remove_zero_minutes_from_time,
     replace_currency,
-    spell_oclock_word_as_written,
     spell_inserted_words_with_kept_letters,
+    spell_oclock_word_as_written,
 )
 
 __all__ = [
