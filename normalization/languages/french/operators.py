@@ -4,6 +4,16 @@ from normalization.languages.base import (
     LanguageConfig,
     LanguageOperators,
 )
+from normalization.languages.french.clock_times import (
+    CLOCK_HOUR_NUMBERS,
+    CLOCK_HOUR_WORDS,
+    CLOCK_MINUTES_AFTER_HOUR,
+    CLOCK_NAMED_HOURS,
+    CLOCK_RANGE_ENDS,
+    CLOCK_RANGE_STARTS,
+    CLOCK_TIME_PREPOSITIONS,
+    CLOCK_TIME_WORDS_AFTER,
+)
 from normalization.languages.french.number_normalizer import FrenchNumberNormalizer
 from normalization.languages.french.ordinals import (
     CANONICAL_SUFFIX,
@@ -14,6 +24,14 @@ from normalization.languages.french.ordinals import (
 from normalization.languages.french.replacements import (
     FRENCH_REPLACEMENTS,
     FRENCH_REPLACEMENTS_KEEPING_STANDARD_WORDS,
+)
+from normalization.languages.french.roman_numerals import (
+    NUMERAL_NOUNS,
+    REGNAL_ARTICLES,
+    REGNAL_NAMES,
+    REGNAL_ORDINAL_MAX,
+    REGNAL_SPELLED_ORDINALS,
+    ROMAN_SHAPED_WORDS,
 )
 from normalization.languages.french.sentence_replacements import (
     FRENCH_SENTENCE_REPLACEMENTS,
@@ -36,7 +54,21 @@ _FRENCH_DIGIT_WORDS: dict[str, str] = {
 }
 
 FRENCH_CONFIG = LanguageConfig(
+    numeral_nouns=NUMERAL_NOUNS,
+    regnal_names=REGNAL_NAMES,
+    roman_shaped_words=ROMAN_SHAPED_WORDS,
+    regnal_ordinal_max=REGNAL_ORDINAL_MAX,
+    regnal_articles=REGNAL_ARTICLES,
+    regnal_spelled_ordinals=REGNAL_SPELLED_ORDINALS,
     code="fr",
+    clock_range_starts=CLOCK_RANGE_STARTS,
+    clock_range_ends=CLOCK_RANGE_ENDS,
+    clock_time_prepositions=CLOCK_TIME_PREPOSITIONS,
+    clock_time_words_after=CLOCK_TIME_WORDS_AFTER,
+    clock_hour_words=CLOCK_HOUR_WORDS,
+    clock_hour_numbers=CLOCK_HOUR_NUMBERS,
+    clock_named_hours=CLOCK_NAMED_HOURS,
+    clock_minutes_after_hour=CLOCK_MINUTES_AFTER_HOUR,
     decimal_separator=",",
     decimal_word="virgule",
     thousand_separator=" ",
@@ -59,7 +91,28 @@ FRENCH_CONFIG = LanguageConfig(
         "¢": "cents",
         "¥": "yens",
     },
+    # gladia-4's currency words: the singular after 1, the plural after any other number.
+    # "cent" is not one of them: it is also the number 100.
+    currency_words={
+        "EUR": ("euro", "euros"),
+        "USD": ("dollar", "dollars"),
+        "GBP": ("livre", "livres"),
+        "JPY": ("yen", "yens"),
+        "CNY": ("yuan", "yuans"),
+        "CHF": ("franc", "francs"),
+        "INR": ("roupie", "roupies"),
+        "RUB": ("rouble", "roubles"),
+        "CENT": ("centime", "centimes"),
+    },
+    # Also ordinary words: read as money only when a symbol or code was written.
+    currency_word_homographs=["livre", "livres", "franc"],
+    currency_amount_linkers=["d", "de"],
+    currency_subunit_words=["centime", "centimes"],
+    currency_and_words=["et"],
     filler_words=["euh", "hum", "beh", "bah", "ben", "hein"],
+    # Read by remove_hesitation_sounds (gladia-4): sounds that are never a word.
+    # Not "ben" (also a first name), "bah", "beh" or "hein".
+    hesitation_sounds=["euh", "heu", "hum", "hm", "mhm"],
     digit_words=_FRENCH_DIGIT_WORDS,
     sentence_replacements=FRENCH_SENTENCE_REPLACEMENTS,
     sentence_replacements_keeping_standard_words=(
@@ -108,6 +161,53 @@ FRENCH_CONFIG = LanguageConfig(
     canonical_ordinal_suffix=CANONICAL_SUFFIX,
     canonical_ordinal_suffix_by_number=CANONICAL_SUFFIX_BY_NUMBER,
     spelled_ordinals=SPELLED_ORDINALS,
+    degree_words={
+        "°": ("degré", "degrés"),
+        "°C": ("degré celsius", "degrés celsius"),
+        "°F": ("degré fahrenheit", "degrés fahrenheit"),
+    },
+    spoken_symbols={
+        "-": "moins",
+        "×": "fois",
+        "÷": "divisé par",
+        "±": "plus ou moins",
+        "≥": "supérieur ou égal à",
+        "≤": "inférieur ou égal à",
+        "~": "environ",
+        "&": "et",
+    },
+    joined_hyphen_prefixes=["e", "micro", "co", "anti", "multi", "mini"],
+    joined_hyphen_compounds=[
+        "week-end",
+        "start-up",
+        "t-shirt",
+        "wi-fi",
+        "basket-ball",
+        "volley-ball",
+        "hand-ball",
+        "water-polo",
+        "ping-pong",
+        "cd-rom",
+        "best-seller",
+        "pop-corn",
+    ],
+    # Elided articles, pronouns and conjunctions: words of their own.
+    elision_prefixes=[
+        "l",
+        "d",
+        "j",
+        "m",
+        "n",
+        "s",
+        "t",
+        "c",
+        "qu",
+        "jusqu",
+        "lorsqu",
+        "puisqu",
+        "quoiqu",
+        "presqu",
+    ],
 )
 
 # Read by expand_contractions_and_short_forms (gladia-4) only.

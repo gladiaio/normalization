@@ -1,15 +1,10 @@
 input,expected
-tio euro,10 euros
-2 < 5,2 mindre an 5
 50°C,50 grader celsius
-Det kostar €50,det kostar 50 euros
 tjugo fem kronor,25 kronor
 10 kr,10 kronor
 mej heter Anna,mig heter anna
-hallo eh där,hallo dar
 test@example.com,test snabel a example punkt com
 www.example.com,w w w punkt example punkt com
-x = 5,x ar lika med 5
 Het woord [inaudible] is hier,het woord inaudible is hier
 "1.234,56",1234 komma 56
 "3,14",3 komma 14
@@ -18,9 +13,6 @@ ping pong,ping pong
 "8,75%",8 komma 75 procent
 den första maj,den 1:a maj
 den 1:a maj,den 1:a maj
-för första gången,for 1:a gangen
-på tredje våningen,pa 3:e vaningen
-på 3:e våningen,pa 3:e vaningen
 den tjugoandra maj,den 22:a maj
 den 22:a maj,den 22:a maj
 den första maj 2024,den 1:a maj 2024
@@ -33,3 +25,70 @@ den 3:a maj,den 3:e maj
 den 11:e maj,den 11:e maj
 den första 2 maj,den 1:a 2 maj
 den 1 maj,den 1 maj
+2 < 5,2 mindre än 5
+hallo eh där,hallo där
+x = 5,x är lika med 5
+för första gången,för 1:a gången
+på tredje våningen,på 3:e våningen
+på 3:e våningen,på 3:e våningen
+tio euro,10 euro
+Det kostar €50,det kostar 50 euro
+nitton åttiofyra,1984
+Han föddes nitton åttiofyra.,han föddes 1984
+tjugo till trettio kronor,20 till 30 kronor
+vi hade sex,vi hade 6
+Karl XII,karl 12:e
+SVT,svt
+5km,5 km
+VI HADE SEX,vi hade 6
+Karl den tolfte,karl 12:e
+Gustav II Adolf,gustav 2:a adolf
+Gustav den andre Adolf,gustav 2:a adolf
+3 kap. 5 §,3 kap 5
+20 °C,20 grader celsius
+-5 grader,minus 5 grader
+fem plus fem,5 plus 5
+Hennes & Mauritz,hennes och mauritz
+höra,höra
+han hör inte,han hör inte
+£5,5 pund
+fem pund,5 pund
+50 SEK,50 kronor
+1 krona,1 krona
+"€ 5,50",5 euro 50
+en viktig punkt,en viktig punkt
+klockan 19.30,klockan 19:30
+klockan nitton trettio,klockan 19:30
+24.12.2023,24 12 2023
+t.ex.,t ex
+t.o.m.,t o m
+tingsrättens dom,tingsrättens dom
+dom i målet,dom i målet
+hon fick en fällande dom,hon fick en fällande dom
+dom kommer snart,de kommer snart
+jag pratade med dom,jag pratade med de
+en krona,1 krona
+nittonhundra,1900
+nitton hundra,1900
+nittonhundranittio,1990
+tvåhundra,200
+trehundrafemtio,350
+hundra och fem,105
+två tusen och tjugo,2020
+tiotusen,10000
+två hundra och tre hundra,200 och 300
+nittonhundratalet,nittonhundratalet
+hundratals människor,hundratals människor
+vad tycker dom om det,vad tycker de om det
+5 mm regn,5 mm regn
+en typ av bil,en typ av bil
+han är en skum typ,han är en skum typ
+va sa du,va sa du
+ba om hjälp,ba om hjälp
+det är liksom svårt,det är liksom svårt
+"ehh, jag vet inte",jag vet inte
+Vi ses klockan åtta.,vi ses klockan 8:00
+Vi ses klockan 8.,vi ses klockan 8:00
+Vi ses klockan 8.00.,vi ses klockan 8:00
+Vi ses klockan 8:00.,vi ses klockan 8:00
+öppet från 9 till 17,öppet från 9:00 till 17:00
