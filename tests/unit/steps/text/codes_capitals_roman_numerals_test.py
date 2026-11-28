@@ -1,6 +1,7 @@
-"""convert_uppercase_roman_numerals_to_digits, remove_acronym_periods_any_length and
-fix_version_number_v_prefix_before_dotted_numbers: the gladia-4 steps that read Roman
-numerals in capitals only, keep acronyms whole and glue 'v' to a version only."""
+"""convert_uppercase_roman_numerals_to_digits, remove_acronym_periods_any_length,
+fix_version_number_v_prefix_before_dotted_numbers and expand_contractions_without_slang:
+the gladia-4 steps that read Roman numerals in capitals only, keep acronyms whole, glue
+'v' to a version only and leave acronyms out of the English slang expansion."""
 
 import pytest
 
@@ -11,6 +12,10 @@ from normalization.languages.french import FrenchOperators
 from normalization.steps.text.convert_roman_numerals_to_digits import (
     ConvertRomanNumeralsToDigitsStep,
     ConvertUppercaseRomanNumeralsToDigitsStep,
+)
+from normalization.steps.text.expand_contractions import (
+    ExpandContractionsStep,
+    ExpandContractionsWithoutSlangStep,
 )
 from normalization.steps.text.fix_version_number_v_prefix import (
     FixVersionNumberVPrefixBeforeDottedNumbersStep,
@@ -32,6 +37,7 @@ DECIMAL = ProtectPlaceholder.DECIMAL_SEPARATOR.value
         ConvertUppercaseRomanNumeralsToDigitsStep,
         RemoveAcronymPeriodsAnyLengthStep,
         FixVersionNumberVPrefixBeforeDottedNumbersStep,
+        ExpandContractionsWithoutSlangStep,
     ],
 )
 def test_steps_are_registered(step_cls) -> None:
@@ -137,3 +143,27 @@ def test_fix_version_number_v_prefix_before_dotted_numbers(
     assert FixVersionNumberVPrefixBeforeDottedNumbersStep()(text, operators) == expected
     if gladia_3 is not None:
         assert FixVersionNumberVPrefixStep()(text, operators) == gladia_3
+
+
+@pytest.mark.parametrize(
+    ("text", "expected", "gladia_3"),
+    [
+        ("500 BC", "500 BC", "500 BECAUSE"),
+        ("they sent an SOS", "they sent an SOS", "they sent an SO IS"),
+        ("she is an RN", "she is an RN", "she is an RIGHT NOW"),
+        ("the letter U", "the letter U", "the letter YOU"),
+        ("the garden shed", "the garden shed", "the garden she would"),
+        ("he lets me", "he lets me", "he let us me"),
+        # Slang that cannot be a word, and contractions, are still expanded.
+        ("i dont know", "i do not know", "i do not know"),
+        ("lemme see", "let me see", "let me see"),
+        ("gonna go", "going to go", "going to go"),
+        ("it's fine", "it is fine", "it is fine"),
+    ],
+)
+def test_expand_contractions_without_slang(
+    text: str, expected: str, gladia_3: str
+) -> None:
+    operators = EnglishOperators()
+    assert ExpandContractionsWithoutSlangStep()(text, operators) == expected
+    assert ExpandContractionsStep()(text, operators) == gladia_3

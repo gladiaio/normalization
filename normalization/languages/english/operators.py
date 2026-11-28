@@ -1,3 +1,5 @@
+import json
+import pkgutil
 import re
 from typing import cast
 
@@ -9,6 +11,7 @@ from normalization.languages.english.replacements import ENGLISH_REPLACEMENTS
 from normalization.languages.english.sentence_replacements import (
     ENGLISH_SENTENCE_REPLACEMENTS,
 )
+from normalization.languages.english.slang import KEPT_CHAT_SLANG, WORDS_NOT_EXPANDED
 from normalization.languages.registry import register_language
 
 # Single digits 1-9 as words: shared by _TIME_WORDS, digit_words, and
@@ -115,6 +118,29 @@ ENGLISH_CONFIG = LanguageConfig(
 )
 
 
+# The entries of the library's slang table that gladia-4 expands: its chat slang that
+# cannot be a word, and the contractions written without their apostrophe ('dont'),
+# less those that are words or acronyms ('shed', 'SOS'). contractions.slang_dict holds
+# both; its own data file holds the chat slang alone.
+_LIBRARY_CHAT_SLANG: set[str] = set(
+    json.loads(pkgutil.get_data("contractions", "data/slang_dict.json") or b"{}")
+)
+_KEPT_SLANG: dict[str, str] = {
+    key.lower(): value
+    for key, value in contractions.slang_dict.items()
+    if key.lower() not in WORDS_NOT_EXPANDED
+    and (key in KEPT_CHAT_SLANG or key not in _LIBRARY_CHAT_SLANG)
+}
+_RE_KEPT_SLANG = re.compile(
+    r"(?<![\w'’])(?:"
+    + "|".join(
+        re.escape(k) for k in sorted(_KEPT_SLANG, key=lambda k: len(k), reverse=True)
+    )
+    + r")(?![\w'’])",
+    re.IGNORECASE,
+)
+
+
 @register_language
 class EnglishOperators(LanguageOperators):
     def __init__(self):
@@ -139,6 +165,28 @@ class EnglishOperators(LanguageOperators):
         text = re.sub(r"\bi'ma\b", "i am going to", text, flags=re.IGNORECASE)
         text = cast(str, contractions.fix(text, slang=True))
         return text
+
+    def expand_contractions_without_slang(self, text: str) -> str:
+        """Same as expand_contractions, without the library's slang table.
+
+        That table is case-insensitive and holds chat abbreviations and contractions
+        written without their apostrophe, many of which are words or acronyms:
+        '500 BC' -> 'because', 'RN' -> 'right now', 'SOS' -> 'so is', 'U' -> 'you',
+        'shed' -> 'she would', 'lets' -> 'let us'. Only the entries that cannot be a
+        word are expanded ('gonna', 'lemme', 'dont', 'youre'; see slang.py).
+        """
+        text = re.sub(
+            r"\bhe ain't gonna\b", "he is not going to", text, flags=re.IGNORECASE
+        )
+        text = re.sub(
+            r"\bshe ain't gonna\b", "she is not going to", text, flags=re.IGNORECASE
+        )
+        text = re.sub(
+            r"\bit ain't gonna\b", "it is not going to", text, flags=re.IGNORECASE
+        )
+        text = re.sub(r"\bi'ma\b", "i am going to", text, flags=re.IGNORECASE)
+        text = cast(str, contractions.fix(text, slang=False))
+        return _RE_KEPT_SLANG.sub(lambda m: _KEPT_SLANG[m.group(0).lower()], text)
 
     def get_compound_minutes(self) -> dict[str, str]:
         """Build compound minute expressions: 'twenty-one'/'twenty one' → '21', … 'fifty-nine' → '59'.

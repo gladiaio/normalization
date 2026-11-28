@@ -39,7 +39,9 @@ stages:
     - protect_hyphenated_letter_spelling
     - protect_space_separated_letter_spelling
     - apply_sentence_level_replacements
-    - expand_contractions
+    # Leaves chat abbreviations and slang as written ("500 BC", "SOS", "shed"),
+    # which gladia-3's expand_contractions rewrites in English ("500 because").
+    - expand_contractions_without_slang
 
     # --- Phase 3: Numeric transforms (before written-number expansion) ---
     - protect_plus_word_before_digit_words

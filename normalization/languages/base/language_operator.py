@@ -39,6 +39,15 @@ class LanguageOperators:
         """Expand contractions (e.g. it's -> it is). No-op by default."""
         return text
 
+    def expand_contractions_without_slang(self, text: str) -> str:
+        """Expand contractions, leaving chat abbreviations and slang as written.
+
+        Read by expand_contractions_without_slang (gladia-4). Same as
+        expand_contractions by default; a language whose expansion also rewrites
+        slang overrides it.
+        """
+        return self.expand_contractions(text)
+
     def normalize_numeric_time_formats(self, text: str) -> str:
         """Normalize numeric time formats (e.g. 05:45pm -> 5:45 pm). No-op by default."""
         return text

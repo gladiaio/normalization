@@ -77,6 +77,7 @@ Apart from the changes below, every other output is the same as `gladia-3`, exce
 - A word in capitals is a word: it is lowercased like any other, never spelled out letter by letter, so `NASA`, `Nasa` and `nasa` meet, and a text in capitals reads as the same text in small letters (`I AM HERE` → `i am here`). An acronym written with periods is one word too, whatever its length (`S.N.C.F.` → `sncf`, `U.S.` → `us`).
 - A token that mixes letters and digits is split where letters meet digits, and only there, whatever the case of its letters: `5km` and `5 km` → `5 km`, `1min30` → `1 min 30`, `covid19` → `covid 19`, `MP3` and `mp3` → `mp 3`, `AF447` and `AF 447` → `af 447`. A code whose letters and digits alternate stays spelled out (`A1B2` → `a 1 b 2`). Ordinals, fractions (`2½`) and e-mail addresses are left whole.
 - A Roman numeral is read only in capitals, from `II` to `MMMCMXCIX` (`Louis XIV` → `louis 14`, `el siglo XXI` → `el siglo 21`, `Super Bowl LVIII` → `super bowl 58`, fr `XXe` → `20e`, ro `XX-lea` as `20-lea`), so a word in small letters is never a numeral (da `vi`, cs `v`). A single letter is a numeral only after a name that does not start the sentence (`under Louis V`, `roi Charles X`, fr `le roi François Ier`), never `I` on its own nor a letter before a hyphen (`X-ray`, ro `V-am`); a numeral of two or three letters that holds `L`, `C`, `D` or `M` is an acronym (`CD`, `DC`, `CV`, `XL`, `MIX`); a two-letter numeral next to a word in capitals is a word (`VI GÅR HJEM`).
+- English leaves chat abbreviations and slang as written when they can be a word, an acronym or a single letter (`500 BC` → `500 bc`, `SOS` → `sos`, `U` → `u`, `the garden shed` → `the garden shed`, `he lets me` → `he lets me`), where `gladia-3` rewrites them (`500 because`, `so is`, `you`, `she would`, `let us`). Contractions and slang that cannot be a word are still expanded (`don't` and `dont` → `do not`, `gonna` → `going to`, `lemme` → `let me`).
 - `v` is glued to a number only when the number has a dot, as a version (`v 2.0` → `v2 point 0`); otherwise it is a word (cs `v 5 hodin`, `2 v 2`).
 
 | Language | Input | `gladia-3` | `gladia-4` |
@@ -92,6 +93,8 @@ Apart from the changes below, every other output is the same as `gladia-3`, exce
 | da | `vi går hjem` | `6 gar hjem` | `vi gar hjem` |
 | cs | `Bydlím v Praze.` | `bydlim 5 praze` | `bydlim v praze` |
 | cs | `v 5 hodin` | `v5 hodin` | `v 5 hodin` |
+| en | `500 BC` | `500 b e c a u s e` | `500 bc` |
+| en | `the garden shed is old` | `the garden she would is old` | `the garden shed is old` |
 
 ## Custom preset
 

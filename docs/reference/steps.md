@@ -183,6 +183,18 @@ Expand contractions (it's -> it is, can't -> cannot).
 
 Delegates to operators.expand_contractions().
 
+### `expand_contractions_without_slang`
+
+**Base class:** `TextStep`
+
+Expand contractions (it's -> it is, can't -> cannot), leaving slang as written.
+
+Same as expand_contractions, which in English also expands a chat abbreviation or
+a contraction written without its apostrophe, whatever its case, where it is a
+word or an acronym ('500 BC' -> '500 because', 'SOS' -> 'so is', 'the garden
+shed' -> 'the garden she would'). Delegates to
+operators.expand_contractions_without_slang().
+
 ### `expand_written_numbers_to_digits`
 
 **Base class:** `TextStep`
