@@ -108,7 +108,7 @@ class RomanianOperators(LanguageOperators):
     def normalize_time_formats_keeping_quantities(self, text: str) -> str:
         """normalize_numeric_time_formats for gladia-4: a quantity after "la"/"după" is
         left alone ("la opt zece oameni", "după trei și jumătate de ani"), any minutes are
-        read after "la ... și" ("la opt și treizeci" → "la 8:30"), and a written time
+        read after a cue and "și" ("la opt și treizeci" → "la 8:30"), and a written time
         loses its leading zero and ":00" ("08:30" → "8:30", "la 8:00" → "la 8")."""
         return self._time_normalizer_keeping_quantities(text)
 

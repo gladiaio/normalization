@@ -117,7 +117,8 @@ _TIMES_OF_DAY = {
 # A noun right after a time phrase is told by its plural ending, "-i" or "-uri" ("oameni",
 # "locuri"): "-e" is also the ending of verbs that follow a time ("la opt zece vine").
 _PLURAL_ENDINGS_AFTER_TIME = ("i", "uri")
-_QUANTITY_CUES = {"la", "după", "dupa"}
+# After "ora" ("the hour") a phrase is a time whatever follows it.
+_TIME_ONLY_CUES = {"ora"}
 # A written time: a leading zero on the hour and ":00" are dropped ("08:30" -> "8:30",
 # "8:00" -> "8", as "la opt"), the colon possibly protected already.
 _COLONS = f":{ProtectPlaceholder.TIME_COLON.value}"
@@ -144,7 +145,7 @@ class RomanianTimeNormalizer:
     def __init__(self, keep_quantities: bool = False) -> None:
         """``keep_quantities`` (gladia-4) leaves a quantity after "la"/"după" alone ("la
         opt zece oameni", "după trei și jumătate de ani", "costă la trei și douăzeci"),
-        reads any minutes after "la ... și" ("la opt și treizeci" -> "8:30") and writes
+        reads any minutes after a cue and "și" ("la opt și treizeci" -> "8:30") and writes
         a time without a leading zero or ":00" ("08:30" -> "8:30", "8:00" -> "8")."""
         self._numbers = RomanianNumberNormalizer()
         self._keep_quantities = keep_quantities
@@ -220,10 +221,10 @@ class RomanianTimeNormalizer:
         self, words: list[str], parts: Sequence[tuple[str, ...]], cue: int, last: int
     ) -> bool:
         """With keep_quantities, whether a counted noun or "de" + a word other than a time
-        of day follows the phrase after a "la"/"după" ending at token ``last``."""
+        of day follows the phrase after a cue other than "ora", ending at token ``last``."""
         if (
             not self._keep_quantities
-            or words[cue] not in _QUANTITY_CUES
+            or words[cue] in _TIME_ONLY_CUES
             or parts[last][2]
             or last + 1 >= len(words)
             or parts[last + 1][0]
@@ -325,7 +326,9 @@ class RomanianTimeNormalizer:
             if minutes and minutes[0] in _ROUND_MINUTES:
                 return before, 60 - minutes[0], j + 1 + minutes[1]
             return None
-        if cue not in _MINUTE_CUES:
+        # With keep_quantities, "<hour> și <minutes>" is a time after every cue ("e opt
+        # și treizeci"): the quantities it can also be are told by what follows.
+        if cue not in _MINUTE_CUES and not (self._keep_quantities and at(0) in _AND):
             return None
         if at(0) in _AND:
             minutes = self._number(rest[1:])

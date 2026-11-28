@@ -64,6 +64,8 @@ def test_number_switches_are_off_by_default(text: str, expected: str) -> None:
         ("costă la trei și douăzeci", "costă la trei și douăzeci"),
         ("la opt și treizeci", "la 8:30"),
         ("la opt și treizeci și cinci", "la 8:35"),
+        ("e opt și treizeci", "e 8:30"),
+        ("după trei și douăzeci de minute", "după trei și douăzeci de minute"),
         ("la opt și zece dimineața", "la 8:10 dimineața"),
         ("la opt și jumătate de dimineață", "la 8:30 de dimineață"),
         ("la ora opt zece oameni", "la ora 8:10 oameni"),
