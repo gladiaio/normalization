@@ -120,10 +120,10 @@ class EnglishOperators(LanguageOperators):
     def __init__(self):
         super().__init__(ENGLISH_CONFIG)
         self._number_normalizer = EnglishNumberNormalizer()
-        # gladia-4's expansion: an ordinal before a number stays an ordinal, and a
-        # digit 1 typed in the text stays a digit.
+        # gladia-4's expansion: an ordinal before a number stays an ordinal, and a 1
+        # in a run of numbers stays a digit.
         self._ordinal_keeping_number_normalizer = EnglishNumberNormalizer(
-            keep_ordinal_before_number=True, keep_typed_one=True
+            keep_ordinal_before_number=True, keep_one_in_number_runs=True
         )
 
     def expand_contractions(self, text: str) -> str:

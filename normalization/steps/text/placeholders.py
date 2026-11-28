@@ -265,7 +265,7 @@ class ProtectNumberSeparatorCommasStep(TextStep):
 
 # A comma or a sentence end followed by a space, between two numbers
 # ("July 4, 1976", "in 1984. 19 people").
-_RE_PUNCTUATION_BETWEEN_NUMBERS = re.compile(r"(\d)[,;.!?]\s+(?=\d)")
+_RE_PUNCTUATION_BETWEEN_NUMBERS = re.compile(r"(\d)\s*[,;.!?]\s+(?=\d)")
 # Digit groups chained by one kind of hyphen, slash, colon or apostrophe
 # ("2-3", "05/02/2024", "2:1", "5'10", "555-123-4567").
 _RE_SYMBOL_CHAIN = re.compile(r"(?<!\d)\d+(?:\s*[-\u2013\u2014/:']\s*\d+)+")

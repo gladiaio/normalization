@@ -266,6 +266,21 @@ Normalize punctuation between spelled number words.
 Falls back to number_words for the digit comma/dot class when digit_words
 is unset. No-op when number_words is empty.
 
+### `normalize_punctuation_between_number_words_keeping_lists`
+
+**Base class:** `TextStep`
+
+Normalize punctuation between spelled number words, keeping a list apart.
+
+Same as normalize_punctuation_between_number_words, except that a comma
+between digit words stays, spaced off the words so the number
+expansion reads each of them ("uno, dos" -> "uno , dos"): "one, two, three" is a list, as
+"1, 2, 3" is, and gives "1 2 3" (normalize_punctuation_between_number_words
+removes it, and the digit words are read as the one number "123"). A dot or an
+ellipsis is still removed, as speech recognition writes one between dictated
+digits ("un. Deux. Trois."), and so is the Arabic comma, for the same reason
+(the typed "٠، ٥، ١" is read as one number too).
+
 ### `protect_decimal_separator`
 
 **Base class:** `ProtectStep`

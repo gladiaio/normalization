@@ -16,6 +16,10 @@ from normalization.steps.text.expand_alphanumeric_codes import (
 from normalization.steps.text.fix_one_word_in_numeric_contexts import (
     FixOneWordInNumericContextsAcrossNumberSeparatorsStep,
 )
+from normalization.steps.text.normalize_punctuation_between_number_words import (
+    NormalizePunctuationBetweenNumberWordsKeepingListsStep,
+    NormalizePunctuationBetweenNumberWordsStep,
+)
 from normalization.steps.text.placeholders import (
     ProtectNumberSeparatorsKeepingNumbersApartStep,
 )
@@ -138,3 +142,26 @@ def test_fix_one_word_across_number_separators(
 ) -> None:
     step = FixOneWordInNumericContextsAcrossNumberSeparatorsStep()
     assert step(text, operators_cls()) == expected
+
+
+@pytest.mark.parametrize(
+    ("text", "gladia_4", "gladia_3"),
+    [
+        ("one, two, three", "one , two , three", "one two three"),
+        ("seven... zero", "seven zero", "seven zero"),
+        ("ninety-nine", "ninety nine", "ninety nine"),
+    ],
+)
+def test_normalize_punctuation_keeping_lists(
+    text: str, gladia_4: str, gladia_3: str
+) -> None:
+    operators = EnglishOperators()
+    assert (
+        NormalizePunctuationBetweenNumberWordsKeepingListsStep()(text, operators)
+        == gladia_4
+    )
+    assert NormalizePunctuationBetweenNumberWordsStep()(text, operators) == gladia_3
+
+
+def test_normalize_punctuation_keeping_lists_is_registered() -> None:
+    assert_text_step_registered(NormalizePunctuationBetweenNumberWordsKeepingListsStep)

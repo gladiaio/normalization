@@ -4,10 +4,14 @@ from typing import Iterator, Match
 
 from words2num2 import words2num_sentence
 
-# A digit 1 typed in the text, held during the expansion when keep_typed_one is set,
-# so postprocess does not write it "one". Letters only: no rule of the expansion
-# reads it as a number.
-_TYPED_ONE = "xtypedonex"
+# A lone 1, which postprocess writes "one" ("1s" -> "ones").
+_RE_LONE_ONE = re.compile(r"\b1(s?)\b")
+# A word that is only a 1, with a separator glued to it ("1,", "¶1").
+_RE_ONE_WORD = re.compile(r"[¶]?1[,;:/\-\u2013]?")
+# What may stand between two numbers of one run: a list, a range, a score, a ratio.
+_RUN_SEPARATORS = frozenset({"¶", ",", "-", "\u2013", "/", ":", "and", "to"})
+_GLUED_SEPARATORS = "¶,;:/-\u2013"
+_RE_NUMBER = re.compile(r"\d+(?:\.\d+)?")
 
 
 class EnglishNumberNormalizer:
@@ -28,12 +32,13 @@ class EnglishNumberNormalizer:
         self,
         *,
         keep_ordinal_before_number: bool = False,
-        keep_typed_one: bool = False,
+        keep_one_in_number_runs: bool = False,
     ):
-        # keep_typed_one: a lone digit 1 typed in the text stays "1" ("1, 2, 3" ->
-        # "1, 2, 3"); the word "one" is still written "one". Off by default: gladia-3
-        # writes the digit "one" too.
-        self._keep_typed_one = keep_typed_one
+        # keep_one_in_number_runs: a 1, typed or spoken, next to another number across
+        # a separator stays "1" ("1, 2, 3" and "one, two, three" -> "1, 2, 3"); a lone 1
+        # is written "one" as before ("I have 1 dog" -> "I have one dog"). Off by
+        # default: gladia-3 writes every lone 1 "one".
+        self._keep_one_in_number_runs = keep_one_in_number_runs
         # keep_ordinal_before_number: "the first 2 May" -> "the 1st 2 May". Off by
         # default: gladia-3 keeps the cardinal so digit collapsing forms "112012" from
         # "eleventh 2000 and twelve", and a published preset keeps its output.
@@ -205,13 +210,6 @@ class EnglishNumberNormalizer:
         )
         self._written_number = re.compile(
             r"\b(?:" + "|".join(alternatives) + r")\b", re.IGNORECASE
-        )
-        # A lone typed 1: not part of a larger number, a decimal, an amount ("$1"),
-        # a percentage or a word, nor before a multiplier, which reads it ("1 hundred").
-        multipliers = "|".join(re.escape(m) for m in self.multipliers)
-        self._typed_one = re.compile(
-            rf"(?<![\w.,$€£¥¢+#-])1(?![\w%]|[.,]\d|\s+(?:{multipliers})\b)",
-            re.IGNORECASE,
         )
 
     def process_words(self, words: list[str]) -> Iterator[str]:  # noqa: C901
@@ -558,17 +556,17 @@ class EnglishNumberNormalizer:
 
         s = re.sub(r"([€£$¥])([0-9]+) (?:and )?¢([0-9]{1,2})\b", combine_cents, s)
         s = re.sub(r"[€£$¥]0.([0-9]{1,2})\b", extract_cents, s)
-        s = re.sub(r"\b1(s?)\b", r"one\1", s)
-        return s
+        if not self._keep_one_in_number_runs:
+            return _RE_LONE_ONE.sub(r"one\1", s)
+        words = s.split(" ")
+        return " ".join(
+            word
+            if _RE_ONE_WORD.fullmatch(word) and _in_number_run(words, i)
+            else _RE_LONE_ONE.sub(r"one\1", word)
+            for i, word in enumerate(words)
+        )
 
     def __call__(self, s: str) -> str:
-        if self._keep_typed_one:
-            return self._expand(self._typed_one.sub(_TYPED_ONE, s)).replace(
-                _TYPED_ONE, "1"
-            )
-        return self._expand(s)
-
-    def _expand(self, s: str) -> str:
         s = self.preprocess(s)
         s = " ".join(word for word in self.process_words(s.split()) if word is not None)
         s = self.postprocess(s)
@@ -582,3 +580,18 @@ class EnglishNumberNormalizer:
         if self._written_number.search(s) is None:
             return s
         return words2num_sentence(s)
+
+
+def _is_number(word: str) -> bool:
+    return _RE_NUMBER.fullmatch(word.strip(_GLUED_SEPARATORS)) is not None
+
+
+def _in_number_run(words: list[str], i: int) -> bool:
+    """Whether a number stands next to words[i], at most one separator between."""
+    for step in (-1, 1):
+        j = i + step
+        if 0 <= j < len(words) and words[j].lower() in _RUN_SEPARATORS:
+            j += step
+        if 0 <= j < len(words) and _is_number(words[j]):
+            return True
+    return False

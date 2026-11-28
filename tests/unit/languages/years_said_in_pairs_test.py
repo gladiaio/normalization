@@ -51,15 +51,17 @@ def test_earlier_expansion_unchanged(operators_cls, text: str) -> None:
 @pytest.mark.parametrize(
     ("text", "gladia_4", "gladia_3"),
     [
+        # A 1 in a run of numbers stays a digit, typed or spoken.
         ("1, 2, 3", "1, 2, 3", "one, 2, 3"),
-        ("I have 1 dog", "I have 1 dog", "I have one dog"),
+        ("one, two, three", "1, 2, 3", "1, 2, 3"),
+        ("one to one", "1 to 1", "one to one"),
+        # A lone 1 is written "one", typed or spoken, as in gladia-3.
+        ("I have 1 dog", "I have one dog", "I have one dog"),
         ("I have one dog", "I have one dog", "I have one dog"),
         ("1 hundred", "100", "100"),
     ],
 )
-def test_english_typed_one_stays_a_digit(
-    text: str, gladia_4: str, gladia_3: str
-) -> None:
+def test_english_one_in_number_runs(text: str, gladia_4: str, gladia_3: str) -> None:
     operators = EnglishOperators()
     assert operators.expand_written_numbers_protecting_ordinals(text) == gladia_4
     assert operators.expand_written_numbers(text) == gladia_3
