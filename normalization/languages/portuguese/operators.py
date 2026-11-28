@@ -135,9 +135,12 @@ _DETERMINERS = {
         " naquela naquelas cada outra outras nova novas mesma mesmas toda todas"
     ).split(),
 }
+# A bare preposition is a noun cue too: it cannot come before a finite verb ("trabalho
+# em equipe", "fora de controle").
+_PREPOSITIONS = "de em sob sem com por para contra entre".split()
 _RE_NOUN_AFTER_DETERMINER = {
     gender: re.compile(
-        rf"\b((?:{'|'.join(determiners)})\s+)"
+        rf"\b((?:{'|'.join([*determiners, *_PREPOSITIONS])})\s+)"
         rf"({'|'.join(n for n, (_, g) in PORTUGUESE_NOUNS_AFTER_DETERMINER.items() if g == gender)})\b",
         re.IGNORECASE,
     )
@@ -165,8 +168,9 @@ class PortugueseOperators(LanguageOperators):
         A hyphenated clitic is not glued to its verb ("disse-me" -> "disse me", like the
         spaced "disse me"; "dar-te-ei" keeps its three parts): the hyphen becomes a space
         later, as anywhere else. A Brazilian noun of PORTUGUESE_NOUNS_AFTER_DETERMINER is
-        written the Portugal way after a determiner of its gender ("o controle" -> "o
-        controlo"); its verb forms are left as they are ("que tu controles").
+        written the Portugal way after a determiner of its gender or a preposition ("o
+        controle" -> "o controlo", "em equipe" -> "em equipa"); its verb forms are left
+        as they are ("que tu controles").
         """
         for regex in _RE_NOUN_AFTER_DETERMINER.values():
             text = regex.sub(

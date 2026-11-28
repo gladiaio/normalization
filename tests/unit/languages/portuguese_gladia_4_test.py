@@ -14,6 +14,8 @@ from normalization.languages.portuguese import PortugueseOperators
         ("Os controles", "Os controlos"),
         ("as equipes técnicas", "as equipas técnicas"),
         ("nossa equipe", "nossa equipa"),
+        ("trabalho em equipe", "trabalho em equipa"),
+        ("fora de controle", "fora de controlo"),
         # Verb forms, and a noun after a determiner of the other gender.
         ("que tu controles isso", "que tu controles isso"),
         ("que ele controle a situação", "que ele controle a situação"),

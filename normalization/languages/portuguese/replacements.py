@@ -26,7 +26,7 @@ PORTUGUESE_REPLACEMENTS: dict[str, str] = {
 # Keys left out of the gladia-4 table. "emails" -> "email" drops a plural that "email"
 # keeps apart. "controles" is also a verb form ("que tu controles"), and "equipe" one of
 # "equipar": both Brazilian nouns are folded to the Portugal spelling only after a
-# determiner, in PortugueseOperators.expand_contractions_and_short_forms
+# determiner or a preposition, in PortugueseOperators.expand_contractions_and_short_forms
 # (PORTUGUESE_NOUNS_AFTER_DETERMINER).
 _LEFT_OUT = frozenset({"emails", "controles", "equipe"})
 
@@ -45,5 +45,6 @@ PORTUGUESE_NOUNS_AFTER_DETERMINER: dict[str, tuple[str, str]] = {
     "equipes": ("equipas", "f"),
 }
 """Brazilian noun -> (Portugal spelling, gender). gladia-4 folds the noun only after a
-determiner of its gender ("o controle", "as equipes"): the same spellings are also verb
-forms ("que ele controle", "que tu controles"), which are left as they are."""
+determiner of its gender or a preposition ("o controle", "as equipes", "em equipe"): the
+same spellings are also verb forms ("que ele controle", "que tu controles"), which are
+left as they are."""

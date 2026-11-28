@@ -74,6 +74,11 @@ def test_number_switches_are_off_by_default(text: str, expected: str) -> None:
         (f"la 08{_COLON}00", "la 8"),
         (f"la 8{_COLON}30", f"la 8{_COLON}30"),
         ("08:30:15", "08:30:15"),
+        ("8:00 - 16:00", "8:00 - 16:00"),
+        ("8:00-16:00", "8:00-16:00"),
+        ("la trei și patru ore", "la trei și patru ore"),
+        ("la ora opt și trei", "la ora 8:03"),
+        ("după opt și douăzeci plecăm", "după 8:20 plecăm"),
     ],
 )
 def test_keep_quantities(text: str, expected: str) -> None:

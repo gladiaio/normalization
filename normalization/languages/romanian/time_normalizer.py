@@ -115,15 +115,23 @@ _TIMES_OF_DAY = {
     "după-amiază", "după-amiaza", "dupa-amiaza", "prânz", "pranz", "fix", "exact",
 }  # fmt: skip
 # A noun right after a time phrase is told by its plural ending, "-i" or "-uri" ("oameni",
-# "locuri"): "-e" is also the ending of verbs that follow a time ("la opt zece vine").
+# "locuri"): "-e" is also the ending of verbs that follow a time ("la opt zece vine"), so
+# only the units of time and "persoane" are listed among the "-e" plurals.
 _PLURAL_ENDINGS_AFTER_TIME = ("i", "uri")
+_PLURALS_IN_E = {"ore", "zile", "minute", "secunde", "persoane"}
+# Minutes read after "și" that gladia-3 did not read: from 10 up ("la opt și treizeci").
+# "la trei și patru" is more often a count than 3:04.
+_LOWEST_SPOKEN_MINUTES = 10
 # After "ora" ("the hour") a phrase is a time whatever follows it.
 _TIME_ONLY_CUES = {"ora"}
 # A written time: a leading zero on the hour and ":00" are dropped ("08:30" -> "8:30",
 # "8:00" -> "8", as "la opt"), the colon possibly protected already.
 _COLONS = f":{ProtectPlaceholder.TIME_COLON.value}"
+# Not in a range of times or next to another number ("8:00 - 16:00" keeps its ":00").
 _RE_WRITTEN_TIME = re.compile(
-    rf"(?<![\d.,:{_COLONS}])0?(\d{{1,2}})([{_COLONS}])([0-5]\d)(?![{_COLONS}.,]?\d)"
+    rf"(?<![\d.,:{_COLONS}])(?<!\d[-–])(?<!\d[-–] )(?<!\d [-–])(?<!\d [-–] )"
+    rf"0?(\d{{1,2}})([{_COLONS}])([0-5]\d)"
+    rf"(?![{_COLONS}.,]?\d)(?!\s?[-–]\s?\d)"
 )
 
 _TOKEN = re.compile(r"(\S+)")
@@ -236,7 +244,9 @@ class RomanianTimeNormalizer:
         if following == "de":
             joined = last + 2 < len(words) and not parts[last + 1][2]
             return joined and words[last + 2] not in _TIMES_OF_DAY
-        return counted_noun(following, _PLURAL_ENDINGS_AFTER_TIME)
+        return following in _PLURALS_IN_E or counted_noun(
+            following, _PLURAL_ENDINGS_AFTER_TIME
+        )
 
     def _dotted(self, match: re.Match[str]) -> str:
         if int(match.group(2)) > 24:
@@ -332,9 +342,11 @@ class RomanianTimeNormalizer:
             return None
         if at(0) in _AND:
             minutes = self._number(rest[1:])
+            lowest = 1 if cue == "ora" else _LOWEST_SPOKEN_MINUTES
             any_minutes = cue == "ora" or self._keep_quantities
             if minutes and (
-                minutes[0] in _ROUND_MINUTES or (any_minutes and 1 <= minutes[0] <= 59)
+                minutes[0] in _ROUND_MINUTES
+                or (any_minutes and lowest <= minutes[0] <= 59)
             ):
                 return hour, minutes[0], j + 1 + minutes[1]
             return None
