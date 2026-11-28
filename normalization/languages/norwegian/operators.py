@@ -123,6 +123,8 @@ NORWEGIAN_CONFIG = LanguageConfig(
     },
     # æ, ø and å are letters of the Norwegian alphabet: 'så' is not 'sa'.
     kept_letters="æøå",
+    # ">" is stored folded above ("storre enn"), which gladia-3 reads.
+    spelled_symbols_to_words={">": "større enn"},
     joined_hyphen_prefixes=["e"],
 )
 

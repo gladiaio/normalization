@@ -57,7 +57,8 @@ stages:
     # The plus word becomes a phone "+" only before a dictated phone number, never
     # in a sum ("two plus two") or as the adverb (fr "en plus cinq personnes").
     - protect_plus_word_before_phone_numbers
-    - convert_comparison_operators_to_words
+    # Reads the words of spelled_symbols_to_words first (no ">" -> "større enn").
+    - convert_comparison_operators_to_words_with_spelled_words
     # convert_word_based_time_patterns creates new HH:MM tokens; protect_time_colon
     # runs a second time immediately after to cover those new patterns.
     - convert_word_based_time_patterns

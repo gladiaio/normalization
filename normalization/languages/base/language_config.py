@@ -193,3 +193,8 @@ class LanguageConfig:
     'jusqu'; it 'dell', 'quest'): an apostrophe after one of them, at the start of a
     word, is a space ('l'ordinateur' -> 'l ordinateur'), where join_words_at_apostrophes
     (gladia-4) removes any other apostrophe between two letters. None = no elision."""
+    spelled_symbols_to_words: dict[str, str] | None = None
+    """gladia-4's words for the symbols whose ``symbols_to_words`` value is stored
+    folded (no '>': 'større enn', stored 'storre enn'), which earlier presets read
+    as stored: the gladia-4 steps that read a symbol's word take these first, so a
+    typed '>' meets the spoken word with its letters. None = ``symbols_to_words``."""

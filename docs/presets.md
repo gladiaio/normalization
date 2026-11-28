@@ -116,9 +116,10 @@ Every other output is the same as `gladia-3`, except where a digit collapse glue
 | pl | `ą ć ę ł ń ó ś ź ż` | none |
 | cs | `á č ď é ě í ň ó ř š ť ú ů ý ž` | none |
 | hu | `á é í ó ö ő ú ü ű` | none |
-| fr, es, it, pt, en, nl, ar and the other languages | none | every accent, as in `gladia-3` (`mangé` is `mange`) |
+| es | `ñ`: `año` is not `ano` | the accents (`él habló` is `el hablo`) |
+| fr, it, pt, en, nl, ar and the other languages | none | every accent, as in `gladia-3` (`mangé` is `mange`, `ç` is `c`) |
 
-The filler lists and word tables of these languages are written in folded form: a word still matches them in its folded form, exactly as in `gladia-3`, and keeps its letters when nothing matches.
+A symbol word stored in folded form for earlier presets has its own spelled word in `gladia-4` (no `>` → `større enn`, ro decimal word `virgulă`), so a typed sign meets the spoken word. The filler lists and word tables of these languages are written in folded form: a word still matches them in its folded form, exactly as in `gladia-3`, and keeps its letters when nothing matches.
 
 A hyphen between two letters is still a space (`well-known` and `well known` meet, `Jean-Pierre` and `Jean Pierre`, and Portuguese and Romanian clitics stay apart), except in the compounds a language spells both with a hyphen and closed, which are written closed: after a listed prefix (`e-mail` → `email`, fr `micro-ondes` → `microondes`, en `non-profit` → `nonprofit`), in a listed compound (`week-end` → `weekend`, `good-bye` → `goodbye`, `T-shirt` → `tshirt`, de `Make-up` → `makeup`), and German gender-inclusive forms (`Kund*innen`, `Kund:innen`, `Kund_innen` → `kundinnen`).
 

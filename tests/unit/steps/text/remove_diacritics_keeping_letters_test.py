@@ -53,6 +53,7 @@ def test_hangul_stays_composed(text: str, operators: LanguageOperators):
         ("ro", "fată ţară şi", "fată țară și"),
         ("pl", "łaska", "łaska"),
         ("fr", "mangé", "mange"),
+        ("es", "el año, él habló", "el año, el hablo"),
     ],
 )
 def test_keeps_the_letters_of_the_language(language: str, text: str, expected: str):

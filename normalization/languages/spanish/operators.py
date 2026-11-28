@@ -136,6 +136,8 @@ SPANISH_CONFIG = LanguageConfig(
         "~": "aproximadamente",
         "&": "y",
     },
+    # ñ is a letter of the Spanish alphabet: "año" is not "ano". The accents are folded.
+    kept_letters="ñ",
     joined_hyphen_prefixes=["e"],
 )
 

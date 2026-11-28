@@ -1,7 +1,7 @@
 input,expected
 ti euro,10 euros
 2 < 5,2 mindre enn 5
-2 > 5,2 storre enn 5
+2 > 5,2 større enn 5
 50°C,50 grader celsius
 Det koster €50,det koster 50 euros
 tjue fem kroner,25 kroner

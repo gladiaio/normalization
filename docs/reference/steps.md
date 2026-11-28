@@ -46,6 +46,17 @@ before ``str.casefold()``, so Turkish 'Irak' gives 'ırak' like 'ırak', and
 
 Convert >, <, = to language-specific words in numeric contexts using language config from operators.
 
+### `convert_comparison_operators_to_words_with_spelled_words`
+
+**Base class:** `TextStep`
+
+Convert >, <, = between numbers to the language's words, spelled with its letters.
+
+convert_comparison_operators_to_words, reading ``config.spelled_symbols_to_words``
+before ``symbols_to_words``: no '5 > 3' -> '5 større enn 3', where the stored
+value is 'storre enn', so a typed '>' meets the spoken 'større enn' once
+remove_diacritics_keeping_letters keeps 'ø'.
+
 ### `convert_decimal_periods_to_decimal_word`
 
 **Base class:** `TextStep`
@@ -63,8 +74,9 @@ Read a degree sign after a number with the language's words, written in any spac
 
 '20°C', '20 °C', '20 ºC' and '20 ° C' give the same words ('20 degrés celsius'),
 the singular after 1 and the plural after any other number, from
-``operators.config.degree_words`` (the words of ``symbols_to_words`` when it is
-None). In a language whose digit ordinals are written with 'º' (it, es, pt), a
+``operators.config.degree_words`` (the words of ``symbols_to_words``, or of
+``spelled_symbols_to_words``, when it is None). In a language whose digit
+ordinals are written with 'º' (it, es, pt), a
 degree sign glued to a number and followed by a word is that ordinal sign
 ('il 1° maggio' -> 'il 1º maggio'), read by the second run of protect_digit_ordinals.
 
