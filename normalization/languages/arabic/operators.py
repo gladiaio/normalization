@@ -97,6 +97,8 @@ ARABIC_CONFIG = LanguageConfig(
         "اممم",
         "ممم",
     ],
+    # Read by remove_hesitation_sounds (gladia-4): sounds that are never a word.
+    hesitation_sounds=["اهه", "اممم", "ممم"],
     digit_words=_ARABIC_DIGIT_WORDS,
     # Same vocabulary as digit_words: used by
     # normalize_punctuation_between_number_words so "صفر، خمسة" becomes

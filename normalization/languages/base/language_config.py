@@ -57,6 +57,16 @@ class LanguageConfig:
     """Maps currency symbols to their corresponding words. Example: {'€': 'euros', '$': 'dollars', '£': 'pounds', '¢': 'cents', '¥': 'yens'}"""
     filler_words: list[str] = field(default_factory=list)
     """Words to ignore during parsing."""
+    hesitation_sounds: list[str] | None = None
+    """The hesitations remove_hesitation_sounds deletes: sounds that are never a word of
+    the language (en 'um', fr 'euh', de 'äh', da 'øh'), written as the speaker writes them,
+    diacritics included. A word with a meaning ('yeah', 'bueno', 'halt', 'bare') is never
+    one, even as a discourse marker. Each entry also matches its lengthened forms ('ehh',
+    'ummm'), never a shorter one. Kept apart from ``filler_words``, which steps of earlier
+    presets read. None = that step reads ``filler_words``."""
+    hesitation_units: list[str] = field(default_factory=lambda: ["mm"])
+    """Hesitations that are also a unit symbol ('mm', the millimetre). remove_hesitation_sounds
+    keeps them after a number ('a 5 mm screw')."""
     oclock_word: str | None = None
     """The word or phrase meaning 'o'clock' in this language (e.g. "o'clock" for English).
     Used by convert_oclock_to_numeric_time. None = step is skipped."""

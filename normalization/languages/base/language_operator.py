@@ -1,6 +1,13 @@
 from normalization.languages.base.language_config import LanguageConfig
 
-_DEFAULT_CONFIG = LanguageConfig(code="default")
+_DEFAULT_CONFIG = LanguageConfig(
+    code="default",
+    # Read by remove_hesitation_sounds (gladia-4) only, for every language without a
+    # module: sounds that are a word in none of them, each also matching its lengthened
+    # forms ("hmmm", "eeee"). Letters repeated three times, so a letter or a two-letter
+    # word is never matched.
+    hesitation_sounds=["hmm", "mhm", "mmm", "eee", "yyy"],
+)
 
 
 class LanguageOperators:

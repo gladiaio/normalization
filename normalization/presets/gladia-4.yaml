@@ -87,11 +87,12 @@ stages:
     # --- Phase 6: Casefold and cleanup ---
     - casefold_text
     - remove_symbols
+    # remove_hesitation_sounds runs after casefold, so "Um" and "UH" match the
+    # lowercase list, and before remove_diacritics, so it reads the speaker's spelling
+    # (da "øh" is not "oh", es "está" is not "este").
+    - remove_hesitation_sounds
     - remove_diacritics
     - remove_standalone_currency_symbols
-    # remove_filler_words runs after casefold so that mixed-case fillers
-    # (e.g. "Um", "UH") are matched reliably against the lowercase config list.
-    - remove_filler_words
 
   word:
     - apply_word_replacements_keeping_standard_words

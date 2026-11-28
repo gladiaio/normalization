@@ -68,6 +68,9 @@ NORWEGIAN_CONFIG = LanguageConfig(
         "aa",
         "mmm",
     ],
+    # Read by remove_hesitation_sounds (gladia-4): sounds that are never a word.
+    # Not "å" (to), "a" (the letter), "bare", "liksom", "nå" or "altså".
+    hesitation_sounds=["eh", "øh", "øhm", "ehm", "hm", "mm", "mhm"],
     digit_words=_NORWEGIAN_DIGIT_WORDS,
     number_words=[
         *_NORWEGIAN_DIGIT_WORDS,

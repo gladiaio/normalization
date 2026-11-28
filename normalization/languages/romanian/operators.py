@@ -66,6 +66,10 @@ ROMANIAN_CONFIG = LanguageConfig(
         "ehm",
         "eh",
     ],
+    # Read by remove_hesitation_sounds (gladia-4): sounds that are never a word.
+    # Matched before remove_diacritics, so "ă" is never the word "a".
+    # "aaa", not "aa" (the AA battery).
+    hesitation_sounds=["ă", "aaa", "ee", "eh", "ehm", "ahm", "hm", "mm", "mhm"],
     digit_words=_ROMANIAN_DIGIT_WORDS,
     number_words=NUMBER_WORDS,
     plus_word="plus",

@@ -64,6 +64,9 @@ ITALIAN_CONFIG = LanguageConfig(
         "magari",
         "praticamente",
     ],
+    # Read by remove_hesitation_sounds (gladia-4): sounds that are never a word.
+    # Not "allora", "tipo", "magari", "cioè" and the other discourse markers.
+    hesitation_sounds=["eh", "ehm", "mm", "mh"],
     sentence_replacements=ITALIAN_SENTENCE_REPLACEMENTS,
     digit_words={"zero": "0", **_ONE_TO_NINE},
     number_words=[

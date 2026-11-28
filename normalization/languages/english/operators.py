@@ -5,7 +5,10 @@ import contractions
 
 from normalization.languages.base import LanguageConfig, LanguageOperators
 from normalization.languages.english.number_normalizer import EnglishNumberNormalizer
-from normalization.languages.english.replacements import ENGLISH_REPLACEMENTS
+from normalization.languages.english.replacements import (
+    ENGLISH_REPLACEMENTS,
+    ENGLISH_REPLACEMENTS_KEEPING_STANDARD_WORDS,
+)
 from normalization.languages.english.sentence_replacements import (
     ENGLISH_SENTENCE_REPLACEMENTS,
 )
@@ -85,6 +88,9 @@ ENGLISH_CONFIG = LanguageConfig(
         "mm",
         "mmm",
     ],
+    # Read by remove_hesitation_sounds (gladia-4): sounds that are never a word.
+    # Not "yeah", "yep", "yup", "huh" or "ooh"; not "er", whose lengthened "err" is a verb.
+    hesitation_sounds=["um", "uh", "uhm", "erm", "hm", "mm", "mhm"],
     oclock_word="o'clock",
     time_words=_TIME_WORDS,
     sentence_replacements=ENGLISH_SENTENCE_REPLACEMENTS,
@@ -197,6 +203,9 @@ class EnglishOperators(LanguageOperators):
 
     def get_word_replacements(self) -> dict[str, str]:
         return ENGLISH_REPLACEMENTS
+
+    def get_word_replacements_keeping_standard_words(self) -> dict[str, str]:
+        return ENGLISH_REPLACEMENTS_KEEPING_STANDARD_WORDS
 
     def expand_written_numbers(self, text: str) -> str:
         return self._number_normalizer(text)

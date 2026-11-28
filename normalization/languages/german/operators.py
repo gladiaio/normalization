@@ -53,6 +53,9 @@ GERMAN_CONFIG = LanguageConfig(
         "¥": "yens",
     },
     filler_words=["äh", "ähm", "hm", "also", "naja", "halt"],
+    # Read by remove_hesitation_sounds (gladia-4): sounds that are never a word.
+    # Not "halt", "also", "naja", or "eh" (anyway).
+    hesitation_sounds=["äh", "ähm", "öh", "öhm", "ehm", "hm", "mm", "mhm"],
     sentence_replacements=GERMAN_SENTENCE_REPLACEMENTS,
     digit_words=_GERMAN_DIGIT_WORDS,
     number_words=[

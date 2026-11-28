@@ -95,6 +95,9 @@ DUTCH_CONFIG = LanguageConfig(
         "oké",
         "uh",
     ],
+    # Read by remove_hesitation_sounds (gladia-4): sounds that are never a word.
+    # Not "o" (the letter), "nou", "allee", "oké", or the interjections "ah", "hè".
+    hesitation_sounds=["eh", "ehm", "euh", "uh", "uhm", "hm", "mm", "mhm"],
     sentence_replacements=DUTCH_SENTENCE_REPLACEMENTS,
     digit_words=_DUTCH_DIGIT_WORDS,
     number_words=[

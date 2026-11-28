@@ -56,6 +56,9 @@ FRENCH_CONFIG = LanguageConfig(
         "¥": "yens",
     },
     filler_words=["euh", "hum", "beh", "bah", "ben", "hein"],
+    # Read by remove_hesitation_sounds (gladia-4): sounds that are never a word.
+    # Not "ben" (also a first name), "bah", "beh" or "hein".
+    hesitation_sounds=["euh", "heu", "hum", "hm", "mhm"],
     digit_words=_FRENCH_DIGIT_WORDS,
     sentence_replacements=FRENCH_SENTENCE_REPLACEMENTS,
     number_words=[

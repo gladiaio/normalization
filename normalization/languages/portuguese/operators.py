@@ -69,6 +69,9 @@ PORTUGUESE_CONFIG = LanguageConfig(
         "hum",
         "humm",
     ],
+    # Read by remove_hesitation_sounds (gladia-4): sounds that are never a word.
+    # Not the interjection "ah".
+    hesitation_sounds=["eh", "ehm", "hm", "hum", "mm", "mhm"],
     sentence_replacements=PORTUGUESE_SENTENCE_REPLACEMENTS,
     digit_words=_PORTUGUESE_DIGIT_WORDS,
     number_words=[

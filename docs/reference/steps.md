@@ -378,6 +378,20 @@ Remove filler words defined in the language config (um, uh, euh, etc.).
 
 Remove # symbol before numbers (#1 -> 1).
 
+### `remove_hesitation_sounds`
+
+**Base class:** `TextStep`
+
+Remove hesitation sounds (um, euh, äh, øh) and their lengthened forms (ummm, euhhh).
+
+Reads operators.config.hesitation_sounds, the sounds that are never a word of the
+language, or operators.config.filler_words when a language does not set it. Each
+sound also matches its lengthened forms, each letter repeated ('eh' matches 'ehhh'),
+never a shorter form. Runs before remove_diacritics, on the speaker's spelling, so a
+sound is never matched against a word it folds into (da 'øh', es 'está'). A sound
+listed in operators.config.hesitation_units ('mm') is kept after a number, where it is
+the unit ('5 mm').
+
 ### `remove_letter_spelling_markers`
 
 **Base class:** `TextStep`

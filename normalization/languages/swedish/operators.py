@@ -63,6 +63,9 @@ SWEDISH_CONFIG = LanguageConfig(
         "va",
         "nå",
     ],
+    # Read by remove_hesitation_sounds (gladia-4): sounds that are never a word.
+    # Not "typ", "va", "ba", "liksom", "asså", "alltså" or "nå".
+    hesitation_sounds=["eh", "äh", "öh", "ehm", "öhm", "hm", "mm", "mhm"],
     digit_words=_SWEDISH_DIGIT_WORDS,
     number_words=[
         *_SWEDISH_DIGIT_WORDS,
