@@ -7,7 +7,7 @@ A preset declares which steps run in each stage and in what order.
 | Name | Package path | What it adds |
 | --- | --- | --- |
 | `gladia-3` | `normalization/presets/gladia-3.yaml` | The preset behind Gladia's published WER figures |
-| `gladia-4` | `normalization/presets/gladia-4.yaml` | `gladia-3`, plus digit and spelled ordinals normalized to the same form (`premier` and `1re` → `1er`) |
+| `gladia-4` | `normalization/presets/gladia-4.yaml` | `gladia-3`, plus digit and spelled ordinals normalized to the same form (`premier` and `1re` → `1er`), and Arabic numbers read with the words around them |
 
 ```python
 load_pipeline("gladia-3", language="en")
@@ -40,7 +40,30 @@ An ordinal is never a bare number, so it is not glued to a number next to it: da
 | nl | `de 1ste mei` | `de 1 is het e mei` | `de 1e mei` |
 | es | `el 1.º de mayo` | `el 1 o de mayo` | `el 1º de mayo` |
 
-Words that are also something else stay words: sv `andra` and no `andre` (also "other"), fr `seconde`, es `segundo` and `cuarto`, it `secondo` and `prima`, pt `segundo` and `segunda`, de `Erstens`. A number followed by a period is read as an ordinal in Danish, Norwegian and German only when another word follows it (`am 1. Mai`), not at the end of the text (`Ich habe 3.` → `ich habe 3`). Every other output is the same as `gladia-3`.
+Words that are also something else stay words: sv `andra` and no `andre` (also "other"), fr `seconde`, es `segundo` and `cuarto`, it `secondo` and `prima`, pt `segundo` and `segunda`, de `Erstens`. A number followed by a period is read as an ordinal in Danish, Norwegian and German only when another word follows it (`am 1. Mai`), not at the end of the text (`Ich habe 3.` → `ich habe 3`). Every other output is the same as `gladia-3`, except for the Arabic changes below.
+
+#### Arabic
+
+Arabic ordinals stay words. In a compound ordinal (11th to 19th, and 21st and up) the second word is no longer read as a cardinal: `الساعة الثانية عشرة` (twelve o'clock) gives `الساعه الثانيه عشره`, not `الساعه الثانيه 10`.
+
+Spelled numbers are read in more cases:
+
+- the dual before a noun (`ألفا دولار` = 2000, `مئتا` = 200, `مليونا` = 2000000);
+- a number word behind a glued preposition, conjunction or article (`بخمسة` → `ب5`, `الخمسة` → `ال5`), except for words that are also ordinary words with that prefix (`لست`, `كمية`, `الاثنين`);
+- digits after a scale word (`3 آلاف و500` = 3500);
+- a half or a quarter of a scale word (`مليون ونصف` = 1500000, `نصف مليون` = 500000). A half of a smaller number (`ثلاثة ونصف`) is not a whole number and stays as written.
+
+The short forms that are also nouns (`ست` lady, `خمس` a fifth, `عشر` a tenth, `سبع`, `تسع`) stay words after `يا` or before a definite noun: `ست البيت`, `خمس السكان`. `ست سنوات` is still `6 سنوات`.
+
+| Input | `gladia-3` | `gladia-4` |
+| --- | --- | --- |
+| `القرن التاسع عشر` | `القرن التاسع 10` | `القرن التاسع عشر` |
+| `ألفا دولار` | `1000 دولار` | `2000 دولار` |
+| `مئتا دولار` | `ميتا دولار` | `200 دولار` |
+| `بخمسة دولارات` | `بخمسه دولارات` | `ب5 دولارات` |
+| `3 آلاف و500` | `3000 و500` | `3500` |
+| `مليون ونصف` | `1000000 ونصف` | `1500000` |
+| `خمس السكان` | `5 السكان` | `خمس السكان` |
 
 ## Custom preset
 
