@@ -1820,4 +1820,7 @@ ENGLISH_REPLACEMENTS_KEEPING_STANDARD_WORDS: dict[str, str] = {
         if key not in ENGLISH_WORDS_FOLDED_BY_GLADIA_3
     },
     "alright": "all right",
+    # "because" stays itself; its spoken short forms meet it (gladia-3 wrote "cuz").
+    "cuz": "because",
+    "coz": "because",
 }

@@ -15,6 +15,11 @@ _RE_NUMBER = re.compile(r"\d+(?:\.\d+)?")
 # A lone 1 that is not part of a decimal ("1.5", "2.1") nor of an amount ("$1", "1%"),
 # which keep_one_in_amounts leaves a digit.
 _RE_LONE_ONE_OUTSIDE_AMOUNTS = re.compile(r"(?<![\d.,€£$¥¢])\b1(s?)\b(?![.,]\d|%)")
+# Punctuation glued to the end of a word ("five.", "dollar,").
+_RE_TRAILING_PUNCTUATION = re.compile(r"^(.*?[a-z])([.,;:!?]+)$", re.IGNORECASE)
+# Starts the token that holds the punctuation split off a number word: it ends the
+# number, and is glued back to the word before it once the words are read.
+_PUNCTUATION_MARK = "\u0000"
 # The words that only stand as signs: keep_sign_and_point_words writes them as said.
 _SIGN_WORDS = frozenset({"minus", "negative", "positive"})
 
@@ -280,6 +285,11 @@ class EnglishNumberNormalizer:
             if skip:
                 skip = False
                 continue
+            if current.startswith(_PUNCTUATION_MARK):
+                if value is not None:
+                    yield output(value)
+                yield current
+                continue
 
             current_lower = current.lower()
             prev_lower = prev.lower() if prev is not None else None
@@ -541,6 +551,15 @@ class EnglishNumberNormalizer:
                             or (value >= 100 and value % 100 == 0)
                         )
                     )
+                    # "one hundred and two hundred" is two numbers ("two hundred and
+                    # fifty thousand" one): the multiplier comes back after "and".
+                    if (
+                        keeps_number_phrase
+                        and self._keep_and_between_numbers
+                        and prev_lower in self.multipliers
+                        and self._multiplier_comes_back(words, i)
+                    ):
+                        keeps_number_phrase = False
                     if not keeps_number_phrase:
                         if value is not None:
                             yield output(value)
@@ -629,9 +648,43 @@ class EnglishNumberNormalizer:
             for i, word in enumerate(words)
         )
 
+    def _multiplier_comes_back(self, words: list[str], i: int) -> bool:
+        """Whether the number after the "and" at words[i] holds the multiplier before it."""
+        multiplier = words[i - 1].lower()
+        for word in words[i + 1 :]:
+            word = word.lower()
+            if word == multiplier:
+                return True
+            if not (
+                word in self.ones
+                or word in self.tens
+                or word in self.zeros
+                or word in self.multipliers
+            ):
+                return False
+        return False
+
+    def _split_trailing_punctuation(self, words: list[str]) -> list[str]:
+        """Split the punctuation off a number word ("five." -> "five", mark + ".")."""
+        result: list[str] = []
+        for word in words:
+            match = _RE_TRAILING_PUNCTUATION.match(word)
+            if (
+                match is not None
+                and match.group(1).lower() in self.words
+                # A multiplier alone keeps gladia-4's earlier reading ("$4.5 billion,"),
+                # left to the symbol-first amounts.
+                and match.group(1).lower() not in self.multipliers
+                and match.group(1).lower() not in self.multipliers_suffixed
+            ):
+                result += [match.group(1), _PUNCTUATION_MARK + match.group(2)]
+            else:
+                result.append(word)
+        return result
+
     def _before_amount_word(self, words: list[str], i: int) -> bool:
         """Whether words[i] is followed by a currency or percent word ("1 dollar")."""
-        following = [word.lower() for word in words[i + 1 : i + 3]]
+        following = [word.lower().rstrip(".,;:!?") for word in words[i + 1 : i + 3]]
         return bool(following) and (
             following[0] in self.following_prefixers
             or following[0] in self.suffixers
@@ -640,7 +693,13 @@ class EnglishNumberNormalizer:
 
     def __call__(self, s: str) -> str:
         s = self.preprocess(s)
-        s = " ".join(word for word in self.process_words(s.split()) if word is not None)
+        words = s.split()
+        if self._keep_sign_and_point_words:
+            # "minus five." and "at this point two." are read as without their dot,
+            # which words2num_sentence would otherwise read below ("0.2").
+            words = self._split_trailing_punctuation(words)
+        s = " ".join(word for word in self.process_words(words) if word is not None)
+        s = s.replace(" " + _PUNCTUATION_MARK, "")
         s = self.postprocess(s)
         # What this class leaves alone because of the punctuation around it, or because two
         # written numbers sit side by side, words2num2's sentence mode still reads ("that is
