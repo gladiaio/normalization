@@ -31,7 +31,9 @@ stages:
     - normalize_numeric_time_formats
     - convert_degree_symbols_to_words
     - convert_oclock_to_numeric_time
-    - remove_acronym_periods
+    # Joins the letters of a dotted acronym of any length ("S.N.C.F." -> "SNCF"),
+    # where gladia-3's remove_acronym_periods only joins two or three.
+    - remove_acronym_periods_any_length
     # Protect spelled-out letters (b-o-b, j o h n) before any word transform
     # can misinterpret individual letters as real words.
     - protect_hyphenated_letter_spelling
@@ -65,6 +67,12 @@ stages:
     - convert_digit_word_sequences_to_digits_keeping_compound_units
 
     # --- Phase 4: Written-number expansion ---
+    # Reads numerals in capitals only, up to MMMCMXCIX ("Louis XIV" -> "Louis 14"),
+    # where gladia-3's convert_roman_numerals_to_digits reads II to IX in any case
+    # (da "vi" -> "6", cs "v" -> "5"). Before the expansion, so a numeral is read as
+    # its digits are (ro "XX-lea" as "20-lea"), and before protect_digit_ordinals'
+    # 2nd run, which holds the ordinal it writes (fr "XXe" -> "20e").
+    - convert_uppercase_roman_numerals_to_digits
     # Holds the ordinals the expansion reads (da "første") as placeholders.
     - expand_written_numbers_to_digits_protecting_ordinals
     # fold_spelled_ordinals runs after the expansion, so a compound the expansion
@@ -80,16 +88,14 @@ stages:
     - protect_number_separators_keeping_numbers_apart # 3rd run
 
     # --- Phase 5: Code and abbreviation expansion ---
-    # convert_roman_numerals_to_digits must run before expand_alphanumeric_codes
-    # to prevent "VIII" from being spaced out to "V I I I" instead of "8".
     - expand_www_abbreviation
-    - convert_roman_numerals_to_digits
     # 2nd run: the ordinals written by the number expansion (fr "5ème", nl "4e",
     # it "3ª"). Before expand_alphanumeric_codes, which would space out "5ème",
     # and remove_diacritics, which turns "º" into "o".
     - protect_digit_ordinals # 2nd run
-    # Keeps the digits of a code whole ("80kg" -> "80 k g"), which gladia-3's
-    # expand_alphanumeric_codes spaces out for its digit collapse to join again.
+    # Splits a token only where letters meet digits ("5km" -> "5 km", "AF447" ->
+    # "AF 447") and leaves a word in capitals whole ("NASA"), where gladia-3's
+    # expand_alphanumeric_codes spaces out every letter ("5 k m", "n a s a").
     - expand_alphanumeric_codes_keeping_digit_runs
 
     # --- Phase 6: Casefold and cleanup ---
@@ -114,7 +120,9 @@ stages:
     # fix_dot_adjacent_number_words must run before restore_decimal_separator
     # so that "zero dot one" → "0 dot 1" is done while "dot" is still a word.
     - fix_dot_adjacent_number_words
-    - fix_version_number_v_prefix
+    # Glues "v" to a dotted number only ("v 2.0" -> "v2.0"), where gladia-3's
+    # fix_version_number_v_prefix also glues the word "v" (cs "v 5 hodin").
+    - fix_version_number_v_prefix_before_dotted_numbers
     - restore_decimal_separator_with_word
     - convert_decimal_periods_to_decimal_word
     - remove_trailing_apostrophe_space

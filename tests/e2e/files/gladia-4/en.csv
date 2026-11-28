@@ -37,14 +37,14 @@ About ¢25,about 25 cents
 About ¢25 cents only,about 25 cents only
 About ¥1000 yen total,about 1000 yens total
 admin+tag@example.com,admin tag at example dot com
-api.endpoint.v2,api dot endpoint dot v2
+api.endpoint.v2,api dot endpoint dot v 2
 at eleven twenty-five a.m,at 11:25 am
 at French numbers plus three three oh six six two seven three two six four three,at french numbers +330662732643
 at ten o'clock,at 10:00
 at two p.m,at 2 pm
 at two thirty p.m,at 2:30 pm
 bob b-o-b dupov d-u-p-o-v,bob b o b dupov d u p o v
-CAPS@EXAMPLE.COM,c a p s at e x a m p l e dot c o m
+CAPS@EXAMPLE.COM,caps at example dot com
 Contact john.doe@company.co.uk now,contact john dot doe at company dot co dot uk now
 Contact me at john@example.com please,contact me at john at example dot com please
 example.com,example dot com
@@ -66,7 +66,7 @@ It's 12.5 dollars,it is 12 point 5 dollars
 j o h a n n,j o h a n n
 jane_smith@test.co.uk,jane smith at test dot co dot uk
 john j-o-h-n doe d-o-e,john j o h n doe d o e
-my name is B.O.B,my name is b o b
+my name is B.O.B,my name is bob
 john.doe@company.org,john dot doe at company dot org
 lemme see,let me see
 my phone number is o 4 5 o 6 4 3 2 1 1 and,my phone number is 0450643211 and
@@ -93,7 +93,7 @@ test@example.com,test at example dot com
 test@example.com.,test at example dot com
 test@gladia.io.,test at gladia dot io
 That's £100,that is 100 pounds
-The code is ABC123 here,the code is a b c 123 here
+The code is ABC123 here,the code is abc 123 here
 The price is $99,the price is 99 dollars
 The price is 99.99,the price is 99 point 99
 The price is €50 euros,the price is 50 euros
@@ -111,10 +111,10 @@ user@sub.domain.example.org,user at sub dot domain dot example dot org
 Version 1.0.0 released,version 1 dot 0 dot 0 released
 version 2.5.1,version 2 dot 5 dot 1
 Visit www.example.com today,visit w w w dot example dot com today
-Look at my v12 motor,look at my v12 motor
+Look at my v12 motor,look at my v 12 motor
 www.example.com,w w w dot example dot com
 x = 5,x equals 5
-"zip code 92103, U.S.",zip code 92103 u s
+"zip code 92103, U.S.",zip code 92103 us
 £5.50,5 point 50 pounds
 ¥1000,1000 yens
 ø in Danish,o in danish
@@ -199,3 +199,24 @@ the score was two to one,the score was 2 to 1
 "chapters 1, 4 and 7",chapters 1 4 and 7
 No. 1 in the charts,no one in the charts
 page 1,page one
+the V sign,the v sign
+Louis XIV,louis 14
+Louis V,louis 5
+Super Bowl LVIII,super bowl 58
+born in MCMLXXXIV,born in 1984
+Then I went home.,then i went home
+YOU AND I,you and i
+send me your CV,send me your cv
+a 2 v 2 game,a 2 v 2 game
+5 v 3,5 v 3
+version v2.0,version v2 point 0
+version v 2.0,version v2 point 0
+I AM HERE AND IT IS FINE,i am here and it is fine
+"NASA, Nasa and nasa",nasa nasa and nasa
+U.S.A.,usa
+MP3,mp 3
+mp3,mp 3
+flight AF447,flight af 447
+flight AF 447,flight af 447
+code A1B2,code a 1 b 2
+iPhone15,iphone 15
