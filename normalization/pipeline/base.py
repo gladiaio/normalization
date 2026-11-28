@@ -79,6 +79,10 @@ class NormalizationPipeline:
                 "restore_email_at_symbol_with_word",
                 "restore_email_dot_symbol_with_word",
             },
+            "protect_email_symbols_keeping_sentence_end": {
+                "restore_email_at_symbol_with_word",
+                "restore_email_dot_symbol_with_word",
+            },
             "protect_phone_plus_symbol": {"restore_phone_plus_symbol"},
             "protect_time_colon": {"restore_time_colon"},
             "protect_unit_decimal": {"restore_unit_decimal_as_word"},
@@ -87,13 +91,22 @@ class NormalizationPipeline:
                 "remove_number_separator_markers",
                 "restore_number_list_commas",
             },
+            "protect_number_separators_keeping_numbers_apart": {
+                "restore_number_list_commas",
+            },
             # These write ordinal placeholders (constants.protectors.ordinal_placeholder).
             "fold_spelled_ordinals": {"restore_ordinals"},
             "protect_digit_ordinals": {"restore_ordinals"},
             "expand_written_numbers_to_digits_protecting_ordinals": {
                 "restore_ordinals"
             },
+            "expand_written_numbers_to_digits_protecting_ordinals_keeping_emails": {
+                "restore_ordinals"
+            },
             "protect_decimal_separator": {"restore_decimal_separator_with_word"},
+            "protect_decimal_separator_in_either_convention": {
+                "restore_decimal_separator_with_word"
+            },
             "protect_hyphenated_letter_spelling": {"remove_letter_spelling_markers"},
             "protect_space_separated_letter_spelling": {
                 "remove_letter_spelling_markers"

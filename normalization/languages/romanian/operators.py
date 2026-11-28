@@ -4,6 +4,14 @@ from normalization.languages.romanian.number_normalizer import (
     NUMBER_WORDS,
     RomanianNumberNormalizer,
 )
+from normalization.languages.romanian.roman_numerals import (
+    NUMERAL_NOUNS,
+    REGNAL_ARTICLES,
+    REGNAL_NAMES,
+    REGNAL_ORDINAL_MAX,
+    REGNAL_SPELLED_ORDINALS,
+    ROMAN_SHAPED_WORDS,
+)
 from normalization.languages.romanian.time_normalizer import RomanianTimeNormalizer
 
 _ROMANIAN_DIGIT_WORDS: dict[str, str] = {
@@ -25,6 +33,12 @@ _ROMANIAN_DIGIT_WORDS: dict[str, str] = {
 }
 
 ROMANIAN_CONFIG = LanguageConfig(
+    numeral_nouns=NUMERAL_NOUNS,
+    regnal_names=REGNAL_NAMES,
+    roman_shaped_words=ROMAN_SHAPED_WORDS,
+    regnal_ordinal_max=REGNAL_ORDINAL_MAX,
+    regnal_articles=REGNAL_ARTICLES,
+    regnal_spelled_ordinals=REGNAL_SPELLED_ORDINALS,
     code="ro",
     decimal_separator=",",
     # Folded form: the steps that write and match the decimal word run after
@@ -48,6 +62,19 @@ ROMANIAN_CONFIG = LanguageConfig(
         "$": "dolari",
         "£": "lire",
     },
+    # gladia-4's currency words: the singular after 1, the plural after any other number;
+    # the "de" said after 20 and above ("20 de lei") is left out.
+    currency_words={
+        "RON": ("leu", "lei"),
+        "EUR": ("euro", "euro"),
+        "USD": ("dolar", "dolari"),
+        "GBP": ("liră", "lire"),
+        "CHF": ("franc", "franci"),
+        "CENT": ("cent", "cenți"),
+    },
+    currency_amount_linkers=["de"],
+    currency_subunit_words=["ban", "bani", "cent", "cenți"],
+    currency_and_words=["și"],
     filler_words=[
         # Post-diacritics forms: remove_diacritics runs before remove_filler_words, so the
         # hesitations "ăă"/"ăăă" arrive as "aa"/"aaa". A single "ă" is not listed (it becomes
@@ -74,6 +101,27 @@ ROMANIAN_CONFIG = LanguageConfig(
     # Roman numerals only in capitals ("Capitolul VII"): "vii" (you come), "vi" ("vi se
     # pare") and "ii" written without diacritics are everyday words.
     roman_numerals_uppercase_only=True,
+    degree_words={
+        "°": ("grad", "grade"),
+        "°C": ("grad celsius", "grade celsius"),
+        "°F": ("grad fahrenheit", "grade fahrenheit"),
+    },
+    spoken_symbols={
+        "-": "minus",
+        "×": "ori",
+        "÷": "împărțit la",
+        "±": "plus minus",
+        "≥": "mai mare sau egal cu",
+        "≤": "mai mic sau egal cu",
+        "~": "aproximativ",
+        "&": "și",
+    },
+    # ă, â, î, ș and ț are letters of the Romanian alphabet: 'fată' is not 'fata'.
+    kept_letters="ăâîșț",
+    # The cedilla forms are an older spelling of ș and ț.
+    letter_variants={"ş": "ș", "ţ": "ț"},
+    # The decimal word is written folded above, which gladia-3 reads.
+    inserted_word_spellings={"virgula": "virgulă"},
 )
 
 
@@ -85,6 +133,11 @@ class RomanianOperators(LanguageOperators):
         self._number_normalizer = RomanianNumberNormalizer(
             ROMANIAN_CONFIG.currency_symbol_to_word,
             ROMANIAN_CONFIG.decimal_word or "virgula",
+        )
+        # gladia-4 writes currency symbols with convert_currency_symbols_to_words, after
+        # the whole amount, and agrees the word with it: its expansion leaves them.
+        self._number_normalizer_leaving_currency = RomanianNumberNormalizer(
+            None, ROMANIAN_CONFIG.decimal_word or "virgula"
         )
 
     def normalize_numeric_time_formats(self, text: str) -> str:
@@ -99,6 +152,13 @@ class RomanianOperators(LanguageOperators):
     def expand_written_numbers(self, text: str) -> str:
         """Convert Romanian spelled-out numbers to digits (e.g. douăzeci și cinci → 25)."""
         return self._number_normalizer(text)
+
+    def expand_written_numbers_protecting_ordinals(self, text: str) -> str:
+        """Like expand_written_numbers, leaving currency symbols to gladia-4's currency
+        steps."""
+        return self._number_normalizer_leaving_currency(
+            self.join_years_said_in_pairs(text)
+        )
 
     def get_word_replacements(self) -> dict[str, str]:
         from normalization.languages.romanian.replacements import ROMANIAN_REPLACEMENTS

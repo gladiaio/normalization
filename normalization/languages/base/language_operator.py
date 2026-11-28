@@ -1,4 +1,17 @@
+import re
+
 from normalization.languages.base.language_config import LanguageConfig
+
+# A year said in two pairs: a first number of 10 to 20 ("neunzehn", "tyve"), then a
+# compound of 21 to 99 that is not a round ten ("vierundachtzig", "fireogfirs").
+_YEAR_PREFIX_MIN = 10
+_YEAR_PREFIX_MAX = 20
+_YEAR_SUFFIX_MIN = 21
+_YEAR_SUFFIX_MAX = 99
+_TEN = 10
+_RE_LETTER_WORD = re.compile(r"[^\W\d_]+")
+_RE_WHITESPACE = re.compile(r"\s+")
+_RE_DIGITS = re.compile(r"\d+")
 
 _DEFAULT_CONFIG = LanguageConfig(code="default")
 
@@ -26,15 +39,34 @@ class LanguageOperators:
         """Expand contractions (e.g. it's -> it is). No-op by default."""
         return text
 
+    def expand_contractions_without_slang(self, text: str) -> str:
+        """Expand contractions, leaving chat abbreviations and slang as written.
+
+        Read by expand_contractions_without_slang (gladia-4). Same as
+        expand_contractions by default; a language whose expansion also rewrites
+        slang overrides it.
+        """
+        return self.expand_contractions(text)
+
+    def expand_abbreviations_around_names(self, text: str) -> str:
+        """
+        Expand the abbreviations whose reading depends on the words around them, read
+        from their case before casefolding (en "St. Paul" -> "saint", "Main St." ->
+        "street", "No. 1" -> "number 1"). Read by expand_abbreviations_around_names
+        (gladia-4). No-op by default.
+        """
+        return text
+
     def expand_contractions_and_short_forms(self, text: str) -> str:
         """
         Expand contractions like expand_contractions, plus the short forms written with
         an apostrophe or glued to a number that expand_contractions leaves alone
         (nl "zo'n" -> "zo een", "foto's" -> "fotos", "14u30" -> "14 uur 30").
 
-        Only a language with such short forms overrides this; the rest expand as usual.
+        Only a language with such short forms overrides this; the rest expand as
+        expand_contractions_without_slang does.
         """
-        return self.expand_contractions(text)
+        return self.expand_contractions_without_slang(text)
 
     def normalize_numeric_time_formats(self, text: str) -> str:
         """Normalize numeric time formats (e.g. 05:45pm -> 5:45 pm). No-op by default."""
@@ -90,6 +122,53 @@ class LanguageOperators:
         the expansion reads as an ordinal placeholder (restored by restore_ordinals).
 
         Only a language whose number expansion itself reads ordinals overrides this
-        (Danish: "første" -> the placeholder of 1); the rest expand as usual.
+        (Danish: "første" -> the placeholder of 1); the rest expand as usual, after
+        join_years_said_in_pairs.
         """
-        return self.expand_written_numbers(text)
+        return self.expand_written_numbers(self.join_years_said_in_pairs(text))
+
+    def join_years_said_in_pairs(self, text: str) -> str:
+        """Write a year said as two numbers as its digits ("neunzehn vierundachtzig"
+        -> "1984") when ``config.reads_years_said_in_pairs`` is set: a word of 10 to 20
+        followed by one word of 21 to 99 that is not a round ten. A range keeps its
+        word or mark between the numbers ("zwanzig bis dreißig"), and a round second
+        number stays apart ("zwanzig dreißig" -> "20 30"). Each word's value comes
+        from the language's own expand_written_numbers."""
+        if not self.config.reads_years_said_in_pairs:
+            return text
+        words = list(_RE_LETTER_WORD.finditer(text))
+        pieces: list[str] = []
+        done = 0
+        i = 0
+        while i < len(words) - 1:
+            first, second = words[i], words[i + 1]
+            year = self._year_of_pair(text, first, second)
+            if year is None:
+                i += 1
+                continue
+            pieces.append(text[done : first.start()])
+            pieces.append(year)
+            done = second.end()
+            i += 2
+        pieces.append(text[done:])
+        return "".join(pieces)
+
+    def _year_of_pair(self, text: str, first: re.Match, second: re.Match) -> str | None:
+        if not _RE_WHITESPACE.fullmatch(text[first.end() : second.start()]):
+            return None
+        # Only a listed number word can start a year: no expansion of every word.
+        if first.group(0).lower() not in (self.config.number_words or ()):
+            return None
+        prefix = self._value_of_word(first.group(0))
+        if prefix is None or not _YEAR_PREFIX_MIN <= prefix <= _YEAR_PREFIX_MAX:
+            return None
+        suffix = self._value_of_word(second.group(0))
+        if suffix is None or not _YEAR_SUFFIX_MIN <= suffix <= _YEAR_SUFFIX_MAX:
+            return None
+        if suffix % _TEN == 0:
+            return None
+        return f"{prefix}{suffix}"
+
+    def _value_of_word(self, word: str) -> int | None:
+        expanded = self.expand_written_numbers(word).strip()
+        return int(expanded) if _RE_DIGITS.fullmatch(expanded) else None
