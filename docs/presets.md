@@ -7,7 +7,7 @@ A preset declares which steps run in each stage and in what order.
 | Name | Package path | What it adds |
 | --- | --- | --- |
 | `gladia-3` | `normalization/presets/gladia-3.yaml` | The preset behind Gladia's published WER figures |
-| `gladia-4` | `normalization/presets/gladia-4.yaml` | `gladia-3`, plus digit and spelled ordinals normalized to the same form (`premier` and `1re` → `1er`) |
+| `gladia-4` | `normalization/presets/gladia-4.yaml` | `gladia-3`, plus digit and spelled ordinals normalized to the same form (`premier` and `1re` → `1er`), and separate numbers kept apart (`July 4, 1976` → `july 4 1976`) |
 
 ```python
 load_pipeline("gladia-3", language="en")
@@ -40,7 +40,36 @@ An ordinal is never a bare number, so it is not glued to a number next to it: da
 | nl | `de 1ste mei` | `de 1 is het e mei` | `de 1e mei` |
 | es | `el 1.º de mayo` | `el 1 o de mayo` | `el 1º de mayo` |
 
-Words that are also something else stay words: sv `andra` and no `andre` (also "other"), fr `seconde`, es `segundo` and `cuarto`, it `secondo` and `prima`, pt `segundo` and `segunda`, de `Erstens`. A number followed by a period is read as an ordinal in Danish, Norwegian and German only when another word follows it (`am 1. Mai`), not at the end of the text (`Ich habe 3.` → `ich habe 3`). Every other output is the same as `gladia-3`.
+Words that are also something else stay words: sv `andra` and no `andre` (also "other"), fr `seconde`, es `segundo` and `cuarto`, it `secondo` and `prima`, pt `segundo` and `segunda`, de `Erstens`. A number followed by a period is read as an ordinal in Danish, Norwegian and German only when another word follows it (`am 1. Mai`), not at the end of the text (`Ich habe 3.` → `ich habe 3`). 
+#### Separate numbers stay apart
+
+`gladia-3` removes every space between two digit groups, so two numbers that stand next to each other become one number that nobody said. `gladia-4` joins digit groups only when they make one number:
+
+- A comma or a sentence end followed by a space, a hyphen or dash, a slash, a colon and an apostrophe between two numbers keep them apart (`July 4, 1976`, `2-3 days`, `3/4`, `05/02/2024`, `2:1`, `5'10`): ranges, scores, ratios, fractions and dates keep their parts as separate tokens. A number written with hyphens is one number when it is a phone number or a code: three groups or more that are not a date (`555-123-4567`), a group with a leading zero, or `555-1234`.
+- Digit groups separated by spaces only are joined when they are three groups or more (a number dictated digit by digit or in pairs: `one two three four` → `1234`, `06 12 34 56 78` → `0612345678`), two groups the first of which starts with a zero or a phone plus (`zero six` → `06`), two groups of two digits (a number read in pairs, such as a year: de `neunzehn vierundachtzig` → `1984`), or a number with a thousands space in a language that writes one (fr `10 000` → `10000`). Two other numbers side by side stay apart, whether written as digits (`in 2020 50 people`) or spoken (`two three days` → `2 3 days`).
+- A run of digit words is not started on the unit of a compound number: `fifty-three zero zero` → `5300` (`gladia-3`: `50300`).
+- A number written with commas or dots between its groups is read whole, by one rule for every language: with both separators, the last one is the decimal separator (`1,234.56`, `1.234,56`); one separator repeated between groups of three digits separates thousands (`$1,200,000,000`); a lone comma before exactly three digits separates thousands (`1,000 pesos` → `1000 pesos`), unless the number starts with 0 (`0,125`); commas between three short groups are a list (`1,2,3` → `1 2 3`). An IP address keeps all its groups (`192.168.1.1`). A comma between two single digits stays a decimal (`3,4`), even before `y 5`.
+
+| Language | Input | `gladia-3` | `gladia-4` |
+| --- | --- | --- | --- |
+| en | `He was born on July 4, 1976.` | `he was born on july 41976` | `he was born on july 4 1976` |
+| en | `I was born in 1984. Nineteen people came.` | `i was born in 198419 people came` | `i was born in 1984 19 people came` |
+| en | `It takes 2-3 days.` | `it takes 23 days` | `it takes 2 3 days` |
+| en | `in 2020 50 people died` | `in 202050 people died` | `in 2020 50 people died` |
+| es | `3/4` | `34` | `3 4` |
+| en | `05/02/2024` | `05022024` | `05 02 2024` |
+| da | `to tre gange` | `23 gange` | `2 3 gange` |
+| en | `Call 06 12 34 56 78.` | `call 0612345678` | `call 0612345678` |
+| en | `Call 555-123-4567.` | `call 5551234567` | `call 5551234567` |
+| fr | `10 000 personnes` | `10000 personnes` | `10000 personnes` |
+| fr | `cinquante-trois zéro zéro` | `50300` | `5300` |
+| en | `$1,200,000,000` | `1200000 dollars 000` | `1200000000 dollars` |
+| es | `192.168.1.1` | `192168 punto 1 punto 1` | `192 punto 168 punto 1 punto 1` |
+| es | `cuesta 1,000 pesos` | `cuesta 1 coma 000 pesos` | `cuesta 1000 pesos` |
+| es | `$1,234.56` | `1 coma 234 dólares 56` | `1234 coma 56 dólares` |
+| en | `1.234,56` | `1 point 23456` | `1234 point 56` |
+
+Every other output is the same as `gladia-3`, except where a digit collapse glued two numbers that other steps left side by side (`12 Millionen` → `12 1000000` instead of `121000000`; `5 + 5` → `5 5` instead of `55`).
 
 ## Custom preset
 

@@ -59,6 +59,20 @@ Convert sequences of 3+ digit words to actual digits.
 'two one three four' -> '2134', 'seven zero' stays (only 2 words).
 Delegates the word-to-digit mapping to operators.config.digit_words.
 
+### `convert_digit_word_sequences_to_digits_keeping_compound_units`
+
+**Base class:** `TextStep`
+
+Convert sequences of 3+ digit words to digits, leaving out the unit of a compound.
+
+Same as convert_digit_word_sequences_to_digits, except that a first digit word
+that ends a compound number with the words before it ("fifty three", fr
+"cinquante trois", es "cincuenta y tres", ro "douăzeci și trei") is left to the
+number expansion: "fifty three zero zero" -> "fifty three zero zero" (then
+"53 0 0" -> "5300"), where convert_digit_word_sequences_to_digits gives
+"fifty 300" (then "50300"). The language's own number expansion tells whether
+the words make one number.
+
 ### `convert_dots_to_words_in_technical_contexts`
 
 **Base class:** `TextStep`
@@ -113,6 +127,17 @@ Space out uppercase words and alphanumeric codes.
 is False, pure letter ALL-CAPS tokens (e.g. SMS) are left intact for Nordic-style
 acronym handling. Skips pure numbers, ordinals (1st, 2nd), and protection markers.
 Must run before casefold_text.
+
+### `expand_alphanumeric_codes_keeping_digit_runs`
+
+**Base class:** `TextStep`
+
+Space out uppercase words and alphanumeric codes, keeping each run of digits whole.
+
+'ABC123' -> 'A B C 123', '80kg' -> '80 K G'. Same as expand_alphanumeric_codes
+otherwise. That step writes '8 0 K G' and leaves the digits to be joined by
+remove_spaces_between_adjacent_digits; remove_spaces_within_digit_sequences
+keeps two groups of digits apart, so the run is kept whole here.
 
 ### `expand_contractions`
 
@@ -171,6 +196,21 @@ in non-numeric contexts.
 Convert the word for 'one' to its digit when adjacent to other digits.
 
 Example (English): '10 one one' -> '10 1 1', 'one 5' -> '1 5'
+
+### `fix_one_word_in_numeric_contexts_across_number_separators`
+
+**Base class:** `TextStep`
+
+Convert the word for 'one' to its digit when adjacent to other digits,
+seeing through the list marker glued to a number.
+
+protect_number_separators_keeping_numbers_apart writes "2:1" as "2 ¶1"; a number
+expansion that spells a lone 1 (en "one") makes it "2 ¶one", which
+fix_one_word_in_numeric_contexts does not see as next to a digit. This step
+runs the language's fix with the glued markers taken out, then puts them back
+on the same words ("2 ¶1"). A marker with a space on both sides (a comma or a
+sentence end, "2023, uma pessoa") stays a boundary. When the fix changes the
+number of words, the markers cannot be put back and the text is fixed as is.
 
 ### `fix_version_number_v_prefix`
 
@@ -272,6 +312,29 @@ Protect commas/dots between digits before remove_symbols.
   collapsing, so the groups stay separate).
 - Single-digit / mixed lists ("1, 2, 3") and spaced dots -> ¤ (stripped so
   the groups join).
+
+### `protect_number_separators_keeping_numbers_apart`
+
+**Base class:** `TextStep`
+
+Keep two numbers apart when a separator stands between them.
+
+A comma or a sentence end followed by a space ("July 4, 1976", "1984. 19"),
+a hyphen or dash ("2-3 days", "2024-05-02"), a slash ("3/4", "05/02/2024"),
+a colon ("2:1"; a time such as "10:30" is protected before) and an apostrophe
+("5'10") are replaced by the list marker, which the digit collapse never
+crosses and which is restored as a space at the end. Between the groups of a
+hyphen, slash, colon or apostrophe chain the marker is glued to the next group
+("2 ¶1"), which tells fix_one_word_in_numeric_contexts_across_number_separators
+that the two sides were digits.
+
+A number written with hyphens that is a phone number or a code (three groups
+or more that are not a date, a group with a leading zero, or 555-1234), and a
+number written with an apostrophe between thousands (1'000), are joined here:
+their separator is removed.
+
+Uses TextStep directly: one pass handles several separators, and what a hyphen
+becomes depends on the whole chain of groups.
 
 ### `protect_phone_plus_symbol`
 
@@ -390,6 +453,30 @@ Collapse spaces between adjacent digits (1 2 3 -> 123).
 Preserves spaces around 'point' (decimal word) and before ordinals.
 Handles ¤ markers by processing segments separately.
 
+### `remove_spaces_within_digit_sequences`
+
+**Base class:** `TextStep`
+
+Join digit groups separated by spaces only when they make one number.
+
+Unlike remove_spaces_between_adjacent_digits, two numbers that stand next to
+each other stay apart ("in 2020 50 people", "2 3 days" from "two three days").
+A run of groups is joined when it is:
+
+- three groups or more: a number dictated digit by digit or in pairs
+  ("1 2 3" -> "123", "06 12 34 56 78" -> "0612345678");
+- two groups the first of which starts with a zero or a phone plus, as a
+  number never does ("0 6" -> "06", "+33 612345678");
+- two groups of two digits: a number read in pairs, such as a year
+  ("19 84" from de "neunzehn vierundachtzig" -> "1984");
+- a number written with a space between thousands, in a language whose
+  thousands separator is a space ("10 000" -> "10000" in French).
+
+Never crosses the list marker (written by
+protect_number_separators_keeping_numbers_apart for a comma, a sentence end,
+a hyphen, a slash, a colon or an apostrophe between two numbers) or the joining
+separator marker.
+
 ### `remove_standalone_currency_symbols`
 
 **Base class:** `TextStep`
@@ -419,6 +506,33 @@ stay unchanged.
 Remove thousand separators based on the language config.
 
 English uses comma (1,234 -> 1234), European languages use period (1.234 -> 1234).
+
+### `remove_thousand_separators_in_either_convention`
+
+**Base class:** `TextStep`
+
+Remove thousands separators written with a comma or a dot, in any language.
+
+Each number written with dots or commas between digit groups is read whole,
+by one rule for every language:
+
+- both a dot and a comma: the last one is the decimal separator, the others
+  separate thousands ("1,234.56" and "1.234,56" -> 1234 and 56, written with
+  the language's decimal separator);
+- one separator repeated between groups of three digits: thousands, however
+  many groups ("$1,200,000,000" -> "$1200000000", "1.000.000" -> "1000000");
+- a lone comma before exactly three digits: thousands ("1,000 pesos" ->
+  "1000 pesos"), unless the number starts with 0 ("0,125");
+- a lone separator that is the language's thousands separator, before exactly
+  three digits: thousands, as remove_thousand_separators does; where that
+  separator is a space, only after a group of one to three digits ("15 000"
+  -> "15000", "en 2020 500" unchanged);
+- commas between three groups or more that are not thousands: a list written
+  without spaces ("1,2,3" -> "1, 2, 3"), which
+  protect_number_separators_keeping_numbers_apart then keeps apart.
+
+Anything else is left to the decimal and technical steps: a decimal ("3,5",
+"2.5"), an IP address ("192.168.1.1"), a version ("1.2.3").
 
 ### `remove_trailing_apostrophe_space`
 
