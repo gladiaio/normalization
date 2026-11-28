@@ -101,6 +101,21 @@ SWEDISH_CONFIG = LanguageConfig(
     canonical_ordinal_suffix=CANONICAL_SUFFIX,
     canonical_ordinal_suffix_by_ending=CANONICAL_SUFFIX_BY_ENDING,
     spelled_ordinals=SPELLED_ORDINALS,
+    degree_words={
+        "°": ("grad", "grader"),
+        "°C": ("grad celsius", "grader celsius"),
+        "°F": ("grad fahrenheit", "grader fahrenheit"),
+    },
+    spoken_symbols={
+        "-": "minus",
+        "×": "gånger",
+        "÷": "delat med",
+        "±": "plus minus",
+        "≥": "större än eller lika med",
+        "≤": "mindre än eller lika med",
+        "~": "cirka",
+        "&": "och",
+    },
 )
 
 

@@ -109,6 +109,21 @@ PORTUGUESE_CONFIG = LanguageConfig(
     digit_ordinal_suffixes=ORDINAL_SUFFIXES,
     canonical_ordinal_suffix=CANONICAL_SUFFIX,
     spelled_ordinals=SPELLED_ORDINALS,
+    degree_words={
+        "°": ("grau", "graus"),
+        "°C": ("grau celsius", "graus celsius"),
+        "°F": ("grau fahrenheit", "graus fahrenheit"),
+    },
+    spoken_symbols={
+        "-": "menos",
+        "×": "vezes",
+        "÷": "dividido por",
+        "±": "mais ou menos",
+        "≥": "maior ou igual a",
+        "≤": "menor ou igual a",
+        "~": "cerca de",
+        "&": "e",
+    },
 )
 
 

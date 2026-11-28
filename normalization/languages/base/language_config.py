@@ -39,6 +39,11 @@ Applied character by character, before any other text step.
 Example (Arabic): {'أ': 'ا', 'ـ': '', '٣': '3'}
 """
 
+DegreeWords: TypeAlias = dict[str, tuple[str, str]]
+"""Maps a degree sign ('°', '°C', '°F') to its words after the number 1 and after
+any other number. Example (English): {'°C': ('degree celsius', 'degrees celsius')}
+"""
+
 
 @dataclass
 class LanguageConfig:
@@ -139,3 +144,21 @@ class LanguageConfig:
     Used by apply_character_replacements to unify script-level variants (letter forms,
     native digits, vowel marks) before any other step sees the text.
     None = step is skipped."""
+    degree_words: DegreeWords | None = None
+    """The words of '°', '°C' and '°F' after a number, singular after 1 and plural
+    after any other number (fr {'°': ('degré', 'degrés')}), so '20 °C', '20°C' and
+    '20 degrés Celsius' give the same text. Read by convert_degree_signs_to_words
+    (gladia-4); earlier presets read ``symbols_to_words``.
+    None = the words of ``symbols_to_words`` are used for every number."""
+    spoken_symbols: dict[str, str] | None = None
+    """Words for the symbols that gladia-4 reads aloud instead of deleting them:
+    '-' (the minus sign before a number), '×', '÷', '±', '≥', '≤', '~' (about, before
+    a number), '&' (en 'and': 'R&D' -> 'R and D') and '#' after a letter
+    (en 'sharp': 'C#'). '+', '>' and '<' are read from ``symbols_to_words``.
+    Read by convert_math_signs_to_words and convert_signs_in_names_to_words
+    (gladia-4). None = both steps are skipped."""
+    lowercase_letters: CharacterReplacements | None = None
+    """Capital letters whose lowercase in this language is not the one of
+    ``str.casefold()`` (tr {'I': 'ı', 'İ': 'i'}). Read by
+    casefold_text_with_language_letters (gladia-4) before it lowers the rest.
+    None = ``str.casefold()`` alone."""

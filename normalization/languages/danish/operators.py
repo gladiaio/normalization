@@ -96,6 +96,21 @@ DANISH_CONFIG = LanguageConfig(
     sentence_replacements=DANISH_SENTENCE_REPLACEMENTS,
     digit_ordinal_suffixes=ORDINAL_SUFFIXES,
     canonical_ordinal_suffix=CANONICAL_SUFFIX,
+    degree_words={
+        "°": ("grad", "grader"),
+        "°C": ("grad celsius", "grader celsius"),
+        "°F": ("grad fahrenheit", "grader fahrenheit"),
+    },
+    spoken_symbols={
+        "-": "minus",
+        "×": "gange",
+        "÷": "divideret med",
+        "±": "plus minus",
+        "≥": "større end eller lig med",
+        "≤": "mindre end eller lig med",
+        "~": "cirka",
+        "&": "og",
+    },
 )
 
 

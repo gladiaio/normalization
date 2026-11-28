@@ -131,6 +131,21 @@ DUTCH_CONFIG = LanguageConfig(
     digit_ordinal_suffixes=ORDINAL_SUFFIXES,
     canonical_ordinal_suffix=CANONICAL_SUFFIX,
     spelled_ordinals=SPELLED_ORDINALS,
+    degree_words={
+        "°": ("graad", "graden"),
+        "°C": ("graad celsius", "graden celsius"),
+        "°F": ("graad fahrenheit", "graden fahrenheit"),
+    },
+    spoken_symbols={
+        "-": "min",
+        "×": "keer",
+        "÷": "gedeeld door",
+        "±": "plus of min",
+        "≥": "groter dan of gelijk aan",
+        "≤": "kleiner dan of gelijk aan",
+        "~": "ongeveer",
+        "&": "en",
+    },
 )
 
 

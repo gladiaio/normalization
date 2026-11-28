@@ -89,6 +89,21 @@ GERMAN_CONFIG = LanguageConfig(
     digit_ordinal_suffixes=ORDINAL_SUFFIXES,
     canonical_ordinal_suffix=CANONICAL_SUFFIX,
     spelled_ordinals=SPELLED_ORDINALS,
+    degree_words={
+        "°": ("grad", "grad"),
+        "°C": ("grad celsius", "grad celsius"),
+        "°F": ("grad fahrenheit", "grad fahrenheit"),
+    },
+    spoken_symbols={
+        "-": "minus",
+        "×": "mal",
+        "÷": "geteilt durch",
+        "±": "plus minus",
+        "≥": "größer gleich",
+        "≤": "kleiner gleich",
+        "~": "etwa",
+        "&": "und",
+    },
 )
 
 

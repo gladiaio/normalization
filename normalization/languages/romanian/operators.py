@@ -74,6 +74,21 @@ ROMANIAN_CONFIG = LanguageConfig(
     # Roman numerals only in capitals ("Capitolul VII"): "vii" (you come), "vi" ("vi se
     # pare") and "ii" written without diacritics are everyday words.
     roman_numerals_uppercase_only=True,
+    degree_words={
+        "°": ("grad", "grade"),
+        "°C": ("grad celsius", "grade celsius"),
+        "°F": ("grad fahrenheit", "grade fahrenheit"),
+    },
+    spoken_symbols={
+        "-": "minus",
+        "×": "ori",
+        "÷": "împărțit la",
+        "±": "plus minus",
+        "≥": "mai mare sau egal cu",
+        "≤": "mai mic sau egal cu",
+        "~": "aproximativ",
+        "&": "și",
+    },
 )
 
 

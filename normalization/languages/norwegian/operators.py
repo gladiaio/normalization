@@ -106,6 +106,21 @@ NORWEGIAN_CONFIG = LanguageConfig(
     digit_ordinal_suffixes=ORDINAL_SUFFIXES,
     canonical_ordinal_suffix=CANONICAL_SUFFIX,
     spelled_ordinals=SPELLED_ORDINALS,
+    degree_words={
+        "°": ("grad", "grader"),
+        "°C": ("grad celsius", "grader celsius"),
+        "°F": ("grad fahrenheit", "grader fahrenheit"),
+    },
+    spoken_symbols={
+        "-": "minus",
+        "×": "ganger",
+        "÷": "delt på",
+        "±": "pluss minus",
+        "≥": "større enn eller lik",
+        "≤": "mindre enn eller lik",
+        "~": "cirka",
+        "&": "og",
+    },
 )
 
 

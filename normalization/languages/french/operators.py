@@ -101,6 +101,21 @@ FRENCH_CONFIG = LanguageConfig(
     canonical_ordinal_suffix=CANONICAL_SUFFIX,
     canonical_ordinal_suffix_by_number=CANONICAL_SUFFIX_BY_NUMBER,
     spelled_ordinals=SPELLED_ORDINALS,
+    degree_words={
+        "°": ("degré", "degrés"),
+        "°C": ("degré celsius", "degrés celsius"),
+        "°F": ("degré fahrenheit", "degrés fahrenheit"),
+    },
+    spoken_symbols={
+        "-": "moins",
+        "×": "fois",
+        "÷": "divisé par",
+        "±": "plus ou moins",
+        "≥": "supérieur ou égal à",
+        "≤": "inférieur ou égal à",
+        "~": "environ",
+        "&": "et",
+    },
 )
 
 

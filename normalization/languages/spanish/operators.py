@@ -121,6 +121,21 @@ SPANISH_CONFIG = LanguageConfig(
     digit_ordinal_suffixes=ORDINAL_SUFFIXES,
     canonical_ordinal_suffix=CANONICAL_SUFFIX,
     spelled_ordinals=SPELLED_ORDINALS,
+    degree_words={
+        "°": ("grado", "grados"),
+        "°C": ("grado celsius", "grados celsius"),
+        "°F": ("grado fahrenheit", "grados fahrenheit"),
+    },
+    spoken_symbols={
+        "-": "menos",
+        "×": "por",
+        "÷": "dividido por",
+        "±": "más o menos",
+        "≥": "mayor o igual que",
+        "≤": "menor o igual que",
+        "~": "aproximadamente",
+        "&": "y",
+    },
 )
 
 

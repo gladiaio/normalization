@@ -112,6 +112,22 @@ ENGLISH_CONFIG = LanguageConfig(
     ordinal_suffixes=["st", "nd", "rd", "th"],
     am_word="am",
     pm_word="pm",
+    degree_words={
+        "°": ("degree", "degrees"),
+        "°C": ("degree celsius", "degrees celsius"),
+        "°F": ("degree fahrenheit", "degrees fahrenheit"),
+    },
+    spoken_symbols={
+        "-": "minus",
+        "×": "times",
+        "÷": "divided by",
+        "±": "plus or minus",
+        "≥": "greater than or equal to",
+        "≤": "less than or equal to",
+        "~": "about",
+        "&": "and",
+        "#": "sharp",
+    },
 )
 
 

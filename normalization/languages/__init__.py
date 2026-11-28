@@ -12,6 +12,7 @@ from . import (
     romanian,
     spanish,
     swedish,
+    turkish,
 )
 from .base import LanguageOperators
 from .registry import get_language_registry, register_language
@@ -32,5 +33,6 @@ __all__ = [
     "romanian",
     "spanish",
     "swedish",
+    "turkish",
     "get_language_registry",
 ]

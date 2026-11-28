@@ -7,7 +7,7 @@ A preset declares which steps run in each stage and in what order.
 | Name | Package path | What it adds |
 | --- | --- | --- |
 | `gladia-3` | `normalization/presets/gladia-3.yaml` | The preset behind Gladia's published WER figures |
-| `gladia-4` | `normalization/presets/gladia-4.yaml` | `gladia-3`, plus digit and spelled ordinals normalized to the same form (`premier` and `1re` → `1er`), and separate numbers kept apart (`July 4, 1976` → `july 4 1976`) |
+| `gladia-4` | `normalization/presets/gladia-4.yaml` | `gladia-3`, plus digit and spelled ordinals normalized to the same form (`premier` and `1re` → `1er`), separate numbers kept apart (`July 4, 1976` → `july 4 1976`), and symbols, apostrophes and Unicode forms read the same in every spelling (`20 °C` → `20 degres celsius`, `Ankara'da` → `ankarada`) |
 
 ```python
 load_pipeline("gladia-3", language="en")
@@ -70,7 +70,36 @@ Words that are also something else stay words: sv `andra` and no `andre` (also "
 | es | `$1,234.56` | `1 coma 234 dólares 56` | `1234 coma 56 dólares` |
 | en | `1.234,56` | `1 point 23456` | `1234 point 56` |
 
-Every other output is the same as `gladia-3`, except where a digit collapse glued two numbers that other steps left side by side (`12 Millionen` → `12 1000000` instead of `121000000`; `5 + 5` → `5 5` instead of `55`).
+Every other output is the same as `gladia-3`, except where a digit collapse glued two numbers that other steps left side by side (`12 Millionen` → `12 1000000` instead of `121000000`).
+
+#### Symbols, apostrophes and Unicode forms
+
+`gladia-4` reads a symbol, an apostrophe or a Unicode variant the same way in every spelling:
+
+- **Compatibility characters** are folded (NFKC) before any other step, so fullwidth digits and punctuation, ligatures, superscripts and signs read like their plain spelling (`１４：３０` → `14:30`, `№ 5` → `no 5`, `m²` → `m 2` like `m2`). The ordinal signs `º` and `ª` are kept.
+- **Placeholders** that the pipeline uses internally (`§`, `†`, `‡`, `¤`, `¶`, `XPLUSX`...) are removed from the input before any step runs, so a section sign is a symbol like any other (`§ 5` → `5`, never `: 5`).
+- **An apostrophe between two letters** is removed without a space, in every language, after the contractions a language expands (`it's` → `it is`): tr `Ankara'da` → `ankarada`, uk `п'ять` → `пять`, de `geht's` → `gehts`, en `John's` → `johns`, fr `l'avion` → `lavion`. `'`, `’`, `‘`, `ʼ` and `` ` `` are the same character. An apostrophe around a word (a quote) is a space.
+- **Turkish** lowers `I` to `ı` and `İ` to `i`, and keeps `ı` and `i` apart (`Irak` and `ırak` → `ırak`; `İstanbul` → `istanbul`).
+- **Combining marks** are removed only on Latin, Greek, Cyrillic, Hebrew and Arabic letters, and the output is composed (NFC): kana voicing marks, Indic vowel signs and Russian `й` are kept, and Hangul is not decomposed into jamo (`한국` stays 2 characters).
+- **Degrees** are read with or without a space and with the plural after any number but 1 (`20 °C`, `20°C`, `20 ºC` and `20 degrés Celsius` → `20 degres celsius`; `1 °C` → `1 degre celsius`). In Italian, Spanish and Portuguese a `°` glued to a number and followed by a word is the ordinal sign (`il 1° maggio` → `il 1º maggio`).
+- **Arithmetic signs** are read with the language's words: `+`, `×`, `÷`, `−` between two numbers (`5 + 5` → `5 plus 5`), a minus sign before a number (`-5 °C` → `minus 5 degrees celsius`), and `>`, `<`, `≥`, `≤`, `±`, `~` before one (`>50` → `greater than 50`). A hyphen between two numbers stays a range.
+- **The plus word** becomes `+` only before a dictated phone number (two groups and three digits or more: `plus three three one...`); elsewhere it stays a word (`two plus two` → `2 plus 2`, fr `en plus cinq personnes` → `en plus 5 personnes`).
+- **Signs in names** are read: `&` with the language's `and` (`R&D` → `r and d`, de `Müller & Söhne` → `muller und sohne`), a `+` glued to the end of a word (`Canal+` → `canal plus`, `C++` → `c plus plus`), and English `#` after a letter (`C#` → `c sharp`).
+- **Chinese and Japanese** lose every space between two of their characters, the ones punctuation leaves included (`東京、大阪` → `東京大阪`). A space next to a Latin word or a number is kept.
+
+| Language | Input | `gladia-3` | `gladia-4` |
+| --- | --- | --- | --- |
+| de | `gemäß § 5 Abs. 2 BGB` | `gemass : 5 abs 2 b g b` | `gemass 5 abs 2 b g b` |
+| tr | `Türkiye'nin 81 ili` | `turkiye nin 81 ili` | `turkiyenin 81 ili` |
+| uk | `обʼєкт` / `об'єкт` | `обʼєкт` / `об єкт` | `обєкт` |
+| tr | `Irak ve ırak` | `irak ve ırak` | `ırak ve ırak` |
+| fr | `il fait 20 °C` | `il fait 20 c` | `il fait 20 degres celsius` |
+| fr | `il fait -5 degrés` | `il fait 5 degres` | `il fait moins 5 degres` |
+| en | `two plus two is four` | `2 +2 is 4` | `2 plus 2 is 4` |
+| en | `I code in C++ and C#` | `i code in c and c` | `i code in c plus plus and c sharp` |
+| ja | `１４：３０に` | `1430に` | `14:30に` |
+| ko | `한국` | 6 code points | 2 code points |
+| ja | `東京、大阪、京都` | `東京 大阪 京都` | `東京大阪京都` |
 
 ## Custom preset
 

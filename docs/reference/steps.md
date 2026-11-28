@@ -29,6 +29,17 @@ No effect when the dict is empty.
 
 Lowercase all text using str.casefold().
 
+### `casefold_text_with_language_letters`
+
+**Base class:** `TextStep`
+
+Lowercase all text, with the language's own lowercase for the letters it lists.
+
+Reads ``operators.config.lowercase_letters`` (tr {'I': 'ı', 'İ': 'i'}), applied
+before ``str.casefold()``, so Turkish 'Irak' gives 'ırak' like 'ırak', and
+'İstanbul' gives 'istanbul' with no combining dot. Placeholders are lowered by
+``str.casefold()`` alone. With no such letters it is casefold_text.
+
 ### `convert_comparison_operators_to_words`
 
 **Base class:** `TextStep`
@@ -43,6 +54,19 @@ Convert remaining decimal periods to the language decimal word, defined in langu
 
 '10.5' -> '10 point 5' (English).
 Avoids patterns already converted to 'dot' (IPs, versions).
+
+### `convert_degree_signs_to_words`
+
+**Base class:** `TextStep`
+
+Read a degree sign after a number with the language's words, written in any spacing.
+
+'20°C', '20 °C', '20 ºC' and '20 ° C' give the same words ('20 degrés celsius'),
+the singular after 1 and the plural after any other number, from
+``operators.config.degree_words`` (the words of ``symbols_to_words`` when it is
+None). In a language whose digit ordinals are written with 'º' (it, es, pt), a
+degree sign glued to a number and followed by a word is that ordinal sign
+('il 1° maggio' -> 'il 1º maggio'), read by the second run of protect_digit_ordinals.
 
 ### `convert_degree_symbols_to_words`
 
@@ -80,6 +104,25 @@ whether the words make one number.
 
 Convert dots in domains, IPs, versions, file extensions to the language dot word, defined in language config in operator.
 
+### `convert_math_signs_to_words`
+
+**Base class:** `TextStep`
+
+Read aloud the arithmetic and comparison signs of numbers, with the language's words.
+
+- '+', '×', '÷' and the minus sign '−' between two numbers: '5 + 5' -> '5 plus 5',
+  where remove_symbols leaves '5 5'. A hyphen between two numbers stays a range
+  ('10-12').
+- '-' or '−' before a number that no number precedes, at the start, after a space
+  or a bracket: '-5 °C' -> 'minus 5 °C', so it does not equal '5 °C'.
+- '>' and '<' before a number that no number precedes ('>50' -> 'greater than 50';
+  between two numbers convert_comparison_operators_to_words reads them), and
+  '≥', '≤', '±', '~' before a number.
+
+Words come from ``operators.config.spoken_symbols``, and for '+', '>' and '<'
+from ``symbols_to_words``. A sign with no word is left to remove_symbols.
+None = step is skipped.
+
 ### `convert_oclock_to_numeric_time`
 
 **Base class:** `TextStep`
@@ -103,6 +146,23 @@ Skips 'v' when adjacent to digits (version-like contexts: v2, v 12).
 When ``operators.config.roman_numerals_uppercase_only`` is True, multi-letter
 numerals match only in ALL CAPS (so Swedish/Norwegian ``vi`` / ``Vi`` are not
 read as 6). Standalone ``V`` still matches as 5 for titles like ``Louis V``.
+
+### `convert_signs_in_names_to_words`
+
+**Base class:** `TextStep`
+
+Read aloud the signs that are part of a name, with the language's words.
+
+- '&' anywhere: 'R&D' -> 'R and D', 'Müller & Söhne' -> 'Müller und Söhne'.
+- '+' glued to the end of a word, once per sign: 'Canal+' -> 'Canal plus',
+  'C++' -> 'C plus plus'; and glued to the start of a word ('+and', which the
+  English number expansion writes for 'plus and').
+- '#' glued to a letter where the language has a word: 'C#' -> 'C sharp'.
+
+remove_symbols deletes them, so 'C', 'C++' and 'C#' all give 'c'. Runs after the
+number expansion, which would read a 'plus' it writes as a sign. Words come from
+``operators.config.spoken_symbols`` ('&', '#') and ``symbols_to_words`` ('+').
+None = step is skipped.
 
 ### `convert_word_based_time_patterns`
 
@@ -219,6 +279,19 @@ number of words, the markers cannot be put back and the text is fixed as is.
 
 Collapse space between 'v' and digit (v 2 -> v2). 'v' must be followed by a digit.
 
+### `fold_compatibility_characters`
+
+**Base class:** `TextStep`
+
+Fold compatibility characters to their plain form (NFKC) before any other step.
+
+Fullwidth digits and punctuation ('１４：３０' -> '14:30'), ligatures ('ﬁ' -> 'fi'),
+superscripts and subscripts ('m²' -> 'm2', 'CO₂' -> 'CO2') and signs such as
+'№' -> 'No' and '℃' -> '°C' are read by the steps after it like their plain
+spelling: the time, decimal and number steps see the plain characters, and
+casefold_text lowers the letters they give. The ordinal indicators 'º' and 'ª'
+are kept. gladia-3 folds them inside remove_symbols, after those steps ran.
+
 ### `fold_spelled_ordinals`
 
 **Base class:** `TextStep`
@@ -240,6 +313,20 @@ Format '5 45 p m' -> '5:45 pm' and '545 pm' -> '5:45 pm'.
 
 Reads operators.config.am_word and operators.config.pm_word.
 No-op when either is None.
+
+### `join_words_at_apostrophes`
+
+**Base class:** `TextStep`
+
+Remove an apostrophe between two letters without a space, so the word stays whole.
+
+tr "Ankara'da" -> "Ankarada", uk "п'ять" -> "пять", de "geht's" -> "gehts",
+en "John's" -> "Johns", fr "p'tit" -> "ptit", "l'avion" -> "lavion".
+remove_symbols replaces it with a space and cuts the word in two. The apostrophes
+"'", "’", "‘", "ʼ" and "`" are the same character: any other one becomes "'",
+which remove_symbols turns into a space (quotes around a word, "5'10").
+Runs after expand_contractions, which reads the contractions of the language
+with their apostrophe ("it's" -> "it is").
 
 ### `normalize_numeric_time_formats`
 
@@ -379,6 +466,19 @@ Convert the plus word to XPLUSX before digit words (phone number context).
 Reads operators.config.plus_word and operators.config.digit_words.
 No-op when plus_word is None or digit_words is empty/None.
 
+### `protect_plus_word_before_phone_numbers`
+
+**Base class:** `TextStep`
+
+Turn the plus word into the phone plus placeholder only before a dictated phone number.
+
+The number after the word must be a run of digit words or digit groups of at
+least two groups and three digits ('plus three three one ...', 'plus 33 6 12 ...').
+Anywhere else the word stays a word: a sum ('two plus two'), the adverb
+(fr 'en plus cinq personnes', 'en plus 500 euros'), 'a plus one', 'C plus plus'.
+gladia-3's protect_plus_word_before_digit_words takes any digit word after it.
+Reads operators.config.plus_word and operators.config.digit_words.
+
 ### `protect_space_separated_letter_spelling`
 
 **Base class:** `TextStep`
@@ -423,6 +523,23 @@ Remove periods from acronyms (U.S.A. -> USA, U.S. -> US).
 
 Normalize text by removing diacritics and converting special accented letters to their ASCII equivalents. (é -> e, ê -> e, etc.)
 
+### `remove_diacritics_keeping_letters`
+
+**Base class:** `TextStep`
+
+Remove the accents of Latin, Greek, Cyrillic, Hebrew and Arabic letters, keep every
+other letter whole, and write the result in composed form (NFC).
+
+remove_diacritics, except that:
+
+- a nonspacing mark is removed only on a Latin, Greek, Cyrillic, Hebrew or Arabic
+  letter (accents, niqqud, harakat). In the other scripts it is part of the letter
+  and is kept (Hindi "लूना", Bengali "বাংলা", Japanese "です"), and so is the breve
+  of Russian "й". A mark on no letter is removed.
+- the output is composed (NFC): Hangul syllables are not left as their jamo
+  ("한국" stays 2 code points, not 6), and a letter that keeps its mark is one
+  code point where Unicode has one.
+
 ### `remove_filler_words`
 
 **Base class:** `TextStep`
@@ -461,6 +578,19 @@ Uses TextStep directly: the marker is deleted entirely (not restored to a
 character or word). RestoreStep replaces with a non-empty string; here the
 surrounding whitespace must also be collapsed to nothing.
 
+### `remove_placeholder_characters_from_input`
+
+**Base class:** `TextStep`
+
+Remove from the input every character and token the protect steps use as a placeholder.
+
+The protect steps hold a time colon, a unit slash or a number separator as one
+symbol ('§', '†', '‡', '¤', '¶') and an e-mail sign or a phone plus as a word
+('XATX', 'XPLUSX'), and the restore steps turn each one back into a ':', a '/',
+a decimal word or a '+'. Removed here, before the first protect step, those
+characters can only come from a protect step: a section sign in the text
+('§ 5') is a symbol like any other and becomes a space, never ':'.
+
 ### `remove_spaces_between_adjacent_digits`
 
 **Base class:** `TextStep`
@@ -469,6 +599,18 @@ Collapse spaces between adjacent digits (1 2 3 -> 123).
 
 Preserves spaces around 'point' (decimal word) and before ordinals.
 Handles ¤ markers by processing segments separately.
+
+### `remove_spaces_between_cjk_characters`
+
+**Base class:** `TextStep`
+
+Remove every space between two Chinese or Japanese characters.
+
+Chinese and Japanese are written without spaces, so the punctuation that
+remove_symbols turned into a space, and a space typed between two words, are
+removed: '東京、大阪' and '東京大阪' give '東京大阪', '你好，世界' gives '你好世界'.
+A space between such a character and a Latin word or a number is kept as it is
+written. Hangul is written with spaces and is left alone.
 
 ### `remove_spaces_within_digit_sequences`
 
@@ -514,6 +656,19 @@ Preserves letters, digits, and all placeholder characters. When
 ``symbols_to_words`` defines a word for ``%``, expands ``%`` only when it
 follows a decimal or integer literal (e.g. ``8,75%``), so other ``%`` uses
 stay unchanged.
+
+### `remove_symbols_keeping_combining_marks`
+
+**Base class:** `TextStep`
+
+Replace symbols and punctuation with spaces, keeping combining marks on their letter.
+
+remove_symbols, except that:
+
+- combining marks are kept, where remove_symbols turns each one into a space and
+  cuts the word ("İstanbul" -> "i stanbul", Hindi and Bengali words at each vowel
+  sign): remove_diacritics_keeping_letters removes or keeps each one with its letter.
+- a geresh or gershayim between two Hebrew letters is removed ('צה"ל' -> 'צהל').
 
 ### `remove_thousand_separators`
 

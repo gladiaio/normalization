@@ -99,6 +99,21 @@ ITALIAN_CONFIG = LanguageConfig(
     digit_ordinal_suffixes=ORDINAL_SUFFIXES,
     canonical_ordinal_suffix=CANONICAL_SUFFIX,
     spelled_ordinals=SPELLED_ORDINALS,
+    degree_words={
+        "°": ("grado", "gradi"),
+        "°C": ("grado celsius", "gradi celsius"),
+        "°F": ("grado fahrenheit", "gradi fahrenheit"),
+    },
+    spoken_symbols={
+        "-": "meno",
+        "×": "per",
+        "÷": "diviso",
+        "±": "più o meno",
+        "≥": "maggiore o uguale a",
+        "≤": "minore o uguale a",
+        "~": "circa",
+        "&": "e",
+    },
 )
 
 

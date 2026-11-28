@@ -82,6 +82,21 @@ FINNISH_CONFIG = LanguageConfig(
         "biljoonan",
     ],
     plus_word="plus",
+    degree_words={
+        "°": ("aste", "astetta"),
+        "°C": ("aste celsius", "astetta celsius"),
+        "°F": ("aste fahrenheit", "astetta fahrenheit"),
+    },
+    spoken_symbols={
+        "-": "miinus",
+        "×": "kertaa",
+        "÷": "jaettuna",
+        "±": "plus miinus",
+        "≥": "suurempi tai yhtä suuri kuin",
+        "≤": "pienempi tai yhtä suuri kuin",
+        "~": "noin",
+        "&": "ja",
+    },
 )
 
 
