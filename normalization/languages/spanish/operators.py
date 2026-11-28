@@ -2,6 +2,10 @@ import re
 
 from normalization.languages.base import LanguageConfig, LanguageOperators
 from normalization.languages.registry import register_language
+from normalization.languages.spanish.abbreviations import (
+    AMBIGUOUS_REPLACEMENT_KEYS,
+    DOTTED_ABBREVIATIONS,
+)
 from normalization.languages.spanish.clock_times import (
     CLOCK_FULL_HOUR_CUES,
     CLOCK_HOUR_NUMBERS,
@@ -13,10 +17,6 @@ from normalization.languages.spanish.clock_times import (
     CLOCK_TIME_PREPOSITIONS,
     CLOCK_TIME_WORDS_AFTER,
     CLOCK_TIME_WORDS_BEFORE,
-)
-from normalization.languages.spanish.abbreviations import (
-    AMBIGUOUS_REPLACEMENT_KEYS,
-    DOTTED_ABBREVIATIONS,
 )
 from normalization.languages.spanish.number_normalizer import SpanishNumberNormalizer
 from normalization.languages.spanish.ordinals import (
