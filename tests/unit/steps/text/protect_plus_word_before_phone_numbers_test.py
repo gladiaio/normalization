@@ -23,6 +23,7 @@ def test_step_is_registered():
         ("call plus three three one", f"call {_PLUS} three three one"),
         ("plus 33 6 12 34 56 78", f"{_PLUS} 33 6 12 34 56 78"),
         ("plus 1 555 0100", f"{_PLUS} 1 555 0100"),
+        ("plus 33612345678", f"{_PLUS} 33612345678"),
     ],
 )
 def test_protects_the_plus_of_a_phone_number(

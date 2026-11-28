@@ -6,9 +6,11 @@ from normalization.steps.base import TextStep
 from normalization.steps.registry import register_step
 
 # A dictated phone number after the plus word: at least two groups and three digits
-# ("plus three three six", "plus 33 6 12 34 56 78", "plus 1 555 0100").
+# ("plus three three six", "plus 33 6 12 34 56 78", "plus 1 555 0100"), or one group
+# as long as the shortest national number ("plus 33612345678").
 _MIN_PHONE_GROUPS = 2
 _MIN_PHONE_DIGITS = 3
+_MIN_SINGLE_GROUP_PHONE_DIGITS = 7
 
 
 @register_step
@@ -16,7 +18,8 @@ class ProtectPlusWordBeforePhoneNumbersStep(TextStep):
     """Turn the plus word into the phone plus placeholder only before a dictated phone number.
 
     The number after the word must be a run of digit words or digit groups of at
-    least two groups and three digits ('plus three three one ...', 'plus 33 6 12 ...').
+    least two groups and three digits ('plus three three one ...', 'plus 33 6 12 ...'),
+    or a single group of seven digits or more ('plus 33612345678').
     Anywhere else the word stays a word: a sum ('two plus two'), the adverb
     (fr 'en plus cinq personnes', 'en plus 500 euros'), 'a plus one', 'C plus plus'.
     gladia-3's protect_plus_word_before_digit_words takes any digit word after it.
@@ -39,7 +42,9 @@ class ProtectPlusWordBeforePhoneNumbersStep(TextStep):
         def _protect(match: re.Match) -> str:
             groups = match.group(1).split()
             digits = sum(len(g) if g.isdigit() else 1 for g in groups)
-            if len(groups) >= _MIN_PHONE_GROUPS and digits >= _MIN_PHONE_DIGITS:
+            if (len(groups) >= _MIN_PHONE_GROUPS and digits >= _MIN_PHONE_DIGITS) or (
+                digits >= _MIN_SINGLE_GROUP_PHONE_DIGITS
+            ):
                 return f"{ProtectPlaceholder.PHONE_PLUS.value} "
             return match.group(0)
 

@@ -473,7 +473,8 @@ No-op when plus_word is None or digit_words is empty/None.
 Turn the plus word into the phone plus placeholder only before a dictated phone number.
 
 The number after the word must be a run of digit words or digit groups of at
-least two groups and three digits ('plus three three one ...', 'plus 33 6 12 ...').
+least two groups and three digits ('plus three three one ...', 'plus 33 6 12 ...'),
+or a single group of seven digits or more ('plus 33612345678').
 Anywhere else the word stays a word: a sum ('two plus two'), the adverb
 (fr 'en plus cinq personnes', 'en plus 500 euros'), 'a plus one', 'C plus plus'.
 gladia-3's protect_plus_word_before_digit_words takes any digit word after it.
