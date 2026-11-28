@@ -1,7 +1,7 @@
 import pytest
 
 from normalization.languages.dutch import DutchOperators
-from normalization.languages.english import EnglishOperators
+from normalization.languages.italian import ItalianOperators
 from normalization.steps import get_step_registry
 from normalization.steps.word.apply_word_replacements import ApplyWordReplacementsStep
 from normalization.steps.word.apply_word_replacements_keeping_standard_words import (
@@ -47,7 +47,8 @@ def test_dutch_table_of_apply_word_replacements_is_unchanged():
 
 
 def test_language_without_such_entries_reads_its_usual_table():
-    operators = EnglishOperators()
+    # Italian has a word table and no entry that rewrites a standard word.
+    operators = ItalianOperators()
     assert (
         operators.get_word_replacements_keeping_standard_words()
         == operators.get_word_replacements()
