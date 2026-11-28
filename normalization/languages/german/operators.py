@@ -18,6 +18,14 @@ from normalization.languages.german.ordinals import (
     SPELLED_ORDINALS,
 )
 from normalization.languages.german.replacements import GERMAN_REPLACEMENTS
+from normalization.languages.german.roman_numerals import (
+    NUMERAL_NOUNS,
+    REGNAL_ARTICLES,
+    REGNAL_NAMES,
+    REGNAL_ORDINAL_MAX,
+    REGNAL_SPELLED_ORDINALS,
+    ROMAN_SHAPED_WORDS,
+)
 from normalization.languages.german.sentence_replacements import (
     GERMAN_SENTENCE_REPLACEMENTS,
 )
@@ -38,6 +46,12 @@ _GERMAN_DIGIT_WORDS: dict[str, str] = {
 }
 
 GERMAN_CONFIG = LanguageConfig(
+    numeral_nouns=NUMERAL_NOUNS,
+    regnal_names=REGNAL_NAMES,
+    roman_shaped_words=ROMAN_SHAPED_WORDS,
+    regnal_ordinal_max=REGNAL_ORDINAL_MAX,
+    regnal_articles=REGNAL_ARTICLES,
+    regnal_spelled_ordinals=REGNAL_SPELLED_ORDINALS,
     code="de",
     clock_range_starts=CLOCK_RANGE_STARTS,
     clock_range_ends=CLOCK_RANGE_ENDS,
@@ -69,6 +83,20 @@ GERMAN_CONFIG = LanguageConfig(
         "¢": "cents",
         "¥": "yens",
     },
+    # gladia-4's currency words: German says "1 Euro" and "5 Euro", "5 Pfund".
+    currency_words={
+        "EUR": ("euro", "euro"),
+        "USD": ("dollar", "dollar"),
+        "GBP": ("pfund", "pfund"),
+        "JPY": ("yen", "yen"),
+        "CHF": ("franken", "franken"),
+        "INR": ("rupie", "rupien"),
+        "RUB": ("rubel", "rubel"),
+        "CENT": ("cent", "cent"),
+    },
+    currency_word_variants={"euros": "EUR", "dollars": "USD", "cents": "CENT"},
+    currency_subunit_words=["cent", "cents", "rappen"],
+    currency_and_words=["und"],
     filler_words=["äh", "ähm", "hm", "also", "naja", "halt"],
     sentence_replacements=GERMAN_SENTENCE_REPLACEMENTS,
     digit_words=_GERMAN_DIGIT_WORDS,
@@ -105,6 +133,32 @@ GERMAN_CONFIG = LanguageConfig(
     digit_ordinal_suffixes=ORDINAL_SUFFIXES,
     canonical_ordinal_suffix=CANONICAL_SUFFIX,
     spelled_ordinals=SPELLED_ORDINALS,
+    degree_words={
+        "°": ("grad", "grad"),
+        "°C": ("grad celsius", "grad celsius"),
+        "°F": ("grad fahrenheit", "grad fahrenheit"),
+    },
+    spoken_symbols={
+        "-": "minus",
+        "×": "mal",
+        "÷": "geteilt durch",
+        "±": "plus minus",
+        "≥": "größer gleich",
+        "≤": "kleiner gleich",
+        "~": "etwa",
+        "&": "und",
+    },
+    # ä, ö and ü are letters of their own: 'schön' is not 'schon'. ß is lowered to 'ss'.
+    kept_letters="äöü",
+    joined_hyphen_prefixes=["e"],
+    joined_hyphen_compounds=[
+        "make-up",
+        "start-up",
+        "t-shirt",
+        "check-in",
+        "log-in",
+    ],
+    joined_gender_suffixes=["innen", "in"],
 )
 
 

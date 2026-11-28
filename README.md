@@ -144,6 +144,7 @@ Pipelines are defined declaratively in **YAML presets**. Each preset lists the s
 | Code | Language |
 | ---- | -------- |
 | `ar` | Arabic   |
+| `ca` | Catalan (`gladia-4` only: keeps elided words apart; no number words yet) |
 | `da` | Danish   |
 | `de` | German   |
 | `en` | English  |
@@ -156,6 +157,11 @@ Pipelines are defined declaratively in **YAML presets**. Each preset lists the s
 | `pt` | Portuguese |
 | `ro` | Romanian |
 | `sv` | Swedish  |
+| `tr` | Turkish (`gladia-4` only: lowers `I` to `ı` and keeps its letters; no number words yet) |
+| `vi` | Vietnamese (`gladia-4` only: keeps tones and letters; no number words yet) |
+| `pl` | Polish (`gladia-4` only: keeps its letters; no number words yet) |
+| `cs` | Czech (`gladia-4` only: keeps its letters; no number words yet) |
+| `hu` | Hungarian (`gladia-4` only: keeps its letters; no number words yet) |
 
 Unsupported language codes fall back to a safe default that applies language-independent normalization only.
 

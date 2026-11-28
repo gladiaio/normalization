@@ -21,6 +21,14 @@ from normalization.languages.spanish.ordinals import (
     SPELLED_ORDINALS,
 )
 from normalization.languages.spanish.replacements import SPANISH_REPLACEMENTS
+from normalization.languages.spanish.roman_numerals import (
+    NUMERAL_NOUNS,
+    REGNAL_ARTICLES,
+    REGNAL_NAMES,
+    REGNAL_ORDINAL_MAX,
+    REGNAL_SPELLED_ORDINALS,
+    ROMAN_SHAPED_WORDS,
+)
 
 _ONE_TO_NINE: dict[str, str] = {
     "uno": "1",
@@ -35,6 +43,12 @@ _ONE_TO_NINE: dict[str, str] = {
 }
 
 SPANISH_CONFIG = LanguageConfig(
+    numeral_nouns=NUMERAL_NOUNS,
+    regnal_names=REGNAL_NAMES,
+    roman_shaped_words=ROMAN_SHAPED_WORDS,
+    regnal_ordinal_max=REGNAL_ORDINAL_MAX,
+    regnal_articles=REGNAL_ARTICLES,
+    regnal_spelled_ordinals=REGNAL_SPELLED_ORDINALS,
     code="es",
     clock_range_starts=CLOCK_RANGE_STARTS,
     clock_range_ends=CLOCK_RANGE_ENDS,
@@ -68,6 +82,23 @@ SPANISH_CONFIG = LanguageConfig(
         "¢": "céntimos",
         "¥": "yenes",
     },
+    # gladia-4's currency words: the singular after 1, the plural after any other number.
+    currency_words={
+        "EUR": ("euro", "euros"),
+        "USD": ("dólar", "dólares"),
+        "GBP": ("libra", "libras"),
+        "JPY": ("yen", "yenes"),
+        "CHF": ("franco", "francos"),
+        "BRL": ("real", "reales"),
+        "CENT": ("céntimo", "céntimos"),
+    },
+    # Also ordinary words: read as money only when a symbol or code was written.
+    currency_word_homographs=["real", "reales", "franco"],
+    currency_word_variants={"centavo": "CENT", "centavos": "CENT"},
+    currency_amount_linkers=["de"],
+    currency_subunit_words=["céntimo", "céntimos", "centavo", "centavos"],
+    currency_and_words=["y", "con"],
+    currency_cents_joiners=["con"],
     filler_words=[
         "eh",
         "ehm",
@@ -143,6 +174,24 @@ SPANISH_CONFIG = LanguageConfig(
     digit_ordinal_suffixes=ORDINAL_SUFFIXES,
     canonical_ordinal_suffix=CANONICAL_SUFFIX,
     spelled_ordinals=SPELLED_ORDINALS,
+    degree_words={
+        "°": ("grado", "grados"),
+        "°C": ("grado celsius", "grados celsius"),
+        "°F": ("grado fahrenheit", "grados fahrenheit"),
+    },
+    spoken_symbols={
+        "-": "menos",
+        "×": "por",
+        "÷": "dividido por",
+        "±": "más o menos",
+        "≥": "mayor o igual que",
+        "≤": "menor o igual que",
+        "~": "aproximadamente",
+        "&": "y",
+    },
+    # ñ is a letter of the Spanish alphabet: "año" is not "ano". The accents are folded.
+    kept_letters="ñ",
+    joined_hyphen_prefixes=["e"],
 )
 
 

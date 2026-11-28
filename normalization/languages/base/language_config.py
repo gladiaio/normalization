@@ -39,6 +39,16 @@ Applied character by character, before any other text step.
 Example (Arabic): {'أ': 'ا', 'ـ': '', '٣': '3'}
 """
 
+CurrencyWords: TypeAlias = dict[str, tuple[str, str]]
+"""Maps a currency code ('EUR', 'USD', or 'CENT' for the cent sign) to its word after
+the number 1 and after any other number. Example (Finnish): {'EUR': ('euro', 'euroa')}
+"""
+
+DegreeWords: TypeAlias = dict[str, tuple[str, str]]
+"""Maps a degree sign ('°', '°C', '°F') to its words after the number 1 and after
+any other number. Example (English): {'°C': ('degree celsius', 'degrees celsius')}
+"""
+
 
 @dataclass
 class LanguageConfig:
@@ -55,11 +65,19 @@ class LanguageConfig:
     """Maps symbols to their corresponding words. Example: {'@': 'at', '.': 'dot', '+': 'plus'}"""
     currency_symbol_to_word: CurrencySymbols = field(default_factory=dict)
     """Maps currency symbols to their corresponding words. Example: {'€': 'euros', '$': 'dollars', '£': 'pounds', '¢': 'cents', '¥': 'yens'}"""
+    currency_symbol_to_singular_word: CurrencySymbols | None = None
+    """The singular of each word of ``currency_symbol_to_word``, written after an amount
+    of 1 by replace_currency_with_singular_after_one (gladia-4): '$1' -> '1 dollar'.
+    None, or a symbol it does not list = the word of ``currency_symbol_to_word``."""
     filler_words: list[str] = field(default_factory=list)
     """Words to ignore during parsing."""
     oclock_word: str | None = None
     """The word or phrase meaning 'o'clock' in this language (e.g. "o'clock" for English).
     Used by convert_oclock_to_numeric_time. None = step is skipped."""
+    oclock_spellings: list[str] | None = None
+    """Other spellings of ``oclock_word`` (e.g. "oclock" for English), rewritten to it by
+    spell_oclock_word_as_written (gladia-4) before convert_oclock_to_numeric_time reads
+    it. None = step is skipped."""
     time_words: TimeWords | None = None
     """Maps spoken time values to digit strings (hours 1-12 and minute values 13-50).
     Used by time normalization steps (o'clock patterns and word-based time patterns).
@@ -69,6 +87,11 @@ class LanguageConfig:
     sentence_replacements: SentenceReplacements | None = None
     """Multi-word phrase replacements applied before word splitting.
     Applied longest-match first. Used by apply_sentence_level_replacements. None = step is skipped."""
+    sentence_replacements_keeping_standard_words: SentenceReplacements | None = None
+    """The phrase replacements of apply_sentence_level_replacements_keeping_standard_words:
+    ``sentence_replacements`` without the entries that rewrite a standard word into
+    another word (nl 'checks' -> 'cheques'). Kept apart from ``sentence_replacements``,
+    which steps of earlier presets read. None = that step reads ``sentence_replacements``."""
     digit_words: DigitWords | None = None
     """Maps word forms of single digits (0-9) to their digit characters.
     Used by steps that recognize isolated digit words in sequences or
@@ -111,6 +134,40 @@ class LanguageConfig:
     (both end as digits plus ``canonical_ordinal_suffix``).
     Words that also mean something else (sv 'andra' = other, fr 'seconde' = the time unit)
     are left out. None = step is skipped."""
+    numeral_nouns: list[str] | None = None
+    """Words after which a Roman numeral is read, one letter long too, in small letters
+    and with their plurals (en 'chapter', 'chapters', 'world war'; fr 'chapitre',
+    'tome'). Matched whatever their case. Read by
+    convert_uppercase_roman_numerals_to_digits (gladia-4).
+    None = a one-letter numeral is read only after a regnal name or with a suffix."""
+    regnal_names: list[str] | None = None
+    """First names of monarchs and popes, after which a Roman numeral is read, one
+    letter long too (en 'Henry', 'John Paul'; fr 'Henri', 'Jean-Paul'). Matched
+    whatever their case. Read by convert_uppercase_roman_numerals_to_digits (gladia-4).
+    None = a one-letter numeral is read only after a numeral noun or with a suffix."""
+    roman_shaped_words: list[str] | None = None
+    """Words of the language written with Roman numeral letters only, in small letters
+    (es 'vi', 'mi'; it 'vi', 'di'). In capitals they stay words ('VI A TU HERMANO')
+    unless a numeral noun or a regnal name comes before them ('Fernando VI'). Read by
+    convert_uppercase_roman_numerals_to_digits (gladia-4).
+    None = a two-letter numeral next to a word in capitals stays a word."""
+    regnal_ordinal_max: int | None = None
+    """The highest number said as an ordinal after a regnal name (en 'Henry the
+    Fifth': all of them; es 'Felipe sexto' but 'Alfonso trece': 10; fr 'François
+    premier' but 'Louis quatorze': 1). A Roman numeral after a name of
+    ``regnal_names`` up to this number is written as an ordinal ('Henry V' -> '5th',
+    es 'Felipe VI' -> '6º'), so that it meets the spoken form. Read by
+    convert_uppercase_roman_numerals_to_digits and read_regnal_ordinals (gladia-4).
+    None = a regnal numeral is written as a cardinal."""
+    regnal_articles: list[str] | None = None
+    """Articles said between a regnal name and its ordinal (en 'the', de 'der', sv
+    'den'), dropped there so that 'Henry the Fifth' meets 'Henry V'. Read by
+    read_regnal_ordinals (gladia-4). None = nothing is dropped."""
+    regnal_spelled_ordinals: SpelledOrdinals | None = None
+    """Spelled ordinals read after a regnal name only, as they mean something else
+    elsewhere (es 'segundo' = second, the time unit; sv 'andre' = other; fi ordinals,
+    which the number expansion leaves as words). Read by read_regnal_ordinals
+    (gladia-4). None = only the ordinals the expansion reads are found."""
     roman_numerals_uppercase_only: bool = False
     """When True, only treat Roman numerals as digits if they appear in ALL CAPS (e.g. VI, VIII).
 
@@ -190,3 +247,91 @@ class LanguageConfig:
     Used by apply_character_replacements to unify script-level variants (letter forms,
     native digits, vowel marks) before any other step sees the text.
     None = step is skipped."""
+    degree_words: DegreeWords | None = None
+    """The words of '°', '°C' and '°F' after a number, singular after 1 and plural
+    after any other number (fr {'°': ('degré', 'degrés')}), so '20 °C', '20°C' and
+    '20 degrés Celsius' give the same text. Read by convert_degree_signs_to_words
+    (gladia-4); earlier presets read ``symbols_to_words``.
+    None = the words of ``symbols_to_words`` are used for every number."""
+    spoken_symbols: dict[str, str] | None = None
+    """Words for the symbols that gladia-4 reads aloud instead of deleting them:
+    '-' (the minus sign before a number), '×', '÷', '±', '≥', '≤', '~' (about, before
+    a number), '&' (en 'and': 'R&D' -> 'R and D') and '#' after a letter
+    (en 'sharp': 'C#'). '+', '>' and '<' are read from ``symbols_to_words``.
+    Read by convert_math_signs_to_words and convert_signs_in_names_to_words
+    (gladia-4). None = both steps are skipped."""
+    lowercase_letters: CharacterReplacements | None = None
+    """Capital letters whose lowercase in this language is not the one of
+    ``str.casefold()`` (tr {'I': 'ı', 'İ': 'i'}). Read by
+    casefold_text_with_language_letters (gladia-4) before it lowers the rest.
+    None = ``str.casefold()`` alone."""
+    kept_letters: str | None = None
+    """The lowercase letters with a mark that this language reads as letters of their
+    own, kept whole by remove_diacritics_keeping_letters (gladia-4): da 'æøå',
+    de 'äöü', tr 'çğıöşü'. Every other mark is folded as an accent ('é' -> 'e').
+    None = every accent of a Latin, Greek or Cyrillic letter is folded."""
+    letter_variants: CharacterReplacements | None = None
+    """Lowercase letters written two ways, mapped to the one form
+    remove_diacritics_keeping_letters keeps (ro {'ş': 'ș', 'ţ': 'ț'}: the cedilla
+    forms to the comma forms). None = no mapping."""
+    joined_hyphen_prefixes: list[str] | None = None
+    """Prefixes written both with a hyphen and closed (en 'e', 'co', 'non': 'e-mail'
+    and 'email'), joined to the next word across a hyphen by
+    join_hyphenated_compounds (gladia-4). None = no prefix is joined."""
+    joined_hyphen_compounds: list[str] | None = None
+    """Compounds written both with a hyphen and closed (fr 'week-end', en 'good-bye'),
+    written with their hyphen; join_hyphenated_compounds (gladia-4) writes them closed.
+    None = no compound is joined."""
+    joined_gender_suffixes: list[str] | None = None
+    """Suffixes of a gender-inclusive form, joined to the word across '*', ':' or '_'
+    (de 'innen', 'in': 'Kund*innen' -> 'Kundinnen') by join_hyphenated_compounds
+    (gladia-4). None = those signs are left to remove_symbols."""
+    inserted_word_spellings: dict[str, str] | None = None
+    """Words that the steps after remove_diacritics_keeping_letters insert from a config
+    value written folded (ro decimal word 'virgula'), mapped to their spelling with the
+    language's kept letters ('virgulă'), so a typed '3,5' meets a spoken 'trei virgulă
+    cinci'. Applied by spell_inserted_words_with_kept_letters (gladia-4). None = none."""
+    elision_prefixes: list[str] | None = None
+    """Elided words written with an apostrophe before the next word (fr 'l', 'qu',
+    'jusqu'; it 'dell', 'quest'): an apostrophe after one of them, at the start of a
+    word, is a space ('l'ordinateur' -> 'l ordinateur'), where join_words_at_apostrophes
+    (gladia-4) removes any other apostrophe between two letters. None = no elision."""
+    spelled_symbols_to_words: dict[str, str] | None = None
+    """gladia-4's words for the symbols whose ``symbols_to_words`` value is stored
+    folded (no '>': 'større enn', stored 'storre enn'), which earlier presets read
+    as stored: the gladia-4 steps that read a symbol's word take these first, so a
+    typed '>' meets the spoken word with its letters. None = ``symbols_to_words``."""
+    currency_words: CurrencyWords | None = None
+    """The words of each currency after an amount: the singular after 1, and the form
+    said after any other number (fi {'EUR': ('euro', 'euroa')}; de {'EUR': ('euro',
+    'euro')}). A language whose word changes with more than that (ar, pl, ro) gives the
+    one form a reader expects most after a number other than 1, and lists the others in
+    ``currency_word_variants``. Read by gladia-4's convert_currency_symbols_to_words, which
+    writes a symbol or code next to an amount as the word ('£5' -> '5 pund'), and
+    agree_currency_words_with_amounts, which writes every form of the word after an
+    amount as the one of this table ('fem dollars' -> '5 dollar').
+    None = a symbol or code is written as its code in lowercase ('500 ₽' -> '500 rub')."""
+    currency_word_variants: dict[str, str] | None = None
+    """Other spellings of the words of ``currency_words``, mapped to their currency code
+    (nl {'euros': 'EUR'}; ar {'دولارات': 'USD'}). Matched folded, after an amount only.
+    None = only the words of ``currency_words``."""
+    currency_symbols: dict[str, str] | None = None
+    """The language's own currency symbols and abbreviations, mapped to their code, read
+    like the shared ones (da {'kr.': 'DKK', 'kr': 'DKK'}; pl {'zł': 'PLN'}).
+    None = the shared symbols only."""
+    currency_amount_linkers: list[str] | None = None
+    """Words that may stand between an amount and its currency word and are left out
+    (fr 'd', 'de': '1000000 d euros' -> '1000000 euros'; it 'di'). None = none."""
+    currency_subunit_words: list[str] | None = None
+    """Words of a currency's hundredth (fr 'centime', 'centimes'): '5 euros et 50
+    centimes' is the amount '5 euros 50'. None = no subunit is read."""
+    currency_and_words: list[str] | None = None
+    """Words that join an amount to its subunits (en 'and': '5 dollars and 50 cents' ->
+    '5 dollars 50'). None = only '5 dollars 50 cents' is read."""
+    currency_cents_joiners: list[str] | None = None
+    """Words that join an amount to its subunits said without their word (es 'con':
+    '5 euros con 50' -> '5 euros 50'). None = none."""
+    currency_word_homographs: list[str] | None = None
+    """Forms of ``currency_words`` that are also ordinary words (en 'real', 'won'; fr
+    'livre', 'franc'): written for a symbol or code, but left as they are when spelled
+    ('the 3 real problems', 'un livre'). None = every form is read as money."""

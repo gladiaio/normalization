@@ -16,6 +16,14 @@ from normalization.languages.italian.ordinals import (
     SPELLED_ORDINALS,
 )
 from normalization.languages.italian.replacements import ITALIAN_REPLACEMENTS
+from normalization.languages.italian.roman_numerals import (
+    NUMERAL_NOUNS,
+    REGNAL_ARTICLES,
+    REGNAL_NAMES,
+    REGNAL_ORDINAL_MAX,
+    REGNAL_SPELLED_ORDINALS,
+    ROMAN_SHAPED_WORDS,
+)
 from normalization.languages.italian.sentence_replacements import (
     ITALIAN_SENTENCE_REPLACEMENTS,
 )
@@ -35,6 +43,12 @@ _ONE_TO_NINE: dict[str, str] = {
 }
 
 ITALIAN_CONFIG = LanguageConfig(
+    numeral_nouns=NUMERAL_NOUNS,
+    regnal_names=REGNAL_NAMES,
+    roman_shaped_words=ROMAN_SHAPED_WORDS,
+    regnal_ordinal_max=REGNAL_ORDINAL_MAX,
+    regnal_articles=REGNAL_ARTICLES,
+    regnal_spelled_ordinals=REGNAL_SPELLED_ORDINALS,
     code="it",
     clock_range_starts=CLOCK_RANGE_STARTS,
     clock_range_ends=CLOCK_RANGE_ENDS,
@@ -66,6 +80,22 @@ ITALIAN_CONFIG = LanguageConfig(
         "¢": "centesimi",
         "¥": "yen",
     },
+    # gladia-4's currency words: the singular after 1, the plural after any other number.
+    currency_words={
+        "EUR": ("euro", "euro"),
+        "USD": ("dollaro", "dollari"),
+        "GBP": ("sterlina", "sterline"),
+        "JPY": ("yen", "yen"),
+        "CHF": ("franco", "franchi"),
+        "CENT": ("centesimo", "centesimi"),
+    },
+    # Also ordinary words: read as money only when a symbol or code was written.
+    currency_word_homographs=["franco"],
+    currency_word_variants={"euri": "EUR"},
+    currency_amount_linkers=["di"],
+    currency_subunit_words=["centesimo", "centesimi"],
+    currency_and_words=["e"],
+    currency_cents_joiners=["e"],
     filler_words=[
         "eh",
         "ehm",
@@ -117,6 +147,67 @@ ITALIAN_CONFIG = LanguageConfig(
     digit_ordinal_suffixes=ORDINAL_SUFFIXES,
     canonical_ordinal_suffix=CANONICAL_SUFFIX,
     spelled_ordinals=SPELLED_ORDINALS,
+    degree_words={
+        "°": ("grado", "gradi"),
+        "°C": ("grado celsius", "gradi celsius"),
+        "°F": ("grado fahrenheit", "gradi fahrenheit"),
+    },
+    spoken_symbols={
+        "-": "meno",
+        "×": "per",
+        "÷": "diviso",
+        "±": "più o meno",
+        "≥": "maggiore o uguale a",
+        "≤": "minore o uguale a",
+        "~": "circa",
+        "&": "e",
+    },
+    joined_hyphen_prefixes=["e"],
+    # Elided articles, prepositions and words: words of their own. The elided tens and
+    # hundreds ('vent'anni') and 'quattr'occhi' too.
+    elision_prefixes=[
+        "l",
+        "d",
+        "dell",
+        "all",
+        "nell",
+        "sull",
+        "dall",
+        "coll",
+        "pell",
+        "degl",
+        "dagl",
+        "negl",
+        "sugl",
+        "gl",
+        "un",
+        "quell",
+        "bell",
+        "sant",
+        "c",
+        "ch",
+        "quest",
+        "nessun",
+        "qualcun",
+        "ciascun",
+        "senz",
+        "tutt",
+        "com",
+        "dov",
+        "cos",
+        "anch",
+        "mezz",
+        "quattr",
+        "vent",
+        "trent",
+        "quarant",
+        "cinquant",
+        "sessant",
+        "settant",
+        "ottant",
+        "novant",
+        "cent",
+    ],
 )
 
 

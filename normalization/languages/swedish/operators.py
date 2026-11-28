@@ -14,6 +14,14 @@ from normalization.languages.swedish.ordinals import (
     ORDINAL_SUFFIXES,
     SPELLED_ORDINALS,
 )
+from normalization.languages.swedish.roman_numerals import (
+    NUMERAL_NOUNS,
+    REGNAL_ARTICLES,
+    REGNAL_NAMES,
+    REGNAL_ORDINAL_MAX,
+    REGNAL_SPELLED_ORDINALS,
+    ROMAN_SHAPED_WORDS,
+)
 
 _SWEDISH_DIGIT_WORDS: dict[str, str] = {
     "noll": "0",
@@ -30,6 +38,12 @@ _SWEDISH_DIGIT_WORDS: dict[str, str] = {
 }
 
 SWEDISH_CONFIG = LanguageConfig(
+    numeral_nouns=NUMERAL_NOUNS,
+    regnal_names=REGNAL_NAMES,
+    roman_shaped_words=ROMAN_SHAPED_WORDS,
+    regnal_ordinal_max=REGNAL_ORDINAL_MAX,
+    regnal_articles=REGNAL_ARTICLES,
+    regnal_spelled_ordinals=REGNAL_SPELLED_ORDINALS,
     code="sv",
     clock_range_starts=CLOCK_RANGE_STARTS,
     clock_range_ends=CLOCK_RANGE_ENDS,
@@ -60,6 +74,21 @@ SWEDISH_CONFIG = LanguageConfig(
         "¥": "yens",
         "kr": "kronor",
     },
+    # gladia-4's currency words: Swedish says "1 krona" and "5 kronor", "5 dollar".
+    currency_words={
+        "SEK": ("krona", "kronor"),
+        "DKK": ("krona", "kronor"),
+        "NOK": ("krona", "kronor"),
+        "EUR": ("euro", "euro"),
+        "USD": ("dollar", "dollar"),
+        "GBP": ("pund", "pund"),
+        "JPY": ("yen", "yen"),
+        "CENT": ("cent", "cent"),
+    },
+    currency_word_variants={"euros": "EUR", "dollars": "USD", "cents": "CENT"},
+    currency_symbols={"kr.": "SEK", "kr": "SEK"},
+    currency_subunit_words=["öre", "cent"],
+    currency_and_words=["och"],
     filler_words=[
         "eh",
         "äh",
@@ -113,6 +142,24 @@ SWEDISH_CONFIG = LanguageConfig(
     canonical_ordinal_suffix=CANONICAL_SUFFIX,
     canonical_ordinal_suffix_by_ending=CANONICAL_SUFFIX_BY_ENDING,
     spelled_ordinals=SPELLED_ORDINALS,
+    degree_words={
+        "°": ("grad", "grader"),
+        "°C": ("grad celsius", "grader celsius"),
+        "°F": ("grad fahrenheit", "grader fahrenheit"),
+    },
+    spoken_symbols={
+        "-": "minus",
+        "×": "gånger",
+        "÷": "delat med",
+        "±": "plus minus",
+        "≥": "större än eller lika med",
+        "≤": "mindre än eller lika med",
+        "~": "cirka",
+        "&": "och",
+    },
+    # å, ä and ö are letters of the Swedish alphabet: 'höra' is not 'hora'.
+    kept_letters="åäö",
+    joined_hyphen_prefixes=["e"],
 )
 
 
@@ -123,10 +170,20 @@ class SwedishOperators(LanguageOperators):
         self._number_normalizer = SwedishNumberNormalizer(
             SWEDISH_CONFIG.currency_symbol_to_word,
         )
+        # gladia-4 writes currency symbols with convert_currency_symbols_to_words, after
+        # the whole amount, and agrees the word with it: its expansion leaves them.
+        self._number_normalizer_leaving_currency = SwedishNumberNormalizer()
 
     def expand_written_numbers(self, text: str) -> str:
         """Convert Swedish spelled-out numbers to digits (e.g. tjugo fem → 25)."""
         return self._number_normalizer(text)
+
+    def expand_written_numbers_protecting_ordinals(self, text: str) -> str:
+        """Like expand_written_numbers, leaving currency symbols to gladia-4's currency
+        steps."""
+        return self._number_normalizer_leaving_currency(
+            self.join_years_said_in_pairs(text)
+        )
 
     def get_word_replacements(self) -> dict[str, str]:
         from normalization.languages.swedish.replacements import SWEDISH_REPLACEMENTS

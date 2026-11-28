@@ -1,7 +1,7 @@
 input,expected
 j'ai dit c'est bien,j ai dit c est bien
 vingt trois pommes,23 pommes
-3 milliards d euros,3000000000 d euros
+3 milliards d euros,3000000000 euros
 euh alors hein bah oui,alors oui
 "12,5 degrés",12 virgule 5 degres
 pour 100 de réduction,pourcent de reduction
@@ -98,6 +98,70 @@ vingt-trois zéro deux,2302
 10 000 personnes,10000 personnes
 "1, 2, 3",1 2 3
 "un, deux, trois",1 2 3
+la lettre V,la lettre v
+Louis XIV,louis 14
+Henri IV et Louis XIV,henri 4 et louis 14
+le XXe siècle,le 20e siecle
+TV5 Monde,tv 5 monde
+le RAV4,le rav 4
+la NASA,la nasa
+la Nasa,la nasa
+la S.N.C.F.,la sncf
+LE MIX,le mix
+5km,5 km
+5 km,5 km
+1min30,1 min 30
+chapitre V,chapitre 5
+CHAPITRE V,chapitre 5
+tome V,tome 5
+partie II,partie 2
+"acte III, scène I",acte 3 scene 1
+livre IV,livre 4
+article X,article 10
+le Ve siècle,le 5e siecle
+Henri V,henri 5
+Charles X,charles 10
+Jean-Paul II,jean paul 2
+Malcolm X,malcolm x
+la vitamine C,la vitamine c
+le plan B,le plan b
+Louis quatorze,louis 14
+François Ier,francois 1er
+François premier,francois 1er
+voir § 3 du contrat,voir 3 du contrat
+3 ‡ 4,3 4
+un p'tit café,un ptit cafe
+il fait 20 °C,il fait 20 degres celsius
+il fait 20°C,il fait 20 degres celsius
+il fait 20 degrés Celsius,il fait 20 degres celsius
+il fait 20°,il fait 20 degres
+il fait 1 °C,il fait 1 degre celsius
+il fait -5 degrés,il fait moins 5 degres
+il fait −5 °C,il fait moins 5 degres celsius
+2 + 2,2 plus 2
+en plus cinq personnes sont venues,en plus 5 personnes sont venues
+Canal+,canal plus
+Disney+,disney plus
+50 m²,50 m 2
+il a mangé,il a mange
+micro-ondes,microondes
+une start-up,une startup
+le week-end,le weekend
+peut-être,peut etre
+jusqu'à demain,jusqu a demain
+lorsqu'il pleut,lorsqu il pleut
+aujourd'hui,aujourdhui
+ça coûte 15 €,ca coute 15 euros
+5 000 € par mois,5000 euros par mois
+1€,1 euro
+50 EUR,50 euros
+15€50,15 euros 50
+quinze euros cinquante,15 euros 50
+5 euros et 50 centimes,5 euros 50
+"5,50 €",5 euros 50
+"0,50 €",50 centimes
+un million d'euros,1000000 euros
+j'ai lu un livre,j ai lu un livre
 il fait le point,il fait le point
 au rond-point,au rond point
 il est 14h30,il est 14:30

@@ -3,6 +3,14 @@ name: gladia-4
 stages:
   text_pre:
     # --- Phase 0: Script-level character unification ---
+    # Folds fullwidth, superscript and ligature characters and signs such as "№"
+    # (NFKC, except "º" and "ª") before any step reads them: gladia-3 folds them
+    # in remove_symbols, after the time, number and casefold steps ran.
+    - fold_compatibility_characters
+    # The placeholder characters ("§", "†", "‡", "¤", "¶") and tokens ("XPLUSX")
+    # can then only come from a protect step: a "§ 5" in the text is a symbol,
+    # not a time colon.
+    - remove_placeholder_characters_from_input
     # No-op unless the language defines character_replacements. Runs first so
     # native digits / separators are visible to every protect and numeric step.
     - apply_character_replacements
@@ -10,6 +18,15 @@ stages:
     # protect_number_separators_keeping_numbers_apart would read da "1. 2" as a sentence end,
     # and convert_dots_to_words_in_technical_contexts es "1.er" into "1 punto er".
     - protect_digit_ordinals
+    # Reads "St", the titles and "No." from the capitals and numbers around them, while
+    # the text still has them: "St. Paul" -> "saint", "Main St." -> "street", "Gen Z"
+    # stays, "No. 1" -> "number 1". gladia-3's word table writes "saint" and "general"
+    # for every "st" and "gen" ("main saint", "general z").
+    - expand_abbreviations_around_names
+    # Reads aloud an operator between two numbers and a minus or comparison sign
+    # before one ("5 + 5", "-5", ">50"), which remove_symbols deletes. Before
+    # protect_phone_plus_symbol, which would take the "+" of "2+2" for a phone prefix.
+    - convert_math_signs_to_words
 
     # --- Phase 1: Protect symbols from being erased by later cleanup ---
     # Run first so that email @/., phone +, time :, unit decimal/slash, and
@@ -34,19 +51,34 @@ stages:
     # run before contractions alter token boundaries.
     - remove_hash_before_numbers
     - normalize_numeric_time_formats
-    - convert_degree_symbols_to_words
+    # Reads "20 °C", "20°C" and "20 ºC" alike, with the plural after any number but 1,
+    # and "1° maggio" as an ordinal in the languages that write ordinals with "º".
+    - convert_degree_signs_to_words
+    # "five oclock" is read as "five o'clock" (gladia-3: "5 of the clock").
+    - spell_oclock_word_as_written
     - convert_oclock_to_numeric_time
-    - remove_acronym_periods
+    # Joins the letters of a dotted acronym of any length ("S.N.C.F." -> "SNCF"),
+    # where gladia-3's remove_acronym_periods only joins two or three.
+    - remove_acronym_periods_any_length
     # Protect spelled-out letters (b-o-b, j o h n) before any word transform
     # can misinterpret individual letters as real words.
     - protect_hyphenated_letter_spelling
     - protect_space_separated_letter_spelling
-    - apply_sentence_level_replacements
-    - expand_contractions
+    # Without the entries that rewrite a standard word into another word (nl
+    # "checks" -> "cheques") or that fire on one sentence only (en "fire fire").
+    - apply_sentence_level_replacements_keeping_standard_words
+    # Leaves chat abbreviations and slang as written ("500 BC", "SOS", "shed"),
+    # which gladia-3's expand_contractions rewrites in English ("500 because").
+    # Reads "'s" and "'d" as "has" and "had" before a participle only those take
+    # ("it's been" -> "it has been", "he'd gone" -> "he had gone").
+    - expand_contractions_without_slang
 
     # --- Phase 3: Numeric transforms (before written-number expansion) ---
-    - protect_plus_word_before_digit_words
-    - convert_comparison_operators_to_words
+    # The plus word becomes a phone "+" only before a dictated phone number, never
+    # in a sum ("two plus two") or as the adverb (fr "en plus cinq personnes").
+    - protect_plus_word_before_phone_numbers
+    # Reads the words of spelled_symbols_to_words first (no ">" -> "større enn").
+    - convert_comparison_operators_to_words_with_spelled_words
     # convert_word_based_time_patterns creates new HH:MM tokens; protect_time_colon
     # runs a second time immediately after to cover those new patterns.
     - convert_word_based_time_patterns
@@ -74,12 +106,31 @@ stages:
     - convert_digit_word_sequences_to_digits_keeping_compound_units
 
     # --- Phase 4: Written-number expansion ---
+    # Reads numerals in capitals only, up to MMMCMXCIX ("Louis XIV" -> "Louis 14"),
+    # where gladia-3's convert_roman_numerals_to_digits reads II to IX in any case
+    # (da "vi" -> "6", cs "v" -> "5"). Before the expansion, so a numeral is read as
+    # its digits are (ro "XX-lea" as "20-lea", fr "XXe" as "20e").
+    - convert_uppercase_roman_numerals_to_digits
+    # Holds the ordinals it writes (de "XX. Jahrhundert" -> "20."), before
+    # protect_number_separators_keeping_numbers_apart reads "20." as a sentence end.
+    - protect_digit_ordinals # 2nd run
     # Holds the ordinals the expansion reads (da "første") as placeholders.
     # Leaves the e-mail addresses held as one token whole ("john123").
     - expand_written_numbers_to_digits_protecting_ordinals_keeping_emails
     # fold_spelled_ordinals runs after the expansion, so a compound the expansion
     # reads whole (fr "vingt-deuxième" -> "22ème") is not split into "20" and "2e".
     - fold_spelled_ordinals
+    # Drops the article before a regnal ordinal and reads the spelled ordinals the
+    # expansion leaves as words, after a regnal name only: "Henry the Fifth" and
+    # "Henry V" -> "Henry 5th", es "Felipe segundo" -> "Felipe 2º".
+    - read_regnal_ordinals
+    # 2nd run: the signs the number expansion writes ("minus five" -> "-5",
+    # "two plus two" -> "2 +2").
+    - convert_math_signs_to_words # 2nd run
+    # Reads aloud "&" and a "+" or "#" glued to a word ("R&D", "Canal+", "C#"), after
+    # the number expansion, which would read a "plus" it writes as a sign. Before
+    # expand_alphanumeric_codes_keeping_digit_runs spaces out "AT".
+    - convert_signs_in_names_to_words
     # Re-protect after expansion: expand_written_numbers_to_digits can produce
     # new decimal numbers (e.g. "three point five" → "3.5"), new phone-number-
     # like digit sequences, and new email-adjacent patterns. All must be
@@ -90,31 +141,54 @@ stages:
     - protect_phone_plus_symbol # 2nd run
     - protect_email_symbols_keeping_sentence_end # 2nd run
     - protect_number_separators_keeping_numbers_apart # 3rd run
+    # Writes a currency symbol or code next to an amount as the language's word, after
+    # the whole amount ("€ 5,50" -> "5,50 euros", "15 €" -> "15 euros"), once the
+    # number expansion wrote its amounts in digits ("five dollars" -> "$5") and before
+    # expand_alphanumeric_codes_keeping_digit_runs spaces out "EUR". gladia-3's
+    # replace_currency, at the end, misses a symbol after a space ("15 €").
+    - convert_currency_symbols_to_words
 
     # --- Phase 5: Code and abbreviation expansion ---
-    # convert_roman_numerals_to_digits must run before expand_alphanumeric_codes
-    # to prevent "VIII" from being spaced out to "V I I I" instead of "8".
+    # Removes an apostrophe between two letters without a space ("Ankara'da",
+    # "п'ять", "geht's"), after expand_contractions read the contractions with
+    # theirs, and before expand_alphanumeric_codes_keeping_digit_runs reads "l'OTAN".
+    - join_words_at_apostrophes
+    # Writes closed the compounds a language spells both ways ("e-mail", "week-end",
+    # de "Kund*innen"); any other hyphen between two letters stays a space.
+    - join_hyphenated_compounds
     - expand_www_abbreviation
-    - convert_roman_numerals_to_digits
-    # 2nd run: the ordinals written by the number expansion (fr "5ème", nl "4e",
+    # 3rd run: the ordinals written by the number expansion (fr "5ème", nl "4e",
     # it "3ª"). Before expand_alphanumeric_codes, which would space out "5ème",
     # and remove_diacritics, which turns "º" into "o".
-    - protect_digit_ordinals # 2nd run
-    # Keeps the digits of a code whole ("80kg" -> "80 k g"), which gladia-3's
-    # expand_alphanumeric_codes spaces out for its digit collapse to join again.
+    - protect_digit_ordinals # 3rd run
+    # Splits a token only where letters meet digits ("5km" -> "5 km", "AF447" ->
+    # "AF 447") and leaves a word in capitals whole ("NASA"), where gladia-3's
+    # expand_alphanumeric_codes spaces out every letter ("5 k m", "n a s a").
     - expand_alphanumeric_codes_keeping_digit_runs
 
     # --- Phase 6: Casefold and cleanup ---
-    - casefold_text
-    - remove_symbols
-    - remove_diacritics
+    # Lowers the letters a language pairs differently (tr "I" -> "ı", "İ" -> "i").
+    - casefold_text_with_language_letters
+    # Keeps combining marks for remove_diacritics_keeping_letters ("İstanbul" is not
+    # cut at the dot of its "İ").
+    - remove_symbols_keeping_combining_marks
+    # Keeps the letters a language reads as its own (de "ö", da "å", vi tones) and folds
+    # the other accents; removes marks only on Latin, Greek, Cyrillic, Hebrew and Arabic
+    # letters, and writes the result composed (NFC): Hangul is not left as jamo.
+    - remove_diacritics_keeping_letters
     - remove_standalone_currency_symbols
     # remove_filler_words runs after casefold so that mixed-case fillers
     # (e.g. "Um", "UH") are matched reliably against the lowercase config list.
-    - remove_filler_words
+    # The filler lists and word tables are written folded: a word matches in its fully
+    # folded form, as after gladia-3's remove_diacritics, and keeps its letters otherwise.
+    - remove_filler_words_matching_folded_words
 
   word:
-    - apply_word_replacements
+    # Without the entries that rewrite a letter or a standard word into another word
+    # (nl "k" -> "ik"; en "talk" -> "talked", "cannot" -> "could not"). The word
+    # tables are written folded: a word matches in its fully folded form, as after
+    # gladia-3's remove_diacritics, and keeps its letters otherwise.
+    - apply_word_replacements_matching_folded_words
 
   text_post:
     # --- Phase 1: Restore protected symbols and resolve placeholders ---
@@ -122,16 +196,24 @@ stages:
     - restore_email_dot_symbol_with_word
     - restore_time_colon
     - remove_leading_zero_from_clock_times
-    - replace_currency
+    # Writes each amount of money in one form: the currency word agreeing with the
+    # amount ("1 euro", "5 euros") and the subunits after it ("5,50 €", "5 euros 50"
+    # and "5 euros et 50 centimes" -> "5 euros 50").
+    - agree_currency_words_with_amounts
     - restore_unit_decimal_as_word
     # fix_dot_adjacent_number_words must run before restore_decimal_separator
     # so that "zero dot one" → "0 dot 1" is done while "dot" is still a word.
     - fix_dot_adjacent_number_words
-    - fix_version_number_v_prefix
+    # Glues "v" to a dotted number only ("v 2.0" -> "v2.0"), where gladia-3's
+    # fix_version_number_v_prefix also glues the word "v" (cs "v 5 hodin").
+    - fix_version_number_v_prefix_before_dotted_numbers
     - restore_decimal_separator_with_word
     - convert_decimal_periods_to_decimal_word
     - remove_trailing_apostrophe_space
     - remove_non_numeric_trailing_dots
+    # The words restored above from a config value written folded keep the language's
+    # letters (ro "virgula" -> "virgulă"), like the same word spoken.
+    - spell_inserted_words_with_kept_letters
 
     # --- Phase 2: Time and digit collapsing ---
     # Needs an hour of 1-12 and minutes of 00-59: "in 2020 am I right" keeps its year.
@@ -165,3 +247,5 @@ stages:
     # Last: write each ordinal as digits plus the language's canonical suffix
     # (fr "1er", "2e"; da "1."; sv "1:a"), which no later step can space out or glue.
     - restore_ordinals
+    # Chinese and Japanese are written without spaces: "東京、大阪" and "東京大阪" meet.
+    - remove_spaces_between_cjk_characters
