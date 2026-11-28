@@ -13,6 +13,9 @@ from normalization.languages.spanish.ordinals import (
     SPELLED_ORDINALS,
 )
 from normalization.languages.spanish.replacements import SPANISH_REPLACEMENTS
+from normalization.languages.spanish.scaled_number_normalizer import (
+    SpanishScaledNumberNormalizer,
+)
 
 _ONE_TO_NINE: dict[str, str] = {
     "uno": "1",
@@ -134,6 +137,7 @@ class SpanishOperators(LanguageOperators):
     def __init__(self):
         super().__init__(SPANISH_CONFIG)
         self._number_normalizer = SpanishNumberNormalizer()
+        self._scaled_number_normalizer = SpanishScaledNumberNormalizer()
 
     def fix_one_word_in_numeric_contexts(self, text: str) -> str:
         text = re.sub(r"(\d+)\s+uno\s+uno\b", r"\1 1 1", text)
@@ -159,3 +163,10 @@ class SpanishOperators(LanguageOperators):
 
     def expand_written_numbers(self, text: str) -> str:
         return self._number_normalizer(text)
+
+    def expand_written_numbers_protecting_ordinals(self, text: str) -> str:
+        """gladia-4's number expansion: also reads millones, a leading "mil", the
+        apocopated and feminine forms, and number words with punctuation attached
+        (see scaled_number_normalizer). gladia-3's expand_written_numbers is unchanged.
+        The Spanish expansion reads no ordinal: fold_spelled_ordinals reads them."""
+        return self._scaled_number_normalizer(text)
