@@ -109,12 +109,14 @@ class ConvertClockTimesStep(TextStep):
     """Write a clock time as the hour, the time colon and two-digit minutes.
 
     One rule for every language, read from its clock time data
-    (``clock_time_words_before``, ``clock_time_words_after``, ``clock_hour_words``,
+    (``clock_time_words_before``, ``clock_time_prepositions``,
+    ``clock_time_words_after``, ``clock_hour_words``,
     ``clock_full_hour_words``, ``clock_minutes_after_hour``,
     ``clock_minutes_before_hour``):
 
-    - an hour of 0-23 and two-digit minutes joined by a dot, next to a clock time
-      word ("um 9.30", "12.30 Uhr", "kl. 19.30"), as "9:30" is;
+    - an hour of 0-23 and two-digit minutes joined by a dot, next to a word that
+      marks a clock time ("12.30 Uhr", "kl. 19.30", "alle 15.45"), as "9:30" is; a
+      preposition that also comes before amounts ("um 2.50 Meter") is not enough;
     - an hour and minutes around a clock hour word ("14h30", "14 heures 30",
       "zwölf Uhr dreißig" -> "12:30 Uhr"), digits or words;
     - an hour before a full hour word ("five o clock" -> "5:00");
@@ -123,7 +125,9 @@ class ConvertClockTimesStep(TextStep):
       -> "8:15"); before the hour ("half past three" -> "3:30", "um halb zehn" ->
       "9:30"), a one-word phrase only after a clock time word;
     - an hour and minutes said as words after a clock time word ("klokken nitten
-      tredive", "at eight thirty" -> "8:30").
+      tredive" -> "19:30"), or a clock hour of 1-12 and its minutes after a
+      preposition ("at eight thirty" -> "8:30"; "ab zwanzig fünfundzwanzig" is a
+      year), unless the words read together are another number (fr "quatre vingt").
 
     Not read: a time followed by an amount's unit (a currency or "%": "um 3.50
     Euro"), an hour or minutes out of range, a lone hour word ("8 heures", which
