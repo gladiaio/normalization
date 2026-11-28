@@ -122,6 +122,19 @@ Expand contractions (it's -> it is, can't -> cannot).
 
 Delegates to operators.expand_contractions().
 
+### `expand_dotted_abbreviations`
+
+**Base class:** `TextStep`
+
+Expand abbreviations written with their dot (es 'D. Juan' -> 'don Juan').
+
+Reads ``operators.config.dotted_abbreviations``. An abbreviation is matched
+case-sensitively, as a whole token followed by a space and another word, so
+'Tel. 912 345 678' expands and a sentence-final 'tel.' does not. Runs before the
+dot is removed: without it the abbreviation cannot be told from an ordinary word
+or letter ('da' = gives, 'vitamina D'), which
+apply_word_replacements_keeping_standard_words leaves as they are.
+
 ### `expand_written_numbers_to_digits`
 
 **Base class:** `TextStep`
@@ -533,3 +546,15 @@ Restore † placeholder back to /.
 Apply single-word replacements from the language operators.
 
 Skips email tokens. Uses a cached Replacer keyed on the language code.
+
+### `apply_word_replacements_keeping_standard_words`
+
+**Base class:** `WordStep`
+
+Apply single-word replacements, leaving letters and standard words as they are.
+
+Same as apply_word_replacements, but reads
+operators.get_word_replacements_keeping_standard_words(): the table without the
+entries that rewrite a single letter or a standard word into another word (nl 'k' ->
+'ik', 'u' -> 'je'), which a token seen without its context cannot tell apart.
+Skips email tokens.

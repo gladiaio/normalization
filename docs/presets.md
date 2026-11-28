@@ -7,7 +7,7 @@ A preset declares which steps run in each stage and in what order.
 | Name | Package path | What it adds |
 | --- | --- | --- |
 | `gladia-3` | `normalization/presets/gladia-3.yaml` | The preset behind Gladia's published WER figures |
-| `gladia-4` | `normalization/presets/gladia-4.yaml` | `gladia-3`, plus digit and spelled ordinals normalized to the same form (`premier` and `1re` → `1er`) |
+| `gladia-4` | `normalization/presets/gladia-4.yaml` | `gladia-3`, plus digit and spelled ordinals normalized to the same form (`premier` and `1re` → `1er`), and Spanish abbreviations and spelled numbers read in more cases |
 
 ```python
 load_pipeline("gladia-3", language="en")
@@ -24,7 +24,7 @@ load_pipeline("gladia-3", language="en")
 | English | unchanged (`1st`) | `first`, `1st` → `1st` |
 | Swedish | `1:a`, `2:a`, then `3:e`, … (`:a` after 1 and 2 but not 11 and 12) | `första`, `1:a` → `1:a`; `tredje`, `3:e`, `3:a` → `3:e` |
 | Dutch | `1e` | `eerste`, `1ste`, `1e` → `1e` |
-| Spanish, Italian, Portuguese | `1º` (masculine and feminine) | `primero`, `primera`, `1º`, `1.º`, `1ª` → `1º` |
+| Spanish, Italian, Portuguese | `1º` (masculine and feminine) | `primero`, `primera`, `1º`, `1.º`, `1ª` → `1º`; `vigésimo primero`, `vigesimoprimera`, `21.º` → `21º` |
 
 An ordinal is never a bare number, so it is not glued to a number next to it: da `den 1. 2 maj` gives `den 1. 2 maj` and en `the first 2 May` gives `the 1st 2 may` (`gladia-3`: `den 12 maj`, `the 12 may`). In English this also changes `eleventh 2000 and twelve` from `112012` to `11th 2012`.
 
@@ -40,7 +40,26 @@ An ordinal is never a bare number, so it is not glued to a number next to it: da
 | nl | `de 1ste mei` | `de 1 is het e mei` | `de 1e mei` |
 | es | `el 1.º de mayo` | `el 1 o de mayo` | `el 1º de mayo` |
 
-Words that are also something else stay words: sv `andra` and no `andre` (also "other"), fr `seconde`, es `segundo` and `cuarto`, it `secondo` and `prima`, pt `segundo` and `segunda`, de `Erstens`. A number followed by a period is read as an ordinal in Danish, Norwegian and German only when another word follows it (`am 1. Mai`), not at the end of the text (`Ich habe 3.` → `ich habe 3`). Every other output is the same as `gladia-3`.
+Words that are also something else stay words: sv `andra` and no `andre` (also "other"), fr `seconde`, es `segundo` and `cuarto`, it `secondo` and `prima`, pt `segundo` and `segunda`, de `Erstens`. A number followed by a period is read as an ordinal in Danish, Norwegian and German only when another word follows it (`am 1. Mai`), not at the end of the text (`Ich habe 3.` → `ich habe 3`). Every other output is the same as `gladia-3`, except for the Spanish changes below.
+
+#### Spanish
+
+Abbreviations that are also ordinary words or letters (`da` = gives, `d` = the letter, `tel`, `doc`, `ing`, `av`) are expanded only when written with their dot and followed by another word: `D. Juan` → `don juan`, `Dña. María` and `D.ª María` → `dona maria`, `Tel. 912` → `telefono 912`. Without the dot they stay as they are.
+
+Spelled numbers are read in more cases: a leading `mil`, `millón`/`millones` and `billón`/`billones` (with a spelled or digit multiplier: `2 millones`, `10 mil`), the apocopated and feminine forms inside a number (`veintiún`, `veintiuna`, `treinta y un`, `doscientas`), and a number word followed by punctuation. A bare `un`/`una` stays a word. Two complete numbers in a row stay two numbers.
+
+| Input | `gladia-3` | `gladia-4` |
+| --- | --- | --- |
+| `me da igual` | `me doña igual` | `me da igual` |
+| `vitamina D` | `vitamina don` | `vitamina d` |
+| `Dña. María López` | `dna maria lopez` | `dona maria lopez` |
+| `mil novecientos noventa y dos` | `mil 992` | `1992` |
+| `un millón de habitantes` | `un millon de habitantes` | `1000000 de habitantes` |
+| `dos millones quinientos mil` | `2 millones 500000` | `2500000` |
+| `veintiún años` | `veintiun anos` | `21 anos` |
+| `tengo veinte, creo` | `tengo veinte creo` | `tengo 20 creo` |
+| `tres mil cuatro mil personas` | `7000 personas` | `3000 4000 personas` |
+| `el vigésimo primero` | `el vigesimo primero` | `el 21º` |
 
 ## Custom preset
 
