@@ -68,6 +68,8 @@ FRENCH_CONFIG = LanguageConfig(
         "RUB": ("rouble", "roubles"),
         "CENT": ("centime", "centimes"),
     },
+    # Also ordinary words: read as money only when a symbol or code was written.
+    currency_word_homographs=["livre", "livres", "franc"],
     currency_amount_linkers=["d", "de"],
     currency_subunit_words=["centime", "centimes"],
     currency_and_words=["et"],

@@ -31,8 +31,15 @@ def test_singular_after_one(french_operators: FrenchOperators):
     assert _STEP("1 €", french_operators) == "1 euro"
 
 
-def test_word_goes_after_the_decimals(french_operators: FrenchOperators):
-    assert _STEP("€ 5XDECIMALX50", french_operators) == "5XDECIMALX50 euros"
+def test_cents_go_after_the_word(french_operators: FrenchOperators):
+    assert _STEP("€ 5XDECIMALX50", french_operators) == "5 euros 50"
+    assert _STEP("1XDECIMALX50 €", french_operators) == "1 euro 50"
+    assert _STEP("0XDECIMALX50 €", french_operators) == "50 centimes"
+    assert _STEP("£1XDECIMALX50", french_operators) == "1 livre 50"
+
+
+def test_other_decimals_go_before_the_word(french_operators: FrenchOperators):
+    assert _STEP("€ 1XDECIMALX5", french_operators) == "1XDECIMALX5 euros"
 
 
 def test_symbol_between_two_numbers_stays_between_them(
@@ -41,18 +48,16 @@ def test_symbol_between_two_numbers_stays_between_them(
     assert _STEP("15€50", french_operators) == "15 euros 50"
 
 
-def test_word_goes_after_the_scale(english_operators: EnglishOperators):
-    step_input = "$1XDECIMALX2 1000000000"
-    assert _STEP(step_input, english_operators) == "1XDECIMALX2 1000000000 dollars"
-    assert _STEP("1XDECIMALX2 $1000000000", english_operators) == (
-        "1XDECIMALX2 1000000000 dollars"
-    )
+def test_decimal_times_its_scale(english_operators: EnglishOperators):
+    assert _STEP("$1XDECIMALX2 1000000000", english_operators) == "1200000000 dollars"
+    assert _STEP("1XDECIMALX2 $1000000000", english_operators) == "1200000000 dollars"
+    assert _STEP("$5 1000000", english_operators) == "5 1000000 dollars"
 
 
 def test_digit_word_of_the_english_expansion(english_operators: EnglishOperators):
     assert _STEP("$one", english_operators) == "1 dollar"
     assert _STEP("one $", english_operators) == "1 dollar"
-    assert _STEP("$one.01", english_operators) == "1XDECIMALX01 dollars"
+    assert _STEP("$one.01", english_operators) == "1 dollar 1"
 
 
 @pytest.mark.parametrize(

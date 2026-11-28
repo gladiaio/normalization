@@ -233,3 +233,7 @@ class LanguageConfig:
     currency_cents_joiners: list[str] | None = None
     """Words that join an amount to its subunits said without their word (es 'con':
     '5 euros con 50' -> '5 euros 50'). None = none."""
+    currency_word_homographs: list[str] | None = None
+    """Forms of ``currency_words`` that are also ordinary words (en 'real', 'won'; fr
+    'livre', 'franc'): written for a symbol or code, but left as they are when spelled
+    ('the 3 real problems', 'un livre'). None = every form is read as money."""

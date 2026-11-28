@@ -64,6 +64,8 @@ PORTUGUESE_CONFIG = LanguageConfig(
         "CHF": ("franco", "francos"),
         "CENT": ("centavo", "centavos"),
     },
+    # Also ordinary words: read as money only when a symbol or code was written.
+    currency_word_homographs=["real", "franco"],
     currency_word_variants={"cêntimo": "CENT", "cêntimos": "CENT"},
     currency_amount_linkers=["de"],
     currency_subunit_words=["centavo", "centavos", "cêntimo", "cêntimos"],

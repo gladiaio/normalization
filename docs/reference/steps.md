@@ -18,7 +18,10 @@ the other form after any other number ('fem dollars' -> '5 dollar', '15 euro' ->
 of ``currency_cents_joiners``, es '5 euros con 50' all give '5 euros 50'; a word of
 ``currency_amount_linkers`` before the currency word is left out ('1000000 d euros').
 Other decimals stay a decimal ('1,5 €' -> '1,5 euros'). A digit word is read as its
-digit before a currency word ('one dollar' -> '1 dollar').
+digit before a currency word ('one dollar' -> '1 dollar'). A form of
+``currency_word_homographs`` (en 'real', 'won') is an ordinary word when spelled
+and is left as it is. The words are written as the language's spoken words are
+after remove_diacritics_keeping_letters (es 'dólares' -> 'dolares').
 None (``currency_words``) = step is skipped.
 
 ### `apply_character_replacements`
@@ -85,7 +88,8 @@ after the whole amount.
 ``operators.config.currency_words`` for the euro, the singular after 1 and the other
 form after any other number; the code in lowercase when the language has no word
 for it ('500 ₽' -> '500 rub'). The word goes after the decimals ('€ 5,50' -> '5,50
-euros') and after a scale the number expansion wrote ('$1.2 billion'), and a symbol
+euros'), a decimal before a scale the number expansion wrote is multiplied by it
+('$1.2 billion' -> '1200000000 dollars', like 'one point two billion dollars'), and a symbol
 between two numbers stays between them ('15€50' -> '15 euros 50', the shop notation
 of 15,50 €). The symbols are the shared ones of ``constants.currencies`` and the
 language's ``currency_symbols`` ('kr.'); the codes are written in capitals.

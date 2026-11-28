@@ -93,6 +93,8 @@ ENGLISH_CONFIG = LanguageConfig(
         "SEK": ("krona", "kronor"),
         "CENT": ("cent", "cents"),
     },
+    # Also ordinary words: read as money only when a symbol or code was written.
+    currency_word_homographs=["real", "won", "dong"],
     currency_word_variants={
         "yens": "JPY",
         "rouble": "RUB",

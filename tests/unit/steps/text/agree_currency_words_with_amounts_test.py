@@ -91,6 +91,15 @@ def test_variants_fold_to_the_table_word(
     assert _STEP("5 دولارات", arabic_operators) == "5 دولار"
 
 
+def test_homograph_spelled_is_left(english_operators: EnglishOperators):
+    assert _STEP("the 3 real problems", english_operators) == "the 3 real problems"
+    assert _STEP("no one won", english_operators) == "no one won"
+
+
+def test_word_is_written_like_the_spoken_word(spanish_operators: SpanishOperators):
+    assert _STEP("5 dólar", spanish_operators) == "5 dolares"
+
+
 def test_word_without_an_amount_is_left(french_operators: FrenchOperators):
     assert _STEP("des euros", french_operators) == "des euros"
 

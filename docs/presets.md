@@ -140,7 +140,8 @@ A hyphen between two letters is still a space (`well-known` and `well known` mee
 
 - A currency symbol or ISO code next to an amount becomes the language's word after the whole amount, with or without a space, before or after the amount: `15 €`, `15€`, `€ 15`, `€15`, `15 EUR` and `quinze euros` give `15 euros`. The symbols of other currencies (`₹`, `₩`, `₫`, `₪`, `₺`, `₴`, `R$`, `A$`, `Rs.`) and the language's own (da `kr.`, pl `zł`) are read too. A language with no word for a currency writes its code in lowercase (`500 ₽` → `500 rub`). A symbol with no amount is still removed.
 - The word is the language's own, in the singular after 1 and in the form the language says after any other number (`£5` → sv `5 pund`, fi `5 €` → `5 euroa`, de `100 €` → `100 euro`, `1€` → `1 euro`). A language whose word takes more forms than two (ar, pl, cs) writes one form after every number but 1.
-- Cents are written after the currency word, as they are said: `5,50 €`, `€ 5,50`, `15€50`, `cinq euros cinquante` and `5 euros et 50 centimes` give `5 euros 50`; an amount under 1 is said in cents (`$0.99` → `99 cents`). Other decimals stay a decimal (`1,5 €` → `1 virgule 5 euros`).
+- Cents are written after the currency word, as they are said: `5,50 €`, `€ 5,50`, `15€50`, `cinq euros cinquante` and `5 euros et 50 centimes` give `5 euros 50`; an amount under 1 is said in cents (`$0.99` → `99 cents`). Other decimals stay a decimal (`1,5 €` → `1 virgule 5 euros`), and a decimal before a scale word is that number (`$1.2 billion` and `one point two billion dollars` → `1200000000 dollars`).
+- A currency word that is also an ordinary word (en `real`, `won`, fr `livre`, `franc`) is read as money only when a symbol or code is written (`the 3 real problems` is left as it is).
 
 | Language | Input | `gladia-3` | `gladia-4` |
 | --- | --- | --- | --- |

@@ -56,6 +56,8 @@ SPANISH_CONFIG = LanguageConfig(
         "BRL": ("real", "reales"),
         "CENT": ("céntimo", "céntimos"),
     },
+    # Also ordinary words: read as money only when a symbol or code was written.
+    currency_word_homographs=["real", "reales", "franco"],
     currency_word_variants={"centavo": "CENT", "centavos": "CENT"},
     currency_amount_linkers=["de"],
     currency_subunit_words=["céntimo", "céntimos", "centavo", "centavos"],

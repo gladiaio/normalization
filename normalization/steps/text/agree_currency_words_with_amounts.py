@@ -1,11 +1,10 @@
 import re
 
 from normalization.constants import ProtectPlaceholder
-from normalization.constants.currencies import CENT
 from normalization.languages.base import LanguageOperators
 from normalization.steps.base import TextStep
 from normalization.steps.registry import register_step
-from normalization.steps.text._currency_words import currency_word
+from normalization.steps.text._currency_words import amount_words, subunits_said
 from normalization.steps.text.casefold_text_with_language_letters import (
     CasefoldTextWithLanguageLettersStep,
 )
@@ -20,10 +19,6 @@ _RE_AMOUNT = re.compile(
 )
 # The subunits said after the currency word ('5 euros 50'): one or two digits.
 _RE_SUBUNITS = re.compile(r"\d{1,2}")
-# Decimals written as subunits: exactly two digits ('5,50 €'; '1,5 €' stays a decimal).
-_SUBUNIT_DIGITS = 2
-# An amount under 1: its subunits are said with the subunit word ('0,50 €' -> '50 centimes').
-_NO_UNITS = "0"
 _FOLD = RemoveDiacriticsStep()
 _CASEFOLD = CasefoldTextWithLanguageLettersStep()
 _KEEP_LETTERS = RemoveDiacriticsKeepingLettersStep()
@@ -43,11 +38,6 @@ def _folded_words(
     return frozenset(_FOLD(_written(w, operators), operators) for w in words or [])
 
 
-def _subunits(digits: str) -> str | None:
-    """'05' -> '5', '00' -> None: the subunits as they are said."""
-    return str(int(digits)) if int(digits) else None
-
-
 class _Language:
     """The words of the language, folded, as this step reads them."""
 
@@ -58,7 +48,10 @@ class _Language:
         for code, (singular, other) in (config.currency_words or {}).items():
             variants.setdefault(singular, code)
             variants.setdefault(other, code)
+        homographs = _folded_words(config.currency_word_homographs, operators)
         for word, code in variants.items():
+            if _FOLD(_written(word, operators), operators) in homographs:
+                continue
             key = tuple(_FOLD(_written(word, operators), operators).split())
             self.forms.setdefault(key, code)
         self.longest = max((len(k) for k in self.forms), default=0)
@@ -92,7 +85,10 @@ class AgreeCurrencyWordsWithAmountsStep(TextStep):
     of ``currency_cents_joiners``, es '5 euros con 50' all give '5 euros 50'; a word of
     ``currency_amount_linkers`` before the currency word is left out ('1000000 d euros').
     Other decimals stay a decimal ('1,5 €' -> '1,5 euros'). A digit word is read as its
-    digit before a currency word ('one dollar' -> '1 dollar').
+    digit before a currency word ('one dollar' -> '1 dollar'). A form of
+    ``currency_word_homographs`` (en 'real', 'won') is an ordinary word when spelled
+    and is left as it is. The words are written as the language's spoken words are
+    after remove_diacritics_keeping_letters (es 'dólares' -> 'dolares').
     None (``currency_words``) = step is skipped.
     """
 
@@ -140,16 +136,19 @@ class AgreeCurrencyWordsWithAmountsStep(TextStep):
         if form is None:
             return None
         code, end = form
-        if decimals is not None and len(decimals) != _SUBUNIT_DIGITS:
-            return [words[i], currency_word(code, words[i], operators)], end
-        subunits = _subunits(decimals) if decimals is not None else None
+        subunits = None
         if decimals is None:
             subunits, end = self._subunits_after(words, folded, end, language)
-        if integer == _NO_UNITS and subunits and code != CENT:
-            # '0,50 €' is said '50 centimes'.
-            return [subunits, currency_word(CENT, subunits, operators)], end
-        written = [integer, currency_word(code, integer, operators)]
-        return [*written, subunits] if subunits else written, end
+        written = amount_words(
+            words[i],
+            integer,
+            decimals,
+            code,
+            operators,
+            subunits,
+            lambda word: _written(word, operators),
+        )
+        return written, end
 
     @staticmethod
     def _subunits_after(
@@ -161,12 +160,16 @@ class AgreeCurrencyWordsWithAmountsStep(TextStep):
             end < len(words) and folded[end] in language.and_words | language.joiners
         )
         digits_at = end + 1 if joined else end
-        if digits_at >= len(words) or not _RE_SUBUNITS.fullmatch(words[digits_at]):
+        if digits_at >= len(words):
+            return None, end
+        # A digit word too: the English expansion writes a lone 1 as "one".
+        digits = language.digit_words.get(folded[digits_at], words[digits_at])
+        if not _RE_SUBUNITS.fullmatch(digits):
             return None, end
         if digits_at + 1 < len(words) and folded[digits_at + 1] in language.subunits:
-            return _subunits(words[digits_at]), digits_at + 2
+            return subunits_said(digits), digits_at + 2
         if language.form_at(folded, digits_at + 1) is not None:
             return None, end  # another amount: '5 dollari e 10 dollari'
-        if joined and folded[end] in language.joiners:
-            return _subunits(words[digits_at]), digits_at + 1
+        if joined and folded[end] in language.joiners and digits == words[digits_at]:
+            return subunits_said(digits), digits_at + 1
         return None, end

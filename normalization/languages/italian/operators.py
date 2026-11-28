@@ -57,6 +57,8 @@ ITALIAN_CONFIG = LanguageConfig(
         "CHF": ("franco", "franchi"),
         "CENT": ("centesimo", "centesimi"),
     },
+    # Also ordinary words: read as money only when a symbol or code was written.
+    currency_word_homographs=["franco"],
     currency_word_variants={"euri": "EUR"},
     currency_amount_linkers=["di"],
     currency_subunit_words=["centesimo", "centesimi"],

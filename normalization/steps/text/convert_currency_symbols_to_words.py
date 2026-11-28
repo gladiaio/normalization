@@ -5,7 +5,7 @@ from normalization.constants.currencies import CURRENCY_CODES, CURRENCY_SYMBOLS
 from normalization.languages.base import LanguageOperators
 from normalization.steps.base import TextStep
 from normalization.steps.registry import register_step
-from normalization.steps.text._currency_words import currency_word
+from normalization.steps.text._currency_words import amount_words, currency_word
 
 _DECIMAL = ProtectPlaceholder.DECIMAL_SEPARATOR.value
 # An amount: digits, with the decimals that protect_decimal_separator held.
@@ -71,6 +71,9 @@ def _build(operators: LanguageOperators) -> tuple[re.Pattern[str], dict[str, str
     pattern = re.compile(
         # The symbol or code before the amount, or glued before a digit word the
         # English number expansion writes ('$one').
+        # A decimal before a symbol glued to a scale is that scale's multiple
+        # ('1.2 $1000000000', the English expansion of '1.2 billion dollars').
+        rf"(?:(?<![\w.,])(?P<lead>\d+{_DECIMAL}\d+)\s+(?=(?:{symbol}){_SCALE}(?!\d)))?"
         rf"(?P<before>{symbol})(?:\s*(?P<amount>{_AMOUNT})(?:\s+(?P<scale>{_SCALE}))?"
         rf"(?![\d]){spelled})"
         # The amount, then the symbol or code: glued to the amount, or after a space and
@@ -82,6 +85,16 @@ def _build(operators: LanguageOperators) -> tuple[re.Pattern[str], dict[str, str
     return pattern, codes
 
 
+def _times(decimal: str, scale: str) -> str:
+    """'1XDECIMALX2' times '1000000000' -> '1200000000', when the scale has at least as
+    many zeros as the decimal has digits; else the two as written."""
+    units, decimals = decimal.split(_DECIMAL)
+    zeros = len(scale) - 1
+    if zeros < len(decimals):
+        return f"{decimal} {scale}"
+    return str(int(units + decimals + "0" * (zeros - len(decimals))))
+
+
 @register_step
 class ConvertCurrencySymbolsToWordsStep(TextStep):
     """Write a currency symbol or ISO code next to an amount as the language's word,
@@ -91,7 +104,8 @@ class ConvertCurrencySymbolsToWordsStep(TextStep):
     ``operators.config.currency_words`` for the euro, the singular after 1 and the other
     form after any other number; the code in lowercase when the language has no word
     for it ('500 ₽' -> '500 rub'). The word goes after the decimals ('€ 5,50' -> '5,50
-    euros') and after a scale the number expansion wrote ('$1.2 billion'), and a symbol
+    euros'), a decimal before a scale the number expansion wrote is multiplied by it
+    ('$1.2 billion' -> '1200000000 dollars', like 'one point two billion dollars'), and a symbol
     between two numbers stays between them ('15€50' -> '15 euros 50', the shop notation
     of 15,50 €). The symbols are the shared ones of ``constants.currencies`` and the
     language's ``currency_symbols`` ('kr.'); the codes are written in capitals.
@@ -121,8 +135,18 @@ class ConvertCurrencySymbolsToWordsStep(TextStep):
                     if match.group("cents"):
                         amount += _DECIMAL + match.group("cents")
                 scale = match.group("scale")
-            word = currency_word(codes[symbol.lower()], amount, operators)
-            written = f"{amount} {scale} {word}" if scale else f"{amount} {word}"
+                if match.group("lead") and amount is not None:
+                    amount, scale = match.group("lead"), amount
+                if scale and _DECIMAL in amount:
+                    amount, scale = _times(amount, scale), None
+            code = codes[symbol.lower()]
+            if scale:
+                written = f"{amount} {scale} {currency_word(code, scale, operators)}"
+            else:
+                units, _, decimals = amount.partition(_DECIMAL)
+                written = " ".join(
+                    amount_words(amount, units, decimals or None, code, operators)
+                )
             start, end = match.span()
             if start > 0 and text[start - 1].isalnum():
                 written = f" {written}"

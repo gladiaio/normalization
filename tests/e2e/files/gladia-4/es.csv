@@ -1,5 +1,5 @@
 input,expected
-$99,99 dólares
+$99,99 dolares
 "100,50 €",100 euros 50
 9.8 m/s,9 coma 8 m/s
 admin+tag@example.com,admin tag arroba example punto com
@@ -25,7 +25,7 @@ veintitrés personas,23 personas
 Veintitrés personas aquí,23 personas aqui
 Visita www.ejemplo.com ahora,visita w w w punto ejemplo punto com ahora
 www.gladia.io,w w w punto gladia punto io
-¢25,25 céntimos
+¢25,25 centimos
 £50,50 libras
 ¥1000,1000 yenes
 cinco manzanas,5 manzanas
@@ -63,7 +63,7 @@ el 2 de mayo,el 2 de mayo
 cincuenta y tres cero cero,5300
 192.168.1.1,192 punto 168 punto 1 punto 1
 "cuesta 1,000 pesos",cuesta 1000 pesos
-"$1,234.56",1234 dólares 56
+"$1,234.56",1234 dolares 56
 "1,2,3",1 2 3
 "1, 2, 3",1 2 3
 "uno, dos, tres",1 2 3
@@ -82,5 +82,6 @@ el año y el ano,el año y el ano
 "3,50 €",3 euros 50
 1€,1 euro
 50 EUR,50 euros
-US$ 100,100 dólares
+US$ 100,100 dolares
 cinco euros con cincuenta,5 euros 50
+en 2020 Real Madrid ganó,en 2020 real madrid gano
