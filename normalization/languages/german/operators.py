@@ -5,8 +5,8 @@ from normalization.languages.base import LanguageConfig, LanguageOperators
 from normalization.languages.german.clock_times import (
     CLOCK_HOUR_WORDS,
     CLOCK_MINUTES_BEFORE_HOUR,
+    CLOCK_TIME_PREPOSITIONS,
     CLOCK_TIME_WORDS_AFTER,
-    CLOCK_TIME_WORDS_BEFORE,
 )
 from normalization.languages.german.number_normalizer import GermanNumberNormalizer
 from normalization.languages.german.ordinals import (
@@ -36,7 +36,7 @@ _GERMAN_DIGIT_WORDS: dict[str, str] = {
 
 GERMAN_CONFIG = LanguageConfig(
     code="de",
-    clock_time_words_before=CLOCK_TIME_WORDS_BEFORE,
+    clock_time_prepositions=CLOCK_TIME_PREPOSITIONS,
     clock_time_words_after=CLOCK_TIME_WORDS_AFTER,
     clock_hour_words=CLOCK_HOUR_WORDS,
     clock_minutes_before_hour=CLOCK_MINUTES_BEFORE_HOUR,

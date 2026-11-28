@@ -51,16 +51,21 @@ def _compile(pattern: str | None) -> re.Pattern[str] | None:
 
 def _build_patterns(operators: LanguageOperators) -> _Patterns:
     config = operators.config
-    cue = _alternation(config.clock_time_words_before)
+    dedicated = _alternation(config.clock_time_words_before)
+    cue = _alternation(
+        (config.clock_time_words_before or []) + (config.clock_time_prepositions or [])
+    )
     after = _alternation(config.clock_time_words_after)
     hour_words = _alternation(config.clock_hour_words)
     full_hour = _alternation(config.clock_full_hour_words)
     after_hour = _alternation(config.clock_minutes_after_hour)
     before_hour = _alternation(config.clock_minutes_before_hour)
     cue_group = rf"(?<!\w)(?P<cue>{cue})\s+" if cue else None
+    dedicated_group = rf"(?<!\w)(?P<cue>{dedicated})\s+" if dedicated else None
     return _Patterns(
         dotted_after_cue=_compile(
-            cue_group and rf"{cue_group}(?P<h>\d{{1,2}})\.(?P<m>\d{{2}}){_END}"
+            dedicated_group
+            and rf"{dedicated_group}(?P<h>\d{{1,2}})\.(?P<m>\d{{2}}){_END}"
         ),
         dotted_before_cue=_compile(
             after
@@ -164,7 +169,15 @@ class _Reader:
         if said.isdigit():
             return int(said)
         read = self._operators.expand_written_numbers(said).strip()
-        return int(read) if read.isdigit() else None
+        if read.isdigit():
+            return int(read)
+        # A digit word the expansion keeps as a word ("one", "deux", "eins").
+        digit = (self._config.digit_words or {}).get(said.lower())
+        return int(digit) if digit is not None else None
+
+    def _is_dedicated(self, cue: str) -> bool:
+        said = " ".join(cue.lower().split())
+        return said in {w.lower() for w in self._config.clock_time_words_before or []}
 
     def _amount_follows(self, match: re.Match[str]) -> bool:
         rest = match.string[match.end() :].lstrip()
@@ -176,8 +189,11 @@ class _Reader:
         if any(rest.startswith(symbol) for symbol in symbols):
             return True
         following = rest.split(maxsplit=1)[0].lower().strip(".,;:!?")
-        currency_words = {w.lower() for w in symbols.values()}
-        return following in currency_words or f"{following}s" in currency_words
+        amount_words = {w.lower() for w in symbols.values()}
+        percent_word = self._config.symbols_to_words.get(_PERCENT)
+        if percent_word:
+            amount_words.add(percent_word.lower())
+        return following in amount_words or f"{following}s" in amount_words
 
     @staticmethod
     def _cue(match: re.Match[str]) -> str:
@@ -255,13 +271,24 @@ class _Reader:
 
     def spoken_after_cue(self, match: re.Match[str]) -> str:
         hour = self._number(match["h"])
-        if hour is None or hour > _MAX_HOUR:
+        # After a preposition ("at", "ab"), a clock hour of 1 to 12 only: "ab
+        # zwanzig fünfundzwanzig" is a year said in two pairs.
+        highest = _MAX_HOUR if self._is_dedicated(match["cue"]) else _MAX_SPOKEN_HOUR
+        if hour is None or hour > highest:
             return match.group(0)
         said = match["m"].split()
         for count in range(len(said), 0, -1):
-            minute = self._number(" ".join(said[:count]))
+            minutes_said = " ".join(said[:count])
+            minute = self._number(minutes_said)
             if minute is None or not _MIN_SPOKEN_MINUTE <= minute <= _MAX_MINUTE:
                 continue
+            # The words read together as another number are that number:
+            # fr "quatre vingt" is 80, where "eight thirty" reads "830".
+            together = self._operators.expand_written_numbers(
+                f"{match['h']} {minutes_said}"
+            ).strip()
+            if together.isdigit() and together != f"{hour}{minute:02d}":
+                return match.group(0)
             rest = " ".join(said[count:])
             return self._cue(match) + _time(hour, minute) + (f" {rest}" if rest else "")
         return match.group(0)

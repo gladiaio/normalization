@@ -1,7 +1,7 @@
 """Clock time data read by convert_clock_times (gladia-4)."""
 
-# Words written right before a clock time, as typed.
-CLOCK_TIME_WORDS_BEFORE: list[str] = ["at"]
+# Prepositions often written before a clock time, as typed.
+CLOCK_TIME_PREPOSITIONS: list[str] = ["at"]
 # Words that make the hour before them a full hour.
 CLOCK_FULL_HOUR_WORDS: list[str] = ["o clock", "oclock"]
 # Spoken minutes said before the hour -> minutes added (negative: taken away).

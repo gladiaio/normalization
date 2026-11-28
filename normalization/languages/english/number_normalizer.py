@@ -4,8 +4,14 @@ from typing import Iterator, Match
 
 from words2num2 import words2num_sentence
 
+from normalization.constants.protectors import ProtectPlaceholder
+
 # A lone 1, which postprocess writes "one" ("1s" -> "ones").
 _RE_LONE_ONE = re.compile(r"\b1(s?)\b")
+# A 1 that is the hour of a clock time held with the time colon ("1§30"): a number.
+_RE_LONE_ONE_NOT_HOUR = re.compile(
+    rf"\b1(s?)\b(?!{re.escape(ProtectPlaceholder.TIME_COLON.value)})"
+)
 # A word that is only a 1, with a separator glued to it ("1,", "¶1").
 _RE_ONE_WORD = re.compile(r"[¶]?1[,;:/\-\u2013]?")
 # What may stand between two numbers of one run: a list, a range, a score, a ratio.
@@ -36,7 +42,8 @@ class EnglishNumberNormalizer:
     ):
         # keep_one_in_number_runs: a 1, typed or spoken, next to another number across
         # a separator stays "1" ("1, 2, 3" and "one, two, three" -> "1, 2, 3"); a lone 1
-        # is written "one" as before ("I have 1 dog" -> "I have one dog"). Off by
+        # is written "one" as before ("I have 1 dog" -> "I have one dog"), but not the
+        # hour of a clock time ("1:30"). Off by
         # default: gladia-3 writes every lone 1 "one".
         self._keep_one_in_number_runs = keep_one_in_number_runs
         # keep_ordinal_before_number: "the first 2 May" -> "the 1st 2 May". Off by
@@ -562,7 +569,7 @@ class EnglishNumberNormalizer:
         return " ".join(
             word
             if _RE_ONE_WORD.fullmatch(word) and _in_number_run(words, i)
-            else _RE_LONE_ONE.sub(r"one\1", word)
+            else _RE_LONE_ONE_NOT_HOUR.sub(r"one\1", word)
             for i, word in enumerate(words)
         )
 

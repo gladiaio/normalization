@@ -129,11 +129,17 @@ class LanguageConfig:
     expand_written_numbers_protecting_ordinals (gladia-4); earlier presets keep the
     expansion as it is."""
     clock_time_words_before: list[str] | None = None
-    """Words written right before a clock time, as typed (de ["um", "gegen"], da
-    ["klokken", "kl."], en ["at"]). Next to one of them, an hour of 0-23 and two-digit
-    minutes joined by a dot ("um 9.30") are a time, and so are an hour and minutes
+    """Words written right before a clock time and nothing else, as typed (da
+    ["klokken", "kl."], it ["alle"]). After one of them, an hour of 0-23 and two-digit
+    minutes joined by a dot ("kl. 19.30") are a time, and so are an hour and minutes
     said as words ("klokken nitten tredive"). Read by convert_clock_times (gladia-4).
     None = only the forms that need no such word are read."""
+    clock_time_prepositions: list[str] | None = None
+    """Prepositions often written before a clock time, as typed (de ["um", "bis"],
+    en ["at"]). They also come before amounts and years, so after one of them only
+    spoken minutes with a fixed meaning ("um halb zehn") and a clock hour of 1-12
+    with its minutes said as words ("at eight thirty") are read. Read by
+    convert_clock_times (gladia-4)."""
     clock_time_words_after: list[str] | None = None
     """Words written right after a clock time, as typed (de ["Uhr"], nl ["uur"]):
     "12.30 Uhr" is a time. Read by convert_clock_times (gladia-4)."""

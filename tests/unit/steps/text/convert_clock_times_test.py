@@ -19,7 +19,7 @@ def test_step_is_registered():
     ("language", "text", "expected"),
     [
         ("de", "12.30 Uhr", "12:30 Uhr"),
-        ("de", "um 9.30", "um 9:30"),
+        ("de", "bis 17.45 Uhr", "bis 17:45 Uhr"),
         ("da", "kl. 19.30", "kl. 19:30"),
         ("it", "alle 15.45", "alle 15:45"),
         ("fr", "il est 14h30", "il est 14:30"),
@@ -35,6 +35,10 @@ def test_step_is_registered():
         ("de", "um halb zehn", "um 9:30"),
         ("da", "klokken nitten tredive", "klokken 19:30"),
         ("en", "at eight thirty tomorrow", "at 8:30 tomorrow"),
+        # A digit word the number expansion keeps as a word.
+        ("en", "half past one", "1:30"),
+        ("de", "um halb eins", "um 12:30"),
+        ("fr", "à deux heures et demie", "à 2:30"),
     ],
 )
 def test_clock_times_are_read(language: str, text: str, expected: str):
@@ -53,6 +57,19 @@ def test_clock_times_are_read(language: str, text: str, expected: str):
         # Out of range.
         ("de", "um 25.30"),
         ("de", "um 9.75"),
+        # After a preposition, no dotted time: it also comes before amounts.
+        ("de", "um 9.30"),
+        ("de", "um 2.50 Meter höher"),
+        ("de", "der Zins sinkt um 0.25 Prozentpunkte"),
+        ("en", "rates are at 5.25 percent"),
+        ("de", "gültig bis 15.03."),
+        # After a preposition, a year said in two pairs is not a time.
+        ("de", "ab zwanzig fünfundzwanzig"),
+        ("nl", "vanaf twintig vijfentwintig"),
+        # Words read together as one number are that number (80, not 4:20).
+        ("fr", "à quatre vingt pour cent"),
+        # A percent word after a time is an amount.
+        ("da", "klokken 5.25 procent"),
         # A lone hour word may be a duration.
         ("fr", "pendant 8 heures"),
         # A one-word phrase needs a clock time word.

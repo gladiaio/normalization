@@ -1,7 +1,7 @@
 """Clock time data read by convert_clock_times (gladia-4)."""
 
-# Words written right before a clock time, as typed.
-CLOCK_TIME_WORDS_BEFORE: list[str] = ["à", "vers", "dès"]
+# Prepositions often written before a clock time, as typed.
+CLOCK_TIME_PREPOSITIONS: list[str] = ["à", "vers", "dès"]
 # Words written right after a clock time, as typed.
 CLOCK_TIME_WORDS_AFTER: list[str] = ["h"]
 # Words between the hour and the minutes -> the word written after the time.

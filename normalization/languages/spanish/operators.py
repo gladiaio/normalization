@@ -5,6 +5,7 @@ from normalization.languages.registry import register_language
 from normalization.languages.spanish.clock_times import (
     CLOCK_HOUR_WORDS,
     CLOCK_MINUTES_AFTER_HOUR,
+    CLOCK_TIME_PREPOSITIONS,
     CLOCK_TIME_WORDS_AFTER,
     CLOCK_TIME_WORDS_BEFORE,
 )
@@ -31,6 +32,7 @@ _ONE_TO_NINE: dict[str, str] = {
 SPANISH_CONFIG = LanguageConfig(
     code="es",
     clock_time_words_before=CLOCK_TIME_WORDS_BEFORE,
+    clock_time_prepositions=CLOCK_TIME_PREPOSITIONS,
     clock_time_words_after=CLOCK_TIME_WORDS_AFTER,
     clock_hour_words=CLOCK_HOUR_WORDS,
     clock_minutes_after_hour=CLOCK_MINUTES_AFTER_HOUR,
