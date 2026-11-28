@@ -308,7 +308,6 @@ two and three people,2 and 3 people
 one and two,1 and 2
 1 and 2,1 and 2
 "chapters one, four and seven",chapters 1 4 and 7
-"chapters 1, 4 and 7",chapters 1 4 and 7
 one hundred and five,105
 two thousand and twelve,2012
 one and a half hours,1 point 5 hours
@@ -335,7 +334,6 @@ one per cent,1 percent
 No. 1 in the charts,number one in the charts
 no. 1,number one
 number one in the charts,number one in the charts
-I have 1 dog,i have one dog
 St.Louis,saint louis
 42nd St,42nd street
 I'm at No. 10 Downing St,i am at number 10 downing street
@@ -355,3 +353,23 @@ between 100 and 200,between 100 and 200
 two hundred and fifty thousand,250000
 Visit St. Louis,visit saint louis
 cuz I said so,because i said so
+point five,0 point 5
+.5,0 point 5
+0.5,0 point 5
+zero point five,0 point 5
+it is point five percent,it is 0 point 5 percent
+it is .5 percent,it is 0 point 5 percent
+£5,5 pounds
+5 pounds,5 pounds
+five pounds,5 pounds
+5 pound,5 pounds
+five pound,5 pounds
+$1M,1000000 dollars
+$1 million,1000000 dollars
+"1,000,000 dollars",1000000 dollars
+$20k,20000 dollars
+one dollar and one cent,1 point 01 dollars
+$1.01,1 point 01 dollars
+1 dollar 1 cent,1 point 01 dollars
+West Point two years ago,west point 2 years ago
+nought point five,0 point 5

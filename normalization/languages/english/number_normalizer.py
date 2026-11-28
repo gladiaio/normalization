@@ -22,6 +22,56 @@ _RE_TRAILING_PUNCTUATION = re.compile(r"^(.*?[a-z])([.,;:!?]+)$", re.IGNORECASE)
 _PUNCTUATION_MARK = "\u0000"
 # The words that only stand as signs: keep_sign_and_point_words writes them as said.
 _SIGN_WORDS = frozenset({"minus", "negative", "positive"})
+# The words after which "point" is the noun, not a decimal mark: "at this point two
+# people", "my point one is this", "a good point two". After any other word, or at the
+# start, "point five" is the decimal 0.5, as ".5" is.
+_POINT_NOUN_LEADS = frozenset(
+    {
+        "a",
+        "another",
+        "any",
+        "each",
+        "every",
+        "fair",
+        "final",
+        "good",
+        "her",
+        "his",
+        "its",
+        "key",
+        "last",
+        "main",
+        "my",
+        "next",
+        "no",
+        "our",
+        "same",
+        "that",
+        "the",
+        "their",
+        "this",
+        "turning",
+        "valid",
+        "which",
+        "whose",
+        "your",
+    }
+)
+# A decimal written without its 0 (".5"), read as "0.5" by keep_sign_and_point_words.
+_RE_BARE_DECIMAL = re.compile(r"(?<![\w.,])\.(\d)")
+# A scale abbreviation after a currency amount ("$1M", "€3bn", "$20k"), spelled out by
+# keep_one_in_amounts so it meets "$1 million" and "one million dollars".
+_SCALE_ABBREVIATIONS = {
+    "k": "thousand",
+    "m": "million",
+    "mn": "million",
+    "b": "billion",
+    "bn": "billion",
+}
+_RE_SCALED_AMOUNT = re.compile(
+    r"([€£$¥]\d+)\s?(" + "|".join(_SCALE_ABBREVIATIONS) + r")\b(?![.,]?\d)",
+    re.IGNORECASE,
+)
 
 
 class EnglishNumberNormalizer:
@@ -345,7 +395,11 @@ class EnglishNumberNormalizer:
                     value = current
                     continue
                 # "1 per cent" → "1%", as "one per cent" is read.
-                if self._keep_one_in_amounts and look_next in self.suffixers:
+                # "1 per cent" → "1%", as "one per cent" is read; "5 pound" → "£5", as
+                # "five pound" and "£5" are.
+                if self._keep_one_in_amounts and (
+                    look_next in self.suffixers or look_next in self.following_prefixers
+                ):
                     value = int(current)
                     continue
                 # "2000 and twelve" → keep digits for the following connector.
@@ -575,8 +629,18 @@ class EnglishNumberNormalizer:
                             yield output(value)
                         yield output(current)
                 elif current_lower == "point":
-                    if value is None and self._keep_sign_and_point_words:
+                    if (
+                        value is None
+                        and self._keep_sign_and_point_words
+                        and (
+                            current != current_lower
+                            or prev_lower in _POINT_NOUN_LEADS
+                            or not (next_lower in self.decimals or next_is_numeric)
+                        )
+                    ):
                         yield output(current)
+                    elif value is None and self._keep_sign_and_point_words:
+                        value = "0."
                     elif next_lower in self.decimals or next_is_numeric:
                         value = str(value or "") + "."
                 else:
@@ -604,6 +668,14 @@ class EnglishNumberNormalizer:
                     results.append("and a half")
 
         s = " ".join(results)
+        if self._keep_sign_and_point_words:
+            s = _RE_BARE_DECIMAL.sub(r"0.\1", s)
+            # "nought point five" is "zero point five" (not "all for nought").
+            s = re.sub(r"\bnought(?=\s+point\b)", "zero", s, flags=re.IGNORECASE)
+        if self._keep_one_in_amounts:
+            s = _RE_SCALED_AMOUNT.sub(
+                lambda m: f"{m.group(1)} {_SCALE_ABBREVIATIONS[m.group(2).lower()]}", s
+            )
         if self._split_hyphens_after_number_words:
             s = self._number_word_before_hyphen.sub(r"\1 ", s)
         # Common ASR misspelling of "thousand".
