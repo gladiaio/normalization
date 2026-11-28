@@ -1044,8 +1044,10 @@ Skips email tokens.
 
 Apply single-word replacements, matching each word in its fully folded form.
 
-The word tables are matched against words that remove_diacritics folded. In a
-language whose letters remove_diacritics_keeping_letters keeps
-(``config.kept_letters``), a word is replaced when its fully folded form matches,
-exactly as with apply_word_replacements after remove_diacritics; a word that no
-entry matches keeps its letters. Without kept letters it is apply_word_replacements.
+Reads the table of apply_word_replacements_keeping_standard_words (without the
+entries that rewrite a letter or a standard word into another word). The word
+tables are matched against words that remove_diacritics folded. In a language whose
+letters remove_diacritics_keeping_letters keeps (``config.kept_letters``), a word is
+replaced when its fully folded form matches, exactly as after remove_diacritics; a
+word that no entry matches keeps its letters. Without kept letters it is
+apply_word_replacements_keeping_standard_words.

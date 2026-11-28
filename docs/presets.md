@@ -96,7 +96,7 @@ Apart from the changes below, every other output is the same as `gladia-3`, exce
 | en | `Malcolm X` | `malcolm x` | `malcolm x` |
 | en | `Henry V` / `Henry the Fifth` | `henry 5` / `henry the 5th` | `henry 5th` / `henry 5th` |
 | es | `Felipe VI` / `Felipe sexto` | `felipe 6` / `felipe sexto` | `felipe 6º` / `felipe 6º` |
-| da | `vi går hjem` | `6 gar hjem` | `vi gar hjem` |
+| da | `vi går hjem` | `6 gar hjem` | `vi går hjem` |
 | cs | `Bydlím v Praze.` | `bydlim 5 praze` | `bydlim v praze` |
 | cs | `v 5 hodin` | `v5 hodin` | `v 5 hodin` |
 | en | `500 BC` | `500 b e c a u s e` | `500 bc` |

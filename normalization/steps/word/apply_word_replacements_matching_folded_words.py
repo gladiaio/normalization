@@ -2,21 +2,25 @@ from normalization.languages.base import LanguageOperators
 from normalization.steps.base import WordStep
 from normalization.steps.registry import register_step
 from normalization.steps.text.remove_diacritics import RemoveDiacriticsStep
-from normalization.steps.word.apply_word_replacements import ApplyWordReplacementsStep
+from normalization.steps.word.apply_word_replacements_keeping_standard_words import (
+    ApplyWordReplacementsKeepingStandardWordsStep,
+)
 
 _FOLD = RemoveDiacriticsStep()
-_APPLY_WORD_REPLACEMENTS = ApplyWordReplacementsStep()
+_APPLY_WORD_REPLACEMENTS = ApplyWordReplacementsKeepingStandardWordsStep()
 
 
 @register_step
 class ApplyWordReplacementsMatchingFoldedWordsStep(WordStep):
     """Apply single-word replacements, matching each word in its fully folded form.
 
-    The word tables are matched against words that remove_diacritics folded. In a
-    language whose letters remove_diacritics_keeping_letters keeps
-    (``config.kept_letters``), a word is replaced when its fully folded form matches,
-    exactly as with apply_word_replacements after remove_diacritics; a word that no
-    entry matches keeps its letters. Without kept letters it is apply_word_replacements.
+    Reads the table of apply_word_replacements_keeping_standard_words (without the
+    entries that rewrite a letter or a standard word into another word). The word
+    tables are matched against words that remove_diacritics folded. In a language whose
+    letters remove_diacritics_keeping_letters keeps (``config.kept_letters``), a word is
+    replaced when its fully folded form matches, exactly as after remove_diacritics; a
+    word that no entry matches keeps its letters. Without kept letters it is
+    apply_word_replacements_keeping_standard_words.
     """
 
     name = "apply_word_replacements_matching_folded_words"

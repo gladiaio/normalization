@@ -167,8 +167,10 @@ stages:
 
   word:
     # Without the entries that rewrite a letter or a standard word into another word
-    # (nl "k" -> "ik"; en "talk" -> "talked", "cannot" -> "could not").
-    - apply_word_replacements_keeping_standard_words
+    # (nl "k" -> "ik"; en "talk" -> "talked", "cannot" -> "could not"). The word
+    # tables are written folded: a word matches in its fully folded form, as after
+    # gladia-3's remove_diacritics, and keeps its letters otherwise.
+    - apply_word_replacements_matching_folded_words
 
   text_post:
     # --- Phase 1: Restore protected symbols and resolve placeholders ---
