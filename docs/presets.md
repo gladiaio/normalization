@@ -7,7 +7,7 @@ A preset declares which steps run in each stage and in what order.
 | Name | Package path | What it adds |
 | --- | --- | --- |
 | `gladia-3` | `normalization/presets/gladia-3.yaml` | The preset behind Gladia's published WER figures |
-| `gladia-4` | `normalization/presets/gladia-4.yaml` | `gladia-3`, plus digit and spelled ordinals normalized to the same form (`premier` and `1re` → `1er`), separate numbers kept apart (`July 4, 1976` → `july 4 1976`), symbols, apostrophes and Unicode forms read the same in every spelling (`20 °C` → `20 degres celsius`, `Ankara'da` → `ankarada`), the letters of each language kept (`schön` ≠ `schon`) and hyphenated compounds closed (`e-mail` → `email`) |
+| `gladia-4` | `normalization/presets/gladia-4.yaml` | `gladia-3`, plus digit and spelled ordinals normalized to the same form (`premier` and `1re` → `1er`), separate numbers kept apart (`July 4, 1976` → `july 4 1976`), symbols, apostrophes and Unicode forms read the same in every spelling (`20 °C` → `20 degres celsius`, `Ankara'da` → `ankarada`), the letters of each language kept (`schön` ≠ `schon`), hyphenated compounds closed (`e-mail` → `email`) and amounts of money written in one form (`15 €`, `€15`, `15 EUR` and `quinze euros` → `15 euros`) |
 
 ```python
 load_pipeline("gladia-3", language="en")
@@ -133,6 +133,28 @@ A hyphen between two letters is still a space (`well-known` and `well known` mee
 | en | `e-mail` | `e mail` | `email` |
 | fr | `le week-end` | `le week end` | `le weekend` |
 | de | `Kund*innen` | `kund innen` | `kundinnen` |
+
+### Amounts of money
+
+`gladia-4` writes an amount of money in one form, whichever way it is written or said:
+
+- A currency symbol or ISO code next to an amount becomes the language's word after the whole amount, with or without a space, before or after the amount: `15 €`, `15€`, `€ 15`, `€15`, `15 EUR` and `quinze euros` give `15 euros`. The symbols of other currencies (`₹`, `₩`, `₫`, `₪`, `₺`, `₴`, `R$`, `A$`, `Rs.`) and the language's own (da `kr.`, pl `zł`) are read too. A language with no word for a currency writes its code in lowercase (`500 ₽` → `500 rub`). A symbol with no amount is still removed.
+- The word is the language's own, in the singular after 1 and in the form the language says after any other number (`£5` → sv `5 pund`, fi `5 €` → `5 euroa`, de `100 €` → `100 euro`, `1€` → `1 euro`). A language whose word takes more forms than two (ar, pl, cs) writes one form after every number but 1.
+- Cents are written after the currency word, as they are said: `5,50 €`, `€ 5,50`, `15€50`, `cinq euros cinquante` and `5 euros et 50 centimes` give `5 euros 50`; an amount under 1 is said in cents (`$0.99` → `99 cents`). Other decimals stay a decimal (`1,5 €` → `1 virgule 5 euros`).
+
+| Language | Input | `gladia-3` | `gladia-4` |
+| --- | --- | --- | --- |
+| fr | `ça coûte 15 €` | `ca coute 15` | `ca coute 15 euros` |
+| fr | `cinq euros cinquante` | `5 euros 50` | `5 euros 50` |
+| es | `3,50 €` | `3 coma 50` | `3 euros 50` |
+| de | `£50` | `50 pounds` | `50 pfund` |
+| sv | `£5` | `5 pounds` | `5 pund` |
+| fi | `$5` | `5 dollars` | `5 dollaria` |
+| nl | `€ 5,50` | `5 euro komma 50` | `5 euro 50` |
+| pt | `R$100` | `r 100 dolar` | `100 reais` |
+| en | `100 USD` | `100 u s d` | `100 dollars` |
+| en | `₹500` | `500` | `500 rupees` |
+| da | `fem dollars` | `5 dollars` | `5 dollar` |
 
 ## Custom preset
 

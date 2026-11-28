@@ -39,6 +39,11 @@ Applied character by character, before any other text step.
 Example (Arabic): {'أ': 'ا', 'ـ': '', '٣': '3'}
 """
 
+CurrencyWords: TypeAlias = dict[str, tuple[str, str]]
+"""Maps a currency code ('EUR', 'USD', or 'CENT' for the cent sign) to its word after
+the number 1 and after any other number. Example (Finnish): {'EUR': ('euro', 'euroa')}
+"""
+
 DegreeWords: TypeAlias = dict[str, tuple[str, str]]
 """Maps a degree sign ('°', '°C', '°F') to its words after the number 1 and after
 any other number. Example (English): {'°C': ('degree celsius', 'degrees celsius')}
@@ -198,3 +203,33 @@ class LanguageConfig:
     folded (no '>': 'større enn', stored 'storre enn'), which earlier presets read
     as stored: the gladia-4 steps that read a symbol's word take these first, so a
     typed '>' meets the spoken word with its letters. None = ``symbols_to_words``."""
+    currency_words: CurrencyWords | None = None
+    """The words of each currency after an amount: the singular after 1, and the form
+    said after any other number (fi {'EUR': ('euro', 'euroa')}; de {'EUR': ('euro',
+    'euro')}). A language whose word changes with more than that (ar, pl, ro) gives the
+    one form a reader expects most after a number other than 1, and lists the others in
+    ``currency_word_variants``. Read by gladia-4's convert_currency_symbols_to_words, which
+    writes a symbol or code next to an amount as the word ('£5' -> '5 pund'), and
+    agree_currency_words_with_amounts, which writes every form of the word after an
+    amount as the one of this table ('fem dollars' -> '5 dollar').
+    None = a symbol or code is written as its code in lowercase ('500 ₽' -> '500 rub')."""
+    currency_word_variants: dict[str, str] | None = None
+    """Other spellings of the words of ``currency_words``, mapped to their currency code
+    (nl {'euros': 'EUR'}; ar {'دولارات': 'USD'}). Matched folded, after an amount only.
+    None = only the words of ``currency_words``."""
+    currency_symbols: dict[str, str] | None = None
+    """The language's own currency symbols and abbreviations, mapped to their code, read
+    like the shared ones (da {'kr.': 'DKK', 'kr': 'DKK'}; pl {'zł': 'PLN'}).
+    None = the shared symbols only."""
+    currency_amount_linkers: list[str] | None = None
+    """Words that may stand between an amount and its currency word and are left out
+    (fr 'd', 'de': '1000000 d euros' -> '1000000 euros'; it 'di'). None = none."""
+    currency_subunit_words: list[str] | None = None
+    """Words of a currency's hundredth (fr 'centime', 'centimes'): '5 euros et 50
+    centimes' is the amount '5 euros 50'. None = no subunit is read."""
+    currency_and_words: list[str] | None = None
+    """Words that join an amount to its subunits (en 'and': '5 dollars and 50 cents' ->
+    '5 dollars 50'). None = only '5 dollars 50 cents' is read."""
+    currency_cents_joiners: list[str] | None = None
+    """Words that join an amount to its subunits said without their word (es 'con':
+    '5 euros con 50' -> '5 euros 50'). None = none."""

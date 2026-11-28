@@ -46,6 +46,21 @@ SPANISH_CONFIG = LanguageConfig(
         "¢": "céntimos",
         "¥": "yenes",
     },
+    # gladia-4's currency words: the singular after 1, the plural after any other number.
+    currency_words={
+        "EUR": ("euro", "euros"),
+        "USD": ("dólar", "dólares"),
+        "GBP": ("libra", "libras"),
+        "JPY": ("yen", "yenes"),
+        "CHF": ("franco", "francos"),
+        "BRL": ("real", "reales"),
+        "CENT": ("céntimo", "céntimos"),
+    },
+    currency_word_variants={"centavo": "CENT", "centavos": "CENT"},
+    currency_amount_linkers=["de"],
+    currency_subunit_words=["céntimo", "céntimos", "centavo", "centavos"],
+    currency_and_words=["y", "con"],
+    currency_cents_joiners=["con"],
     filler_words=[
         "eh",
         "ehm",

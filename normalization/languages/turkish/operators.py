@@ -11,6 +11,17 @@ TURKISH_CONFIG = LanguageConfig(
     # ç ğ ı ö ş ü are letters of the Turkish alphabet: 'ışık' is not 'isik'. The
     # circumflex (â î û) is an optional accent and is folded: 'kâr' is 'kar'.
     kept_letters="çğıöşü",
+    # gladia-4's currency words: Turkish says the word in the singular after a number.
+    currency_words={
+        "TRY": ("lira", "lira"),
+        "EUR": ("euro", "euro"),
+        "USD": ("dolar", "dolar"),
+        "GBP": ("sterlin", "sterlin"),
+        "CENT": ("kuruş", "kuruş"),
+    },
+    currency_word_variants={"avro": "EUR"},
+    currency_symbols={"TL": "TRY"},
+    currency_subunit_words=["kuruş"],
 )
 
 

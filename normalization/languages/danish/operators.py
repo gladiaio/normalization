@@ -46,6 +46,21 @@ DANISH_CONFIG = LanguageConfig(
         "¥": "yen",
         "kr": "kroner",
     },
+    # gladia-4's currency words: Danish says "1 krone" and "5 kroner", "5 dollar".
+    currency_words={
+        "DKK": ("krone", "kroner"),
+        "NOK": ("krone", "kroner"),
+        "SEK": ("krone", "kroner"),
+        "EUR": ("euro", "euro"),
+        "USD": ("dollar", "dollar"),
+        "GBP": ("pund", "pund"),
+        "JPY": ("yen", "yen"),
+        "CENT": ("cent", "cent"),
+    },
+    currency_word_variants={"euros": "EUR", "dollars": "USD", "cents": "CENT"},
+    currency_symbols={"kr.": "DKK", "kr": "DKK"},
+    currency_subunit_words=["øre", "cent"],
+    currency_and_words=["og"],
     filler_words=[
         # Post-diacritics forms: remove_diacritics runs before remove_filler_words,
         # so ø→o and å→a conversions have already happened at match time.
@@ -124,8 +139,10 @@ class DanishOperators(LanguageOperators):
         self._number_normalizer = DanishNumberNormalizer(
             DANISH_CONFIG.currency_symbol_to_word,
         )
+        # gladia-4 writes currency symbols with convert_currency_symbols_to_words, after
+        # the whole amount, and agrees the word with it: this expansion leaves them.
         self._protecting_ordinals_number_normalizer = DanishNumberNormalizer(
-            DANISH_CONFIG.currency_symbol_to_word,
+            None,
             protect_ordinals=True,
         )
 

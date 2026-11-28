@@ -102,6 +102,12 @@ stages:
     - protect_phone_plus_symbol # 2nd run
     - protect_email_symbols # 2nd run
     - protect_number_separators_keeping_numbers_apart # 3rd run
+    # Writes a currency symbol or code next to an amount as the language's word, after
+    # the whole amount ("€ 5,50" -> "5,50 euros", "15 €" -> "15 euros"), once the
+    # number expansion wrote its amounts in digits ("five dollars" -> "$5") and before
+    # expand_alphanumeric_codes_keeping_digit_runs spaces out "EUR". gladia-3's
+    # replace_currency, at the end, misses a symbol after a space ("15 €").
+    - convert_currency_symbols_to_words
 
     # --- Phase 5: Code and abbreviation expansion ---
     # convert_roman_numerals_to_digits must run before expand_alphanumeric_codes
@@ -148,7 +154,10 @@ stages:
     - restore_email_at_symbol_with_word
     - restore_email_dot_symbol_with_word
     - restore_time_colon
-    - replace_currency
+    # Writes each amount of money in one form: the currency word agreeing with the
+    # amount ("1 euro", "5 euros") and the subunits after it ("5,50 €", "5 euros 50"
+    # and "5 euros et 50 centimes" -> "5 euros 50").
+    - agree_currency_words_with_amounts
     - restore_unit_decimal_as_word
     # fix_dot_adjacent_number_words must run before restore_decimal_separator
     # so that "zero dot one" → "0 dot 1" is done while "dot" is still a word.

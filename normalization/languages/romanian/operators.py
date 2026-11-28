@@ -48,6 +48,19 @@ ROMANIAN_CONFIG = LanguageConfig(
         "$": "dolari",
         "£": "lire",
     },
+    # gladia-4's currency words: the singular after 1, the plural after any other number;
+    # the "de" said after 20 and above ("20 de lei") is left out.
+    currency_words={
+        "RON": ("leu", "lei"),
+        "EUR": ("euro", "euro"),
+        "USD": ("dolar", "dolari"),
+        "GBP": ("liră", "lire"),
+        "CHF": ("franc", "franci"),
+        "CENT": ("cent", "cenți"),
+    },
+    currency_amount_linkers=["de"],
+    currency_subunit_words=["ban", "bani", "cent", "cenți"],
+    currency_and_words=["și"],
     filler_words=[
         # Post-diacritics forms: remove_diacritics runs before remove_filler_words, so the
         # hesitations "ăă"/"ăăă" arrive as "aa"/"aaa". A single "ă" is not listed (it becomes
@@ -107,6 +120,11 @@ class RomanianOperators(LanguageOperators):
             ROMANIAN_CONFIG.currency_symbol_to_word,
             ROMANIAN_CONFIG.decimal_word or "virgula",
         )
+        # gladia-4 writes currency symbols with convert_currency_symbols_to_words, after
+        # the whole amount, and agrees the word with it: its expansion leaves them.
+        self._number_normalizer_leaving_currency = RomanianNumberNormalizer(
+            None, ROMANIAN_CONFIG.decimal_word or "virgula"
+        )
 
     def normalize_numeric_time_formats(self, text: str) -> str:
         """Spoken and dotted clock times to H:MM (e.g. la opt și un sfert → la 8:15).
@@ -120,6 +138,13 @@ class RomanianOperators(LanguageOperators):
     def expand_written_numbers(self, text: str) -> str:
         """Convert Romanian spelled-out numbers to digits (e.g. douăzeci și cinci → 25)."""
         return self._number_normalizer(text)
+
+    def expand_written_numbers_protecting_ordinals(self, text: str) -> str:
+        """Like expand_written_numbers, leaving currency symbols to gladia-4's currency
+        steps."""
+        return self._number_normalizer_leaving_currency(
+            self.join_years_said_in_pairs(text)
+        )
 
     def get_word_replacements(self) -> dict[str, str]:
         from normalization.languages.romanian.replacements import ROMANIAN_REPLACEMENTS

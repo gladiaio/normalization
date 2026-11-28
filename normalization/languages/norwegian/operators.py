@@ -54,6 +54,21 @@ NORWEGIAN_CONFIG = LanguageConfig(
         "¥": "yens",
         "kr": "kroner",
     },
+    # gladia-4's currency words: Norwegian says "1 krone" and "5 kroner", "5 dollar".
+    currency_words={
+        "NOK": ("krone", "kroner"),
+        "DKK": ("krone", "kroner"),
+        "SEK": ("krone", "kroner"),
+        "EUR": ("euro", "euro"),
+        "USD": ("dollar", "dollar"),
+        "GBP": ("pund", "pund"),
+        "JPY": ("yen", "yen"),
+        "CENT": ("cent", "cent"),
+    },
+    currency_word_variants={"euros": "EUR", "dollars": "USD", "cents": "CENT"},
+    currency_symbols={"kr.": "NOK", "kr": "NOK"},
+    currency_subunit_words=["øre", "cent"],
+    currency_and_words=["og"],
     filler_words=[
         "eh",
         "øh",
@@ -136,10 +151,20 @@ class NorwegianOperators(LanguageOperators):
         self._number_normalizer = NorwegianNumberNormalizer(
             NORWEGIAN_CONFIG.currency_symbol_to_word,
         )
+        # gladia-4 writes currency symbols with convert_currency_symbols_to_words, after
+        # the whole amount, and agrees the word with it: its expansion leaves them.
+        self._number_normalizer_leaving_currency = NorwegianNumberNormalizer()
 
     def expand_written_numbers(self, text: str) -> str:
         """Convert Norwegian spelled-out numbers to digits (e.g. tjue fem → 25)."""
         return self._number_normalizer(text)
+
+    def expand_written_numbers_protecting_ordinals(self, text: str) -> str:
+        """Like expand_written_numbers, leaving currency symbols to gladia-4's currency
+        steps."""
+        return self._number_normalizer_leaving_currency(
+            self.join_years_said_in_pairs(text)
+        )
 
     def get_word_replacements(self) -> dict[str, str]:
         from normalization.languages.norwegian.replacements import (

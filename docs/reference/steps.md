@@ -4,6 +4,23 @@ Auto-generated — do not edit by hand. Run `scripts/generate_step_docs.py` to u
 
 ## Text Steps
 
+### `agree_currency_words_with_amounts`
+
+**Base class:** `TextStep`
+
+Write an amount of money in one form, whichever way it was written or said.
+
+After an amount, every form of a currency word (``operators.config.currency_words``
+and ``currency_word_variants``, matched folded) becomes the singular after 1 and
+the other form after any other number ('fem dollars' -> '5 dollar', '15 euro' ->
+'15 euros' in English). Subunits are written after the word, as they are said:
+'5,50 €' (two decimals), '5 euros 50', '5 euros et 50 centimes' and, with a joiner
+of ``currency_cents_joiners``, es '5 euros con 50' all give '5 euros 50'; a word of
+``currency_amount_linkers`` before the currency word is left out ('1000000 d euros').
+Other decimals stay a decimal ('1,5 €' -> '1,5 euros'). A digit word is read as its
+digit before a currency word ('one dollar' -> '1 dollar').
+None (``currency_words``) = step is skipped.
+
 ### `apply_character_replacements`
 
 **Base class:** `TextStep`
@@ -56,6 +73,23 @@ convert_comparison_operators_to_words, reading ``config.spelled_symbols_to_words
 before ``symbols_to_words``: no '5 > 3' -> '5 større enn 3', where the stored
 value is 'storre enn', so a typed '>' meets the spoken 'større enn' once
 remove_diacritics_keeping_letters keeps 'ø'.
+
+### `convert_currency_symbols_to_words`
+
+**Base class:** `TextStep`
+
+Write a currency symbol or ISO code next to an amount as the language's word,
+after the whole amount.
+
+'15 €', '15€', '€ 15', '€15' and '15 EUR' all give '15' and the word of
+``operators.config.currency_words`` for the euro, the singular after 1 and the other
+form after any other number; the code in lowercase when the language has no word
+for it ('500 ₽' -> '500 rub'). The word goes after the decimals ('€ 5,50' -> '5,50
+euros') and after a scale the number expansion wrote ('$1.2 billion'), and a symbol
+between two numbers stays between them ('15€50' -> '15 euros 50', the shop notation
+of 15,50 €). The symbols are the shared ones of ``constants.currencies`` and the
+language's ``currency_symbols`` ('kr.'); the codes are written in capitals.
+A symbol with no amount next to it is left to remove_standalone_currency_symbols.
 
 ### `convert_decimal_periods_to_decimal_word`
 

@@ -10,6 +10,26 @@ POLISH_LETTERS = "ąćęłńóśźż"
 POLISH_CONFIG = LanguageConfig(
     code="pl",
     kept_letters=POLISH_LETTERS,
+    # gladia-4's currency words: the singular after 1 and the genitive plural after any
+    # other number ("5 złotych"); the plural said after 2 to 4 ("2 złote") is read as it.
+    currency_words={
+        "PLN": ("złoty", "złotych"),
+        "EUR": ("euro", "euro"),
+        "USD": ("dolar", "dolarów"),
+        "GBP": ("funt", "funtów"),
+        "CHF": ("frank", "franków"),
+        "CENT": ("grosz", "groszy"),
+    },
+    currency_word_variants={
+        "złote": "PLN",
+        "dolary": "USD",
+        "funty": "GBP",
+        "franki": "CHF",
+        "grosze": "CENT",
+    },
+    currency_symbols={"zł": "PLN"},
+    currency_subunit_words=["grosz", "grosze", "groszy"],
+    currency_and_words=["i"],
 )
 
 

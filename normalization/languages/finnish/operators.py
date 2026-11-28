@@ -39,6 +39,26 @@ FINNISH_CONFIG = LanguageConfig(
         "¢": "cent",
         "¥": "yens",
     },
+    # gladia-4's currency words: the nominative after 1 and the partitive after any other
+    # number ("1 euro", "5 euroa").
+    currency_words={
+        "EUR": ("euro", "euroa"),
+        "USD": ("dollari", "dollaria"),
+        "GBP": ("punta", "puntaa"),
+        "JPY": ("jeni", "jeniä"),
+        "SEK": ("kruunu", "kruunua"),
+        "DKK": ("kruunu", "kruunua"),
+        "NOK": ("kruunu", "kruunua"),
+        "CENT": ("sentti", "senttiä"),
+    },
+    currency_word_variants={
+        "euros": "EUR",
+        "euroja": "EUR",
+        "dollareita": "USD",
+        "senttejä": "CENT",
+    },
+    currency_subunit_words=["sentti", "senttiä", "senttejä"],
+    currency_and_words=["ja"],
     filler_words=[
         "eh",
         "öö",
@@ -109,10 +129,20 @@ class FinnishOperators(LanguageOperators):
         self._number_normalizer = FinnishNumberNormalizer(
             FINNISH_CONFIG.currency_symbol_to_word,
         )
+        # gladia-4 writes currency symbols with convert_currency_symbols_to_words, after
+        # the whole amount, and agrees the word with it: its expansion leaves them.
+        self._number_normalizer_leaving_currency = FinnishNumberNormalizer()
 
     def expand_written_numbers(self, text: str) -> str:
         """Convert Finnish spelled-out numbers to digits (e.g. kaksi kymmentä viisi → 25)."""
         return self._number_normalizer(text)
+
+    def expand_written_numbers_protecting_ordinals(self, text: str) -> str:
+        """Like expand_written_numbers, leaving currency symbols to gladia-4's currency
+        steps."""
+        return self._number_normalizer_leaving_currency(
+            self.join_years_said_in_pairs(text)
+        )
 
     def get_word_replacements(self) -> dict[str, str]:
         from normalization.languages.finnish.replacements import FINNISH_REPLACEMENTS

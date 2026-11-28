@@ -55,6 +55,22 @@ FRENCH_CONFIG = LanguageConfig(
         "¢": "cents",
         "¥": "yens",
     },
+    # gladia-4's currency words: the singular after 1, the plural after any other number.
+    # "cent" is not one of them: it is also the number 100.
+    currency_words={
+        "EUR": ("euro", "euros"),
+        "USD": ("dollar", "dollars"),
+        "GBP": ("livre", "livres"),
+        "JPY": ("yen", "yens"),
+        "CNY": ("yuan", "yuans"),
+        "CHF": ("franc", "francs"),
+        "INR": ("roupie", "roupies"),
+        "RUB": ("rouble", "roubles"),
+        "CENT": ("centime", "centimes"),
+    },
+    currency_amount_linkers=["d", "de"],
+    currency_subunit_words=["centime", "centimes"],
+    currency_and_words=["et"],
     filler_words=["euh", "hum", "beh", "bah", "ben", "hein"],
     digit_words=_FRENCH_DIGIT_WORDS,
     sentence_replacements=FRENCH_SENTENCE_REPLACEMENTS,

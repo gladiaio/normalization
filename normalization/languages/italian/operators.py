@@ -48,6 +48,20 @@ ITALIAN_CONFIG = LanguageConfig(
         "¢": "centesimi",
         "¥": "yen",
     },
+    # gladia-4's currency words: the singular after 1, the plural after any other number.
+    currency_words={
+        "EUR": ("euro", "euro"),
+        "USD": ("dollaro", "dollari"),
+        "GBP": ("sterlina", "sterline"),
+        "JPY": ("yen", "yen"),
+        "CHF": ("franco", "franchi"),
+        "CENT": ("centesimo", "centesimi"),
+    },
+    currency_word_variants={"euri": "EUR"},
+    currency_amount_linkers=["di"],
+    currency_subunit_words=["centesimo", "centesimi"],
+    currency_and_words=["e"],
+    currency_cents_joiners=["e"],
     filler_words=[
         "eh",
         "ehm",

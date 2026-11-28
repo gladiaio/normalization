@@ -1,10 +1,12 @@
 from . import (
+    agree_currency_words_with_amounts,
     apply_character_replacements,
     apply_sentence_level_replacements,
     casefold_text,
     casefold_text_with_language_letters,
     convert_comparison_operators_to_words,
     convert_comparison_operators_to_words_with_spelled_words,
+    convert_currency_symbols_to_words,
     convert_decimal_periods_to_decimal_word,
     convert_degree_signs_to_words,
     convert_degree_symbols_to_words,
@@ -58,12 +60,14 @@ from . import (
 )
 
 __all__ = [
+    "agree_currency_words_with_amounts",
     "apply_character_replacements",
     "apply_sentence_level_replacements",
     "casefold_text",
     "casefold_text_with_language_letters",
     "convert_comparison_operators_to_words",
     "convert_comparison_operators_to_words_with_spelled_words",
+    "convert_currency_symbols_to_words",
     "convert_decimal_periods_to_decimal_word",
     "convert_degree_signs_to_words",
     "convert_degree_symbols_to_words",

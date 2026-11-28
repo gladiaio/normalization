@@ -54,6 +54,21 @@ PORTUGUESE_CONFIG = LanguageConfig(
         "¢": "centavos",
         "¥": "ienes",
     },
+    # gladia-4's currency words: the singular after 1, the plural after any other number.
+    currency_words={
+        "EUR": ("euro", "euros"),
+        "USD": ("dólar", "dólares"),
+        "BRL": ("real", "reais"),
+        "GBP": ("libra", "libras"),
+        "JPY": ("iene", "ienes"),
+        "CHF": ("franco", "francos"),
+        "CENT": ("centavo", "centavos"),
+    },
+    currency_word_variants={"cêntimo": "CENT", "cêntimos": "CENT"},
+    currency_amount_linkers=["de"],
+    currency_subunit_words=["centavo", "centavos", "cêntimo", "cêntimos"],
+    currency_and_words=["e"],
+    currency_cents_joiners=["e"],
     filler_words=[
         # Hesitations / backchannels only — avoid stripping meaningful words
         # (e.g. "claro", "bem" in "tudo bem", "pronto" in "e pronto, foi assim",
@@ -139,6 +154,9 @@ class PortugueseOperators(LanguageOperators):
         self._number_normalizer = PortugueseNumberNormalizer(
             PORTUGUESE_CONFIG.currency_symbol_to_word,
         )
+        # gladia-4 writes currency symbols with convert_currency_symbols_to_words, after
+        # the whole amount, and agrees the word with it: its expansion leaves them.
+        self._number_normalizer_leaving_currency = PortugueseNumberNormalizer()
 
     def expand_contractions(self, text: str) -> str:
         """Merge hyphenated clitic pronouns (envie-me → enviame)."""
@@ -147,6 +165,13 @@ class PortugueseOperators(LanguageOperators):
     def expand_written_numbers(self, text: str) -> str:
         """Convert Portuguese spelled-out numbers to digits (vinte e tres → 23)."""
         return self._number_normalizer(text)
+
+    def expand_written_numbers_protecting_ordinals(self, text: str) -> str:
+        """Like expand_written_numbers, leaving currency symbols to gladia-4's currency
+        steps."""
+        return self._number_normalizer_leaving_currency(
+            self.join_years_said_in_pairs(text)
+        )
 
     def fix_one_word_in_numeric_contexts(self, text: str) -> str:
         text = re.sub(r"(\d+)\s+um(a)?\b", r"\1 1", text, flags=re.IGNORECASE)

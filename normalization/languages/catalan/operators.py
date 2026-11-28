@@ -9,6 +9,16 @@ CATALAN_CONFIG = LanguageConfig(
     # Elided articles, prepositions and pronouns ("l'home", "d'aigua", "m'agrada",
     # "s'ha", "n'hi"): words of their own.
     elision_prefixes=["l", "d", "m", "t", "s", "n"],
+    # gladia-4's currency words: the singular after 1, the plural after any other number.
+    currency_words={
+        "EUR": ("euro", "euros"),
+        "USD": ("dòlar", "dòlars"),
+        "GBP": ("lliura", "lliures"),
+        "CENT": ("cèntim", "cèntims"),
+    },
+    currency_amount_linkers=["d", "de"],
+    currency_subunit_words=["cèntim", "cèntims"],
+    currency_and_words=["i"],
 )
 
 
