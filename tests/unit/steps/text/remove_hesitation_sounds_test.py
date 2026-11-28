@@ -102,3 +102,22 @@ def test_gladia_3_keeps_its_filler_lists(language: str, text: str) -> None:
     gladia_3 = load_pipeline("gladia-3", language).normalize(text)
     gladia_4 = load_pipeline("gladia-4", language).normalize(text)
     assert gladia_3 != gladia_4
+
+
+def test_english_gladia_4_word_table_keeps_the_millimetre() -> None:
+    from normalization.languages.english import ENGLISH_REPLACEMENTS
+
+    assert "mm" not in EnglishOperators().get_word_replacements_keeping_standard_words()
+    assert ENGLISH_REPLACEMENTS["mm"] == "hmm"
+
+
+@pytest.mark.parametrize(
+    ("language", "text", "gladia_3", "gladia_4"),
+    [
+        ("en", "a 5 mm screw", "a 5 screw", "a 5 mm screw"),
+        ("en", "mm I see", "i see", "i see"),
+    ],
+)
+def test_mm_by_preset(language: str, text: str, gladia_3: str, gladia_4: str) -> None:
+    assert load_pipeline("gladia-3", language).normalize(text) == gladia_3
+    assert load_pipeline("gladia-4", language).normalize(text) == gladia_4
