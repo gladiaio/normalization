@@ -25,7 +25,9 @@ stages:
     # These steps rely on original casing (degree symbols, acronyms) or must
     # run before contractions alter token boundaries.
     - remove_hash_before_numbers
-    - normalize_numeric_time_formats
+    # Leaves a quantity said like a time as it is (ro "la opt zece oameni") and reads a
+    # time the same whichever way it is written (ro "la opt și treizeci", "la 8:30").
+    - normalize_time_formats_keeping_quantities
     - convert_degree_symbols_to_words
     - convert_oclock_to_numeric_time
     - remove_acronym_periods

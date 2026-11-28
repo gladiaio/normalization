@@ -86,6 +86,15 @@ class RomanianOperators(LanguageOperators):
             ROMANIAN_CONFIG.currency_symbol_to_word,
             ROMANIAN_CONFIG.decimal_word or "virgula",
         )
+        self._time_normalizer_keeping_quantities = RomanianTimeNormalizer(
+            keep_quantities=True
+        )
+        self._number_normalizer_reading_contexts = RomanianNumberNormalizer(
+            ROMANIAN_CONFIG.currency_symbol_to_word,
+            ROMANIAN_CONFIG.decimal_word or "virgula",
+            read_ordinal_contexts=True,
+            keep_de_before_non_nouns=True,
+        )
 
     def normalize_numeric_time_formats(self, text: str) -> str:
         """Spoken and dotted clock times to H:MM (e.g. la opt și un sfert → la 8:15).
@@ -96,9 +105,23 @@ class RomanianOperators(LanguageOperators):
         """
         return self._time_normalizer(text)
 
+    def normalize_time_formats_keeping_quantities(self, text: str) -> str:
+        """normalize_numeric_time_formats for gladia-4: a quantity after "la"/"după" is
+        left alone ("la opt zece oameni", "după trei și jumătate de ani"), any minutes are
+        read after "la ... și" ("la opt și treizeci" → "la 8:30"), and a written time
+        loses its leading zero and ":00" ("08:30" → "8:30", "la 8:00" → "la 8")."""
+        return self._time_normalizer_keeping_quantities(text)
+
     def expand_written_numbers(self, text: str) -> str:
         """Convert Romanian spelled-out numbers to digits (e.g. douăzeci și cinci → 25)."""
         return self._number_normalizer(text)
+
+    def expand_written_numbers_protecting_ordinals(self, text: str) -> str:
+        """expand_written_numbers for gladia-4, which also reads an ordinal after
+        "de-al"/"de-a" ("cel de-al doilea" → "cel de-al 2") and "întâi" after a noun
+        ("Liga întâi" → "Liga 1"), and keeps the "de" after a number before a word that
+        is not a counted noun ("am 20 de făcut", "în 2024 de Crăciun")."""
+        return self._number_normalizer_reading_contexts(text)
 
     def get_word_replacements(self) -> dict[str, str]:
         from normalization.languages.romanian.replacements import ROMANIAN_REPLACEMENTS

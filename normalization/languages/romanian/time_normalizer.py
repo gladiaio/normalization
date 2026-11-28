@@ -26,7 +26,11 @@ from __future__ import annotations
 import re
 from collections.abc import Sequence
 
-from normalization.languages.romanian.number_normalizer import RomanianNumberNormalizer
+from normalization.constants import ProtectPlaceholder
+from normalization.languages.romanian.number_normalizer import (
+    RomanianNumberNormalizer,
+    counted_noun,
+)
 
 _CUES = {"la", "ora", "e", "este", "după", "dupa"}
 _MINUTE_CUES = {"la", "ora"}
@@ -97,6 +101,30 @@ _CHANGE = {
 _BETWEEN = {"de", "la", "până", "pana"}
 _SYMBOLS = ("%", "€", "$", "£", "°")
 
+# Read with keep_quantities (gladia-4) only.
+# Verbs of price before a "la" phrase: "costă la trei și douăzeci" is an amount.
+_PRICE = {
+    "costă", "costa", "costau", "costat", "vinde", "vând", "vand", "vândut", "vandut",
+    "cumpărat", "cumparat", "plătit", "platit",
+}  # fmt: skip
+# Times of day a time phrase is followed by, with or without "de": "la opt seara", "la
+# opt și jumătate de dimineață". Any other "de" + word, or a plural noun right after the
+# phrase, makes it an amount ("după trei și jumătate de ani", "la opt zece oameni").
+_TIMES_OF_DAY = {
+    "dimineață", "dimineața", "dimineata", "seară", "seara", "noapte", "noaptea",
+    "după-amiază", "după-amiaza", "dupa-amiaza", "prânz", "pranz", "fix", "exact",
+}  # fmt: skip
+# A noun right after a time phrase is told by its plural ending, "-i" or "-uri" ("oameni",
+# "locuri"): "-e" is also the ending of verbs that follow a time ("la opt zece vine").
+_PLURAL_ENDINGS_AFTER_TIME = ("i", "uri")
+_QUANTITY_CUES = {"la", "după", "dupa"}
+# A written time: a leading zero on the hour and ":00" are dropped ("08:30" -> "8:30",
+# "8:00" -> "8", as "la opt"), the colon possibly protected already.
+_COLONS = f":{ProtectPlaceholder.TIME_COLON.value}"
+_RE_WRITTEN_TIME = re.compile(
+    rf"(?<![\d.,:{_COLONS}])0?(\d{{1,2}})([{_COLONS}])([0-5]\d)(?![{_COLONS}.,]?\d)"
+)
+
 _TOKEN = re.compile(r"(\S+)")
 _EDGE = re.compile(r"^([^\w]*)(.*?)([^\w-]*)$", re.UNICODE)
 # Not a date: "15.03.2024" continues past the minutes.
@@ -113,10 +141,29 @@ def _split(text: str) -> tuple[list[str], list[tuple[str, ...]], list[str]]:
 
 
 class RomanianTimeNormalizer:
-    def __init__(self) -> None:
+    def __init__(self, keep_quantities: bool = False) -> None:
+        """``keep_quantities`` (gladia-4) leaves a quantity after "la"/"după" alone ("la
+        opt zece oameni", "după trei și jumătate de ani", "costă la trei și douăzeci"),
+        reads any minutes after "la ... și" ("la opt și treizeci" -> "8:30") and writes
+        a time without a leading zero or ":00" ("08:30" -> "8:30", "8:00" -> "8")."""
         self._numbers = RomanianNumberNormalizer()
+        self._keep_quantities = keep_quantities
+        self._change = _CHANGE | _PRICE if keep_quantities else _CHANGE
 
     def __call__(self, text: str) -> str:
+        text = self._read_times(text)
+        if self._keep_quantities:
+            text = _RE_WRITTEN_TIME.sub(self._written_time, text)
+        return text
+
+    @staticmethod
+    def _written_time(match: re.Match[str]) -> str:
+        hour, colon, minutes = match.groups()
+        if int(hour) > 24:
+            return match.group(0)
+        return hour if minutes == "00" else f"{hour}{colon}{minutes}"
+
+    def _read_times(self, text: str) -> str:
         text = _DOTTED.sub(self._dotted, text)
         tokens, parts, words = _split(text)
         output: list[str] = []
@@ -137,7 +184,11 @@ class RomanianTimeNormalizer:
                 ):
                     end += 1
                 found = self._time(words[i + 1 : end], words[i])
-                if found and not self._amount_follows(words, parts, i + found[2]):
+                if (
+                    found
+                    and not self._amount_follows(words, parts, i + found[2])
+                    and not self._quantity_follows(words, parts, i, i + found[2])
+                ):
                     hour, minute, used = found
                     output.append(f"{hour}:{minute:02d}{parts[i + used][2]}")
                     i += used + 1
@@ -163,7 +214,28 @@ class RomanianTimeNormalizer:
             )
         ):
             k -= 1
-        return k >= 0 and not parts[k][2] and words[k] in _CHANGE
+        return k >= 0 and not parts[k][2] and words[k] in self._change
+
+    def _quantity_follows(
+        self, words: list[str], parts: Sequence[tuple[str, ...]], cue: int, last: int
+    ) -> bool:
+        """With keep_quantities, whether a counted noun or "de" + a word other than a time
+        of day follows the phrase after a "la"/"după" ending at token ``last``."""
+        if (
+            not self._keep_quantities
+            or words[cue] not in _QUANTITY_CUES
+            or parts[last][2]
+            or last + 1 >= len(words)
+            or parts[last + 1][0]
+        ):
+            return False
+        following = words[last + 1]
+        if following in _TIMES_OF_DAY:
+            return False
+        if following == "de":
+            joined = last + 2 < len(words) and not parts[last + 1][2]
+            return joined and words[last + 2] not in _TIMES_OF_DAY
+        return counted_noun(following, _PLURAL_ENDINGS_AFTER_TIME)
 
     def _dotted(self, match: re.Match[str]) -> str:
         if int(match.group(2)) > 24:
@@ -257,8 +329,9 @@ class RomanianTimeNormalizer:
             return None
         if at(0) in _AND:
             minutes = self._number(rest[1:])
+            any_minutes = cue == "ora" or self._keep_quantities
             if minutes and (
-                minutes[0] in _ROUND_MINUTES or (cue == "ora" and 1 <= minutes[0] <= 59)
+                minutes[0] in _ROUND_MINUTES or (any_minutes and 1 <= minutes[0] <= 59)
             ):
                 return hour, minutes[0], j + 1 + minutes[1]
             return None

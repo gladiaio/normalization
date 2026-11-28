@@ -40,6 +40,16 @@ class LanguageOperators:
         """Normalize numeric time formats (e.g. 05:45pm -> 5:45 pm). No-op by default."""
         return text
 
+    def normalize_time_formats_keeping_quantities(self, text: str) -> str:
+        """
+        Normalize time formats like normalize_numeric_time_formats, leaving the quantities
+        a time-like phrase can also be (ro "la opt zece oameni") as they are.
+
+        Only a language whose time reading tells times from quantities overrides this;
+        the rest normalize as usual.
+        """
+        return self.normalize_numeric_time_formats(text)
+
     def fix_one_word_in_numeric_contexts(self, text: str) -> str:
         """
         Convert the language word for 'one' to its digit when adjacent to other digits.
