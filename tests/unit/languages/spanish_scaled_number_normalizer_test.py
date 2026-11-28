@@ -55,6 +55,9 @@ def normalizer():
         ("¿tienes veinte?", "¿tienes 20?"),
         ("cuarenta y cinco.", "45."),
         ("sesenta, setenta", "60, 70"),
+        ("dos coma cinco millones", "2 coma 5 millones"),
+        # "cien" takes no "un"/"una": "una vez" is "once".
+        ("pagué cien una vez", "pagué 100 una vez"),
     ],
 )
 def test_reads_numbers(normalizer, text: str, expected: str) -> None:
@@ -68,6 +71,9 @@ def test_reads_numbers(normalizer, text: str, expected: str) -> None:
         "una casa",
         "me da igual",
         "2 coma 5",
+        # A decimal part takes no scale above "mil", as in gladia-3.
+        "2 coma 5 millones",
+        "2 coma 5 mil",
         "",
     ],
 )

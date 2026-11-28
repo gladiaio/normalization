@@ -28,6 +28,8 @@ from normalization.constants import ProtectPlaceholder
 # Punctuation that may be glued to a number word ("veinte,", "(veinte", "¿veinte?").
 _PUNCTUATION = ",.;:!?¡¿\"'()«»…"
 _PLAIN_INTEGER = re.compile(r"[0-9]+")
+# The words read between the two parts of a spoken decimal ("dos coma cinco").
+_DECIMAL_WORDS = {"coma", "punto"}
 
 
 def _fold(word: str) -> str:
@@ -145,6 +147,11 @@ class SpanishScaledNumberNormalizer:
         i = 0
         while i < len(tokens):
             self._start = i
+            self._after_decimal = (
+                i > 0
+                and not self._suffix[i - 1]
+                and _fold(self._core[i - 1]) in _DECIMAL_WORDS
+            )
             parsed = self._number(i)
             if parsed is None:
                 out.append(tokens[i])
@@ -178,8 +185,13 @@ class SpanishScaledNumberNormalizer:
         return self._large(i, 0)
 
     def _large(self, i: int, level: int) -> _Parsed:
-        """Read a number below the scale above ``_LARGE_SCALES[level]``."""
-        if level == len(_LARGE_SCALES):
+        """Read a number below the scale above ``_LARGE_SCALES[level]``.
+
+        The decimal part of a spoken decimal ("dos coma cinco millones") takes no scale
+        above "mil": gladia-4 leaves a decimal before a scale word as gladia-3 does,
+        spelled ("2 coma 5 millones") or in digits ("2,5 millones").
+        """
+        if level == len(_LARGE_SCALES) or self._after_decimal:
             return self._below_million(i)
         scale_words, factor = _LARGE_SCALES[level]
         multiplier = self._multiplier(i)
@@ -215,9 +227,13 @@ class SpanishScaledNumberNormalizer:
     def _below_million(self, i: int) -> _Parsed:
         word = self._word(i)
         if word == _THOUSAND:
+            if i == self._start and self._follows_digits(i):
+                # The digits are its multiplier, left as written after a decimal word
+                # ("2 coma 5 mil"): "mil" is not a second number.
+                return None
             return self._thousands(i + 1, 1)
         if word is not None and _PLAIN_INTEGER.fullmatch(word):
-            if self._word(i + 1) == _THOUSAND:
+            if self._word(i + 1) == _THOUSAND and not self._after_decimal:
                 return self._thousands(i + 2, int(word))
             return None
         below = self._below_thousand(i)
@@ -228,16 +244,26 @@ class SpanishScaledNumberNormalizer:
             return self._thousands(j + 1, value)
         return below
 
+    def _follows_digits(self, i: int) -> bool:
+        return (
+            i > 0
+            and not self._suffix[i - 1]
+            and not self._prefix[i]
+            and _PLAIN_INTEGER.fullmatch(self._core[i - 1]) is not None
+        )
+
     def _thousands(self, j: int, multiplier: int) -> tuple[int, int]:
         """``multiplier`` thousands, the "mil" read before j, plus the hundreds after it."""
         return self._with_tail(j, multiplier * 1000, self._below_thousand(j))
 
     def _below_thousand(self, i: int) -> _Parsed:
         """A hundreds word with an optional 1-99 after it, or 0-99 alone."""
-        hundreds = _HUNDREDS.get(self._word(i) or "")
+        word = self._word(i) or ""
+        hundreds = _HUNDREDS.get(word)
         if hundreds is None:
             return self._below_hundred(i, one_inside=False)
-        rest = self._below_hundred(i + 1, one_inside=True)
+        # "ciento un", "doscientas una"; "cien" takes no "un" ("cien una vez" = 100 once).
+        rest = self._below_hundred(i + 1, one_inside=word != "cien")
         if rest is None:
             return i + 1, hundreds
         return rest[0], hundreds + rest[1]
