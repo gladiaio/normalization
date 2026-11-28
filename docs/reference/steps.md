@@ -330,7 +330,8 @@ hyphen, slash, colon or apostrophe chain the marker is glued to the next group
 that the two sides were digits.
 
 A number written with hyphens that is a phone number or a code (three groups
-or more that are not a date, or a local phone number 555-1234), and a
+or more that are not a date, or two groups after an area code in parentheses,
+"(619) 981-0181"), and a
 number written with an apostrophe between thousands (1'000), are joined here:
 their separator is removed.
 

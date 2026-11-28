@@ -278,8 +278,10 @@ _YEAR_DIGITS = 4
 _DAY_MONTH_MAX_DIGITS = 2
 _SHORT_YEAR_DIGITS = 2
 _DATE_GROUPS = 3
-# A hyphenated local phone number: 555-1234.
-_LOCAL_PHONE_GROUP_DIGITS = (3, 4)
+# Groups of a phone number or a code written with hyphens (555-123-4567).
+_MIN_PHONE_GROUPS = 3
+# An area code in parentheses just before a chain: "(619) 981-0181" is one number.
+_RE_AREA_CODE_BEFORE = re.compile(r"\(\d+\)\s*$")
 # Digits of a thousands group (Swiss 1'000).
 _THOUSANDS_GROUP_DIGITS = 3
 
@@ -297,9 +299,9 @@ def _is_hyphenated_date(groups: list[str]) -> bool:
 
 def _is_one_hyphenated_number(groups: list[str]) -> bool:
     """A phone number or a code written with hyphens, not a range or a date."""
-    if len(groups) > len(_LOCAL_PHONE_GROUP_DIGITS):
+    if len(groups) >= _MIN_PHONE_GROUPS:
         return not _is_hyphenated_date(groups)
-    return tuple(len(g) for g in groups) == _LOCAL_PHONE_GROUP_DIGITS
+    return False
 
 
 @register_step
@@ -316,7 +318,8 @@ class ProtectNumberSeparatorsKeepingNumbersApartStep(TextStep):
     that the two sides were digits.
 
     A number written with hyphens that is a phone number or a code (three groups
-    or more that are not a date, or a local phone number 555-1234), and a
+    or more that are not a date, or two groups after an area code in parentheses,
+    "(619) 981-0181"), and a
     number written with an apostrophe between thousands (1'000), are joined here:
     their separator is removed.
 
@@ -334,7 +337,10 @@ class ProtectNumberSeparatorsKeepingNumbersApartStep(TextStep):
             chain = match.group(0)
             separators = set(_RE_CHAIN_SEPARATOR.findall(chain))
             groups = _RE_CHAIN_SEPARATOR.split(chain)[::2]
-            if separators <= set(_HYPHENS) and _is_one_hyphenated_number(groups):
+            if separators <= set(_HYPHENS) and (
+                _is_one_hyphenated_number(groups)
+                or _RE_AREA_CODE_BEFORE.search(match.string[: match.start()])
+            ):
                 return "".join(groups)
             if separators == {_APOSTROPHE} and all(
                 len(g) == _THOUSANDS_GROUP_DIGITS for g in groups[1:]

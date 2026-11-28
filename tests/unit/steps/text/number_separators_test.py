@@ -58,9 +58,10 @@ def test_steps_are_registered(step_cls) -> None:
         # One number written with hyphens or apostrophes: joined.
         ("555-123-4567", "5551234567"),
         ("06-12-34-56-78", "0612345678"),
-        ("555-1234", "5551234"),
+        ("555-1234", f"555 {M}1234"),
+        ("(619) 981-0181", "(619) 9810181"),
         ("3-0", f"3 {M}0"),
-        ("500-1000", "5001000"),
+        ("500-1000", f"500 {M}1000"),
         ("1'000'000", "1000000"),
         # Nothing between two numbers, or a decimal: left alone.
         ("in 2020 50 people", "in 2020 50 people"),
