@@ -10,6 +10,11 @@ stages:
     # protect_number_separators_keeping_numbers_apart would read da "1. 2" as a sentence end,
     # and convert_dots_to_words_in_technical_contexts es "1.er" into "1 punto er".
     - protect_digit_ordinals
+    # Reads "St", the titles and "No." from the capitals and numbers around them, while
+    # the text still has them: "St. Paul" -> "saint", "Main St." -> "street", "Gen Z"
+    # stays, "No. 1" -> "number 1". gladia-3's word table writes "saint" and "general"
+    # for every "st" and "gen" ("main saint", "general z").
+    - expand_abbreviations_around_names
 
     # --- Phase 1: Protect symbols from being erased by later cleanup ---
     # Run first so that email @/., phone +, time :, unit decimal/slash, and
@@ -30,6 +35,8 @@ stages:
     - remove_hash_before_numbers
     - normalize_numeric_time_formats
     - convert_degree_symbols_to_words
+    # "five oclock" is read as "five o'clock" (gladia-3: "5 of the clock").
+    - spell_oclock_word_as_written
     - convert_oclock_to_numeric_time
     # Joins the letters of a dotted acronym of any length ("S.N.C.F." -> "SNCF"),
     # where gladia-3's remove_acronym_periods only joins two or three.
@@ -38,9 +45,13 @@ stages:
     # can misinterpret individual letters as real words.
     - protect_hyphenated_letter_spelling
     - protect_space_separated_letter_spelling
-    - apply_sentence_level_replacements
+    # Without the entries that rewrite a standard word into another word (nl
+    # "checks" -> "cheques") or that fire on one sentence only (en "fire fire").
+    - apply_sentence_level_replacements_keeping_standard_words
     # Leaves chat abbreviations and slang as written ("500 BC", "SOS", "shed"),
     # which gladia-3's expand_contractions rewrites in English ("500 because").
+    # Reads "'s" and "'d" as "has" and "had" before a participle only those take
+    # ("it's been" -> "it has been", "he'd gone" -> "he had gone").
     - expand_contractions_without_slang
 
     # --- Phase 3: Numeric transforms (before written-number expansion) ---
@@ -116,14 +127,17 @@ stages:
     - remove_filler_words
 
   word:
-    - apply_word_replacements
+    # Without the entries that rewrite a letter or a standard word into another word
+    # (nl "k" -> "ik"; en "talk" -> "talked", "cannot" -> "could not").
+    - apply_word_replacements_keeping_standard_words
 
   text_post:
     # --- Phase 1: Restore protected symbols and resolve placeholders ---
     - restore_email_at_symbol_with_word
     - restore_email_dot_symbol_with_word
     - restore_time_colon
-    - replace_currency
+    # "$1" -> "1 dollar", as "one dollar" is read (gladia-3's replace_currency: "1 dollars").
+    - replace_currency_with_singular_after_one
     - restore_unit_decimal_as_word
     # fix_dot_adjacent_number_words must run before restore_decimal_separator
     # so that "zero dot one" → "0 dot 1" is done while "dot" is still a word.

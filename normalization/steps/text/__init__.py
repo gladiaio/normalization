@@ -1,6 +1,7 @@
 from . import (
     apply_character_replacements,
     apply_sentence_level_replacements,
+    apply_sentence_level_replacements_keeping_standard_words,
     casefold_text,
     convert_comparison_operators_to_words,
     convert_decimal_periods_to_decimal_word,
@@ -10,6 +11,7 @@ from . import (
     convert_oclock_to_numeric_time,
     convert_roman_numerals_to_digits,
     convert_word_based_time_patterns,
+    expand_abbreviations_around_names,
     expand_alphanumeric_codes,
     expand_contractions,
     expand_written_numbers_to_digits,
@@ -41,11 +43,13 @@ from . import (
     remove_trailing_period,
     remove_zero_minutes_from_time,
     replace_currency,
+    spell_oclock_word_as_written,
 )
 
 __all__ = [
     "apply_character_replacements",
     "apply_sentence_level_replacements",
+    "apply_sentence_level_replacements_keeping_standard_words",
     "casefold_text",
     "convert_comparison_operators_to_words",
     "convert_decimal_periods_to_decimal_word",
@@ -55,6 +59,7 @@ __all__ = [
     "convert_oclock_to_numeric_time",
     "convert_roman_numerals_to_digits",
     "convert_word_based_time_patterns",
+    "expand_abbreviations_around_names",
     "expand_alphanumeric_codes",
     "expand_contractions",
     "expand_www_abbreviation",
@@ -86,4 +91,5 @@ __all__ = [
     "remove_trailing_period",
     "remove_zero_minutes_from_time",
     "replace_currency",
+    "spell_oclock_word_as_written",
 ]

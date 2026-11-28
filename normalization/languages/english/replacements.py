@@ -1784,3 +1784,40 @@ ENGLISH_REPLACEMENTS: dict[str, str] = {
     "solution": "solutions",
     "motherfuka": "motherfucker",
 }
+
+# Entries of ENGLISH_REPLACEMENTS that gladia-4 leaves out. The first ones fold a word
+# onto a different word (tense, number, modality, unit), so an error between the two is
+# no longer counted: "can't" -> "cannot" -> "could not", "talk" -> "talked", "solution"
+# -> "solutions", "tonnes" -> "tons". The titles are expanded from the words around them
+# instead (abbreviations.py): "Main St." is a street, "Gen Z" is no general.
+ENGLISH_WORDS_FOLDED_BY_GLADIA_3: frozenset[str] = frozenset(
+    {
+        "because",
+        "cannot",
+        "peoples",
+        "pound",
+        "solution",
+        "talk",
+        "telephone",
+        "tonne",
+        "tonnes",
+        "col",
+        "gen",
+        "gov",
+        "hon",
+        "pres",
+        "rep",
+        "st",
+    }
+)
+
+# gladia-4's word table. "alright" is written "all right", the other way round from
+# gladia-3's phrase table, which also joined "all right-handed" into "alright handed".
+ENGLISH_REPLACEMENTS_KEEPING_STANDARD_WORDS: dict[str, str] = {
+    **{
+        key: value
+        for key, value in ENGLISH_REPLACEMENTS.items()
+        if key not in ENGLISH_WORDS_FOLDED_BY_GLADIA_3
+    },
+    "alright": "all right",
+}

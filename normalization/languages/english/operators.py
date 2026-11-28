@@ -6,8 +6,23 @@ from typing import cast
 import contractions
 
 from normalization.languages.base import LanguageConfig, LanguageOperators
+from normalization.languages.english.abbreviations import (
+    NUMBER_ABBREVIATION,
+    NUMBER_WORD,
+    STREET_ABBREVIATION,
+    STREET_WORD,
+    TITLES_BEFORE_NAMES,
+)
+from normalization.languages.english.contraction_readings import (
+    ADVERBS_BEFORE_PARTICIPLE,
+    PARTICIPLES_AFTER_HAD,
+    PARTICIPLES_AFTER_HAS,
+)
 from normalization.languages.english.number_normalizer import EnglishNumberNormalizer
-from normalization.languages.english.replacements import ENGLISH_REPLACEMENTS
+from normalization.languages.english.replacements import (
+    ENGLISH_REPLACEMENTS,
+    ENGLISH_REPLACEMENTS_KEEPING_STANDARD_WORDS,
+)
 from normalization.languages.english.roman_numerals import (
     NUMERAL_NOUNS,
     REGNAL_ARTICLES,
@@ -18,6 +33,7 @@ from normalization.languages.english.roman_numerals import (
 )
 from normalization.languages.english.sentence_replacements import (
     ENGLISH_SENTENCE_REPLACEMENTS,
+    ENGLISH_SENTENCE_REPLACEMENTS_KEEPING_STANDARD_WORDS,
 )
 from normalization.languages.english.slang import KEPT_CHAT_SLANG, WORDS_NOT_EXPANDED
 from normalization.languages.registry import register_language
@@ -88,6 +104,14 @@ ENGLISH_CONFIG = LanguageConfig(
         "¢": "cents",
         "¥": "yens",
     },
+    # Read by replace_currency_with_singular_after_one (gladia-4): "$1" -> "1 dollar".
+    currency_symbol_to_singular_word={
+        "€": "euro",
+        "$": "dollar",
+        "£": "pound",
+        "¢": "cent",
+        "¥": "yen",
+    },
     filler_words=[
         "um",
         "uh",
@@ -103,8 +127,13 @@ ENGLISH_CONFIG = LanguageConfig(
         "mmm",
     ],
     oclock_word="o'clock",
+    # Read by spell_oclock_word_as_written (gladia-4): "five oclock" -> "five o'clock".
+    oclock_spellings=["oclock"],
     time_words=_TIME_WORDS,
     sentence_replacements=ENGLISH_SENTENCE_REPLACEMENTS,
+    sentence_replacements_keeping_standard_words=(
+        ENGLISH_SENTENCE_REPLACEMENTS_KEEPING_STANDARD_WORDS
+    ),
     # _ONE_TO_NINE (1-9) plus zero and its spoken aliases ("oh", "o").
     digit_words={"zero": "0", "oh": "0", "o": "0", **_ONE_TO_NINE},
     # Full number-word vocabulary used for contextual detection.
@@ -165,6 +194,29 @@ _RE_KEPT_SLANG = re.compile(
     re.IGNORECASE,
 )
 
+# A contracted "'s" or "'d" followed by a participle that only "has" or "had" takes,
+# with an adverb or two in between ("it's never been", "she'd already finished").
+_ADVERBS = "|".join(sorted(ADVERBS_BEFORE_PARTICIPLE))
+_RE_HAS_CONTRACTION = re.compile(
+    rf"\b(\w+)['’]s((?:\s+(?:{_ADVERBS}))*\s+(?:{'|'.join(sorted(PARTICIPLES_AFTER_HAS))}))\b",
+    re.IGNORECASE,
+)
+_RE_HAD_CONTRACTION = re.compile(
+    rf"\b(\w+)['’]d((?:\s+(?:{_ADVERBS}))*\s+"
+    rf"(?:{'|'.join(sorted(PARTICIPLES_AFTER_HAD))}|\w+(?<!e)ed))\b",
+    re.IGNORECASE,
+)
+
+# A capitalised name: a capital and at least one lowercase letter ("Paul", not "Z").
+_NAME = r"[A-Z][a-z]+"
+_RE_TITLE_BEFORE_NAME = re.compile(
+    rf"\b(?i:({'|'.join(sorted(TITLES_BEFORE_NAMES))}))\b(?:\.\s*|\s+)(?={_NAME}\b)"
+)
+_RE_STREET = re.compile(
+    rf"\b({_NAME}|\d+(?:st|nd|rd|th)?)(\s+){STREET_ABBREVIATION}\b\.?"
+)
+_RE_NUMBER_ABBREVIATION = re.compile(rf"\b(?i:{NUMBER_ABBREVIATION})\.\s*(?=\d)")
+
 
 @register_language
 class EnglishOperators(LanguageOperators):
@@ -174,7 +226,12 @@ class EnglishOperators(LanguageOperators):
         # gladia-4's expansion: an ordinal before a number stays an ordinal, and a 1
         # in a run of numbers stays a digit.
         self._ordinal_keeping_number_normalizer = EnglishNumberNormalizer(
-            keep_ordinal_before_number=True, keep_one_in_number_runs=True
+            keep_ordinal_before_number=True,
+            keep_one_in_number_runs=True,
+            keep_sign_and_point_words=True,
+            keep_and_between_numbers=True,
+            keep_one_in_amounts=True,
+            split_hyphens_after_number_words=True,
         )
 
     def expand_contractions(self, text: str) -> str:
@@ -210,8 +267,28 @@ class EnglishOperators(LanguageOperators):
             r"\bit ain't gonna\b", "it is not going to", text, flags=re.IGNORECASE
         )
         text = re.sub(r"\bi'ma\b", "i am going to", text, flags=re.IGNORECASE)
+        # "'s" and "'d" before a participle only "has" and "had" take: "it's been" ->
+        # "it has been", "he'd gone" -> "he had gone", which the library writes "it is
+        # been" and "he would gone" (contraction_readings.py).
+        text = _RE_HAS_CONTRACTION.sub(r"\1 has\2", text)
+        text = _RE_HAD_CONTRACTION.sub(r"\1 had\2", text)
         text = cast(str, contractions.fix(text, slang=False))
         return _RE_KEPT_SLANG.sub(lambda m: _KEPT_SLANG[m.group(0).lower()], text)
+
+    def expand_abbreviations_around_names(self, text: str) -> str:
+        """Expand "St", the titles and "No." from the capitals and numbers around them.
+
+        A title before a capitalised name is the title ("St. Paul" -> "saint", "Gen.
+        Patton" -> "general"); "St" after a capitalised name or a number is a street
+        ("Main St.", "10 Downing St", "42nd St"); "No." before a number is "number"
+        ("No. 1"). Anywhere else they stay as written ("Gen Z", ".gov", "a rep"). Before
+        a name wins: "Main St. Paul" reads "saint Paul".
+        """
+        text = _RE_TITLE_BEFORE_NAME.sub(
+            lambda m: f"{TITLES_BEFORE_NAMES[m.group(1).lower()]} ", text
+        )
+        text = _RE_STREET.sub(rf"\1\2{STREET_WORD}", text)
+        return _RE_NUMBER_ABBREVIATION.sub(f"{NUMBER_WORD} ", text)
 
     def get_compound_minutes(self) -> dict[str, str]:
         """Build compound minute expressions: 'twenty-one'/'twenty one' → '21', … 'fifty-nine' → '59'.
@@ -272,6 +349,9 @@ class EnglishOperators(LanguageOperators):
 
     def get_word_replacements(self) -> dict[str, str]:
         return ENGLISH_REPLACEMENTS
+
+    def get_word_replacements_keeping_standard_words(self) -> dict[str, str]:
+        return ENGLISH_REPLACEMENTS_KEEPING_STANDARD_WORDS
 
     def expand_written_numbers(self, text: str) -> str:
         return self._number_normalizer(text)

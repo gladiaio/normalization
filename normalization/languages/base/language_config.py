@@ -55,11 +55,19 @@ class LanguageConfig:
     """Maps symbols to their corresponding words. Example: {'@': 'at', '.': 'dot', '+': 'plus'}"""
     currency_symbol_to_word: CurrencySymbols = field(default_factory=dict)
     """Maps currency symbols to their corresponding words. Example: {'€': 'euros', '$': 'dollars', '£': 'pounds', '¢': 'cents', '¥': 'yens'}"""
+    currency_symbol_to_singular_word: CurrencySymbols | None = None
+    """The singular of each word of ``currency_symbol_to_word``, written after an amount
+    of 1 by replace_currency_with_singular_after_one (gladia-4): '$1' -> '1 dollar'.
+    None, or a symbol it does not list = the word of ``currency_symbol_to_word``."""
     filler_words: list[str] = field(default_factory=list)
     """Words to ignore during parsing."""
     oclock_word: str | None = None
     """The word or phrase meaning 'o'clock' in this language (e.g. "o'clock" for English).
     Used by convert_oclock_to_numeric_time. None = step is skipped."""
+    oclock_spellings: list[str] | None = None
+    """Other spellings of ``oclock_word`` (e.g. "oclock" for English), rewritten to it by
+    spell_oclock_word_as_written (gladia-4) before convert_oclock_to_numeric_time reads
+    it. None = step is skipped."""
     time_words: TimeWords | None = None
     """Maps spoken time values to digit strings (hours 1-12 and minute values 13-50).
     Used by time normalization steps (o'clock patterns and word-based time patterns).
@@ -69,6 +77,11 @@ class LanguageConfig:
     sentence_replacements: SentenceReplacements | None = None
     """Multi-word phrase replacements applied before word splitting.
     Applied longest-match first. Used by apply_sentence_level_replacements. None = step is skipped."""
+    sentence_replacements_keeping_standard_words: SentenceReplacements | None = None
+    """The phrase replacements of apply_sentence_level_replacements_keeping_standard_words:
+    ``sentence_replacements`` without the entries that rewrite a standard word into
+    another word (nl 'checks' -> 'cheques'). Kept apart from ``sentence_replacements``,
+    which steps of earlier presets read. None = that step reads ``sentence_replacements``."""
     digit_words: DigitWords | None = None
     """Maps word forms of single digits (0-9) to their digit characters.
     Used by steps that recognize isolated digit words in sequences or

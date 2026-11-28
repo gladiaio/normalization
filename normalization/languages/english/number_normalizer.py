@@ -12,6 +12,11 @@ _RE_ONE_WORD = re.compile(r"[¶]?1[,;:/\-\u2013]?")
 _RUN_SEPARATORS = frozenset({"¶", ",", "-", "\u2013", "/", ":", "and", "to"})
 _GLUED_SEPARATORS = "¶,;:/-\u2013"
 _RE_NUMBER = re.compile(r"\d+(?:\.\d+)?")
+# A lone 1 that is not part of a decimal ("1.5", "2.1") nor of an amount ("$1", "1%"),
+# which keep_one_in_amounts leaves a digit.
+_RE_LONE_ONE_OUTSIDE_AMOUNTS = re.compile(r"(?<![\d.,€£$¥¢])\b1(s?)\b(?![.,]\d|%)")
+# The words that only stand as signs: keep_sign_and_point_words writes them as said.
+_SIGN_WORDS = frozenset({"minus", "negative", "positive"})
 
 
 class EnglishNumberNormalizer:
@@ -33,7 +38,31 @@ class EnglishNumberNormalizer:
         *,
         keep_ordinal_before_number: bool = False,
         keep_one_in_number_runs: bool = False,
+        keep_sign_and_point_words: bool = False,
+        keep_and_between_numbers: bool = False,
+        keep_one_in_amounts: bool = False,
+        split_hyphens_after_number_words: bool = False,
     ):
+        # keep_sign_and_point_words: "minus", "negative" and "positive" before a number
+        # stay words ("it is minus two" -> "it is minus 2"), and "point" is a decimal
+        # mark only after a number ("at this point two people" keeps its noun). Off by
+        # default: gladia-3 writes "-2" and "+5", whose sign remove_symbols drops, and
+        # reads "point two" as ".2".
+        self._keep_sign_and_point_words = keep_sign_and_point_words
+        # keep_and_between_numbers: "and" joins only the parts of one number ("one
+        # hundred and five", "two thousand and twelve"); between two numbers it stays a
+        # word ("five and six" -> "5 and 6"). Off by default: gladia-3 glues them ("56").
+        self._keep_and_between_numbers = keep_and_between_numbers
+        # keep_one_in_amounts: a 1 in a decimal or an amount stays a digit ("one point
+        # five" -> "1.5", "one dollar" -> "$1", "1%"), and so does a 1 before a currency
+        # or percent word ("1 dollar"). Off by default: gladia-3 writes "one.5", "$one"
+        # and "one%", which later steps read as "one 5", "one" and "one%".
+        self._keep_one_in_amounts = keep_one_in_amounts
+        # split_hyphens_after_number_words: a number word hyphenated to the word after it
+        # is read apart from it ("a three-year-old" -> "a 3 year-old"). Off by default:
+        # gladia-3 reads "three-year-old" as one word and leaves "three" spelled out.
+        self._split_hyphens_after_number_words = split_hyphens_after_number_words
+
         # keep_one_in_number_runs: a 1, typed or spoken, next to another number across
         # a separator stays "1" ("1, 2, 3" and "one, two, three" -> "1, 2, 3"); a lone 1
         # is written "one" as before ("I have 1 dog" -> "I have one dog"). Off by
@@ -211,6 +240,16 @@ class EnglishNumberNormalizer:
         self._written_number = re.compile(
             r"\b(?:" + "|".join(alternatives) + r")\b", re.IGNORECASE
         )
+        # A cardinal number word hyphenated to a word ("three-year-old", "one-way"):
+        # read by split_hyphens_after_number_words. Not "o" ("o-ring").
+        cardinals = sorted(
+            {*self.ones, *self.tens, *self.multipliers, "zero"},
+            key=lambda word: len(word),
+            reverse=True,
+        )
+        self._number_word_before_hyphen = re.compile(
+            r"\b(" + "|".join(cardinals) + r")-(?=[a-z])", re.IGNORECASE
+        )
 
     def process_words(self, words: list[str]) -> Iterator[str]:  # noqa: C901
         prefix: str | None = None
@@ -294,6 +333,10 @@ class EnglishNumberNormalizer:
                 # "44 point 5" → keep 44 in value so "point" can append "."
                 if look_next == "point":
                     value = current
+                    continue
+                # "1 per cent" → "1%", as "one per cent" is read.
+                if self._keep_one_in_amounts and look_next in self.suffixers:
+                    value = int(current)
                     continue
                 # "2000 and twelve" → keep digits for the following connector.
                 if look_next == "and":
@@ -447,6 +490,10 @@ class EnglishNumberNormalizer:
                 if value is not None:
                     yield output(value)
 
+                if self._keep_sign_and_point_words and current_lower in _SIGN_WORDS:
+                    yield output(current)
+                    continue
+
                 if next_lower in self.words or next_is_numeric:
                     prefix = self.preceding_prefixers[current_lower]
                 else:
@@ -488,6 +535,11 @@ class EnglishNumberNormalizer:
                             or next_lower in self.tens
                             or next_lower in self.zeros
                         )
+                        # "2000 and twelve" is one number, "five and six" two.
+                        and (
+                            not self._keep_and_between_numbers
+                            or (value >= 100 and value % 100 == 0)
+                        )
                     )
                     if not keeps_number_phrase:
                         if value is not None:
@@ -504,7 +556,9 @@ class EnglishNumberNormalizer:
                             yield output(value)
                         yield output(current)
                 elif current_lower == "point":
-                    if next_lower in self.decimals or next_is_numeric:
+                    if value is None and self._keep_sign_and_point_words:
+                        yield output(current)
+                    elif next_lower in self.decimals or next_is_numeric:
                         value = str(value or "") + "."
                 else:
                     raise ValueError(f"Unexpected token: {current}")
@@ -531,6 +585,8 @@ class EnglishNumberNormalizer:
                     results.append("and a half")
 
         s = " ".join(results)
+        if self._split_hyphens_after_number_words:
+            s = self._number_word_before_hyphen.sub(r"\1 ", s)
         # Common ASR misspelling of "thousand".
         s = re.sub(r"\bthousaond\b", "thousand", s, flags=re.IGNORECASE)
         s = re.sub(r"([a-z])([0-9])", r"\1 \2", s)
@@ -559,11 +615,27 @@ class EnglishNumberNormalizer:
         if not self._keep_one_in_number_runs:
             return _RE_LONE_ONE.sub(r"one\1", s)
         words = s.split(" ")
+        lone_one = (
+            _RE_LONE_ONE_OUTSIDE_AMOUNTS if self._keep_one_in_amounts else _RE_LONE_ONE
+        )
         return " ".join(
             word
-            if _RE_ONE_WORD.fullmatch(word) and _in_number_run(words, i)
-            else _RE_LONE_ONE.sub(r"one\1", word)
+            if _RE_ONE_WORD.fullmatch(word)
+            and (
+                _in_number_run(words, i)
+                or (self._keep_one_in_amounts and self._before_amount_word(words, i))
+            )
+            else lone_one.sub(r"one\1", word)
             for i, word in enumerate(words)
+        )
+
+    def _before_amount_word(self, words: list[str], i: int) -> bool:
+        """Whether words[i] is followed by a currency or percent word ("1 dollar")."""
+        following = [word.lower() for word in words[i + 1 : i + 3]]
+        return bool(following) and (
+            following[0] in self.following_prefixers
+            or following[0] in self.suffixers
+            and (following[0] != "per" or following[1:] == ["cent"])
         )
 
     def __call__(self, s: str) -> str:

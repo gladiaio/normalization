@@ -7,7 +7,7 @@ A preset declares which steps run in each stage and in what order.
 | Name | Package path | What it adds |
 | --- | --- | --- |
 | `gladia-3` | `normalization/presets/gladia-3.yaml` | The preset behind Gladia's published WER figures |
-| `gladia-4` | `normalization/presets/gladia-4.yaml` | `gladia-3`, plus digit and spelled ordinals normalized to the same form (`premier` and `1re` → `1er`), separate numbers kept apart (`July 4, 1976` → `july 4 1976`), words in capitals and Roman numerals read as words and numbers (`NASA` → `nasa`, `Louis XIV` → `louis 14`) |
+| `gladia-4` | `normalization/presets/gladia-4.yaml` | `gladia-3`, plus digit and spelled ordinals normalized to the same form (`premier` and `1re` → `1er`), separate numbers kept apart (`July 4, 1976` → `july 4 1976`), words in capitals and Roman numerals read as words and numbers (`NASA` → `nasa`, `Louis XIV` → `louis 14`), English contractions, word tables, signs, `and` and amounts of one read as said (`it's been` → `it has been`, `Main St.` → `main street`, `five and six` → `5 and 6`, `one dollar` → `1 dollar`) |
 
 ```python
 load_pipeline("gladia-3", language="en")
@@ -101,6 +101,31 @@ Apart from the changes below, every other output is the same as `gladia-3`, exce
 | cs | `v 5 hodin` | `v5 hodin` | `v 5 hodin` |
 | en | `500 BC` | `500 b e c a u s e` | `500 bc` |
 | en | `the garden shed is old` | `the garden she would is old` | `the garden shed is old` |
+
+#### English contractions, tables and numbers
+
+- `'s` is read `has` and `'d` `had` before a participle only those take, so the contracted and the expanded forms meet (`it's been` and `it has been` → `it has been`, `he'd gone` → `he had gone`, `you'd better` → `you had better`). Before any other word they stay `is` and `would` (`it's called`, `it's made of wood`, `I'd need`, `he'd come`). `oclock` reads as `o'clock` (`five oclock` → `5:00`).
+- The word table no longer makes two different words equal: `can't` → `cannot`, never `could not`; `talk`, `solution`, `peoples`, `tonnes`, `pound`, `because` and `telephone` stay as said. `all right` and `alright` meet as `all right`, also before a hyphenated word (`all right-handed`). The one-off phrase entries are gone (`fire fire`).
+- `St` is `saint` before a capitalised name (`St. Paul`, `St.Louis`) and `street` after a capitalised name or a number (`Main St.`, `10 Downing St`, `42nd St`); before a name wins. `Rep`, `Gen`, `Gov`, `Col`, `Hon` and `Pres` are expanded only before a capitalised name (`Gen. Patton` → `general patton`, but `Gen Z`, `a rep`, `.gov` stay). `No.` before a number is `number` (`No. 1` → `number one`). A text without capitals gives nothing to read: `st paul` stays `st paul`.
+- `minus`, `negative` and `positive` before a number stay words (`it is minus two` → `it is minus 2`, `tested positive five days ago` → `tested positive 5 days ago`); `point` is a decimal mark only after a number (`two point five` → `2 point 5`, but `at this point two people` keeps the noun).
+- `and` joins only the parts of one number (`one hundred and five` → `105`, `two thousand and twelve` → `2012`); between two numbers it stays a word, as typed (`five and six` and `5 and 6` → `5 and 6`, `chapters one, four and seven` → `chapters 1 4 and 7`). A number word hyphenated to the next word is read apart from it (`a three-year-old` → `a 3 year old`, `twenty-one-year-old` → `21 year old`).
+- A 1 in a decimal or an amount is a digit, typed or spoken (`one point five` and `1.5` → `1 point 5`; `one dollar`, `1 dollar` and `$1` → `1 dollar`; `one percent` and `1%` → `1 percent`; `£1` → `1 pound`). A lone 1 is still written `one` (`I have 1 dog` → `i have one dog`, `No. 1` → `number one`).
+
+| Language | Input | `gladia-3` | `gladia-4` |
+| --- | --- | --- | --- |
+| en | `it's been a long day` | `it is been a long day` | `it has been a long day` |
+| en | `he'd gone home` | `he would gone home` | `he had gone home` |
+| en | `five oclock` | `5 of the clock` | `5:00` |
+| en | `I can't swim` | `i could not swim` | `i cannot swim` |
+| en | `we need to talk` | `we need to talked` | `we need to talk` |
+| en | `on Main St.` | `on main saint` | `on main street` |
+| en | `gen z` | `general z` | `gen z` |
+| en | `it is minus two outside` | `it is 2 outside` | `it is minus 2 outside` |
+| en | `at this point two people left` | `at this 2 people left` | `at this point 2 people left` |
+| en | `five and six` | `56` | `5 and 6` |
+| en | `one point five` | `15` | `1 point 5` |
+| en | `I gave him one dollar` | `i gave him one` | `i gave him 1 dollar` |
+| en | `1% of the people` | `one% of the people` | `1 percent of the people` |
 
 ## Custom preset
 

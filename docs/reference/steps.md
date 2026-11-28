@@ -23,6 +23,18 @@ Apply multi-word phrase replacements (e.g. 'good bye' -> 'goodbye').
 Reads operators.config.sentence_replacements. Applies longest match first so that more specific phrases take priority over shorter overlapping ones.
 No effect when the dict is empty.
 
+### `apply_sentence_level_replacements_keeping_standard_words`
+
+**Base class:** `TextStep`
+
+Apply multi-word phrase replacements, leaving standard words as they are.
+
+Same as apply_sentence_level_replacements, but reads
+operators.config.sentence_replacements_keeping_standard_words, the table without
+the entries that rewrite a standard word into another word (nl 'checks' ->
+'cheques'). Falls back to operators.config.sentence_replacements when a language
+does not set it. Applies longest match first. No effect when neither is set.
+
 ### `casefold_text`
 
 **Base class:** `TextStep`
@@ -150,6 +162,18 @@ No-op when required config is None.
 
 Regex patterns are compiled once per operators config instance and cached
 on the step to avoid recompilation on every call.
+
+### `expand_abbreviations_around_names`
+
+**Base class:** `TextStep`
+
+Expand the abbreviations whose reading depends on the words around them.
+
+A word table sees one lowercase token and cannot tell "St. Paul" (saint) from
+"Main St." (street), or "Gen. Patton" (general) from "Gen Z". This step reads the
+capitals around the abbreviation, so it runs before casefold_text. Delegates to
+operators.expand_abbreviations_around_names(); no-op for a language without such
+abbreviations.
 
 ### `expand_alphanumeric_codes`
 
@@ -683,6 +707,17 @@ Reads ``operators.config.currency_symbol_to_word``. Multi-character symbols
 (e.g. ``kr``) are matched with word boundaries so amounts already written as
 ``… kronor`` are not parsed as ``… kr`` + ``onor``.
 
+### `replace_currency_with_singular_after_one`
+
+**Base class:** `TextStep`
+
+Replace currency symbols with their words next to amounts, singular after 1.
+
+Same as replace_currency, except that an amount of exactly 1 takes the singular
+of ``operators.config.currency_symbol_to_singular_word`` ("$1" -> "1 dollar", as
+"one dollar" and "1 dollar" are read), where replace_currency writes "1 dollars".
+A symbol without a singular keeps the word of ``currency_symbol_to_word``.
+
 ### `restore_decimal_separator_with_word`
 
 **Base class:** `RestoreStep`
@@ -750,6 +785,16 @@ Restore ‡ placeholder with the language-specific decimal word.
 
 Restore † placeholder back to /.
 
+### `spell_oclock_word_as_written`
+
+**Base class:** `TextStep`
+
+Rewrite the other spellings of the o'clock word to it (en 'oclock' -> "o'clock").
+
+Reads operators.config.oclock_spellings and operators.config.oclock_word, so that
+convert_oclock_to_numeric_time, which runs next, reads "five oclock" as it reads
+"five o'clock". No operation when either field is None.
+
 ## Word Steps
 
 ### `apply_word_replacements`
@@ -759,3 +804,15 @@ Restore † placeholder back to /.
 Apply single-word replacements from the language operators.
 
 Skips email tokens. Uses a cached Replacer keyed on the language code.
+
+### `apply_word_replacements_keeping_standard_words`
+
+**Base class:** `WordStep`
+
+Apply single-word replacements, leaving letters and standard words as they are.
+
+Same as apply_word_replacements, but reads
+operators.get_word_replacements_keeping_standard_words(): the table without the
+entries that rewrite a single letter or a standard word into another word (nl 'k' ->
+'ik', 'u' -> 'je'), which a token seen without its context cannot tell apart.
+Skips email tokens.
