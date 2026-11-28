@@ -13,11 +13,6 @@ from normalization.languages.english.abbreviations import (
     STREET_WORD,
     TITLES_BEFORE_NAMES,
 )
-from normalization.languages.english.contraction_readings import (
-    ADVERBS_BEFORE_PARTICIPLE,
-    PARTICIPLES_AFTER_HAD,
-    PARTICIPLES_AFTER_HAS,
-)
 from normalization.languages.english.clock_times import (
     CLOCK_FULL_HOUR_WORDS,
     CLOCK_MINUTES_BEFORE_HOUR,
@@ -25,6 +20,11 @@ from normalization.languages.english.clock_times import (
     CLOCK_RANGE_ENDS,
     CLOCK_RANGE_STARTS,
     CLOCK_TIME_PREPOSITIONS,
+)
+from normalization.languages.english.contraction_readings import (
+    ADVERBS_BEFORE_PARTICIPLE,
+    PARTICIPLES_AFTER_HAD,
+    PARTICIPLES_AFTER_HAS,
 )
 from normalization.languages.english.number_normalizer import EnglishNumberNormalizer
 from normalization.languages.english.replacements import (
