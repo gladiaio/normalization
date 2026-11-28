@@ -57,9 +57,9 @@ stages:
     - protect_decimal_separator
     - protect_number_separators_keeping_numbers_apart # 2nd run
     - normalize_punctuation_between_number_words
-    # Leaves the unit of a compound to the number expansion: "fifty three zero
-    # zero" -> "53 0 0" -> "5300", where convert_digit_word_sequences_to_digits
-    # reads "three zero zero" as "300" and gives "50300".
+    # Reads the unit of a compound with its compound: "fifty three zero zero" ->
+    # "5300", where convert_digit_word_sequences_to_digits reads "three zero zero"
+    # as "300" and gives "50300".
     - convert_digit_word_sequences_to_digits_keeping_compound_units
 
     # --- Phase 4: Written-number expansion ---

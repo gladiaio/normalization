@@ -45,21 +45,24 @@ class ConvertDigitWordSequencesToDigitsStep(TextStep):
 # "fifty" in "fifty three zero zero", "cincuenta y" in "cincuenta y tres cero cero".
 _MAX_COMPOUND_PREFIX_WORDS = 2
 _RE_DIGITS = re.compile(r"\d+")
+# The last words before a run, each with the spaces after it.
+_RE_WORD_WITH_SPACES = re.compile(r"\S+\s+")
 
 
 @register_step
 class ConvertDigitWordSequencesToDigitsKeepingCompoundUnitsStep(
     ConvertDigitWordSequencesToDigitsStep
 ):
-    """Convert sequences of 3+ digit words to digits, leaving out the unit of a compound.
+    """Convert sequences of 3+ digit words to digits, reading the unit of a compound
+    with its compound.
 
-    Same as convert_digit_word_sequences_to_digits, except that a first digit word
-    that ends a compound number with the words before it ("fifty three", fr
-    "cinquante trois", es "cincuenta y tres", ro "douăzeci și trei") is left to the
-    number expansion: "fifty three zero zero" -> "fifty three zero zero" (then
-    "53 0 0" -> "5300"), where convert_digit_word_sequences_to_digits gives
-    "fifty 300" (then "50300"). The language's own number expansion tells whether
-    the words make one number.
+    Same as convert_digit_word_sequences_to_digits, except when the first digit
+    word ends a compound number with the one or two words before it ("fifty three",
+    fr "cinquante trois", es "cincuenta y tres", ro "douăzeci și trei"): the
+    compound is written as its number, followed by the digits of the rest of the
+    run, "fifty three zero zero" -> "5300", where convert_digit_word_sequences_to_digits
+    gives "fifty 300" (then "50300"). The language's own number expansion tells
+    whether the words make one number.
     """
 
     name = "convert_digit_word_sequences_to_digits_keeping_compound_units"
@@ -75,34 +78,42 @@ class ConvertDigitWordSequencesToDigitsKeepingCompoundUnitsStep(
             rf"\b(?:{word_pattern})(?:\s+(?:{word_pattern})){{2,}}\b", re.IGNORECASE
         )
 
-        def _convert(match: re.Match) -> str:
+        pieces: list[str] = []
+        done = 0
+        for match in pattern.finditer(text):
             words = match.group(0).split()
             if any(w.lower() not in digit_words for w in words):
-                return match.group(0)
-            before = text[: match.start()].split()
-            if not _ends_compound(before, words[0], operators):
-                return _to_digits(words, digit_words)
-            rest = words[1:]
-            if len(rest) < _MIN_RUN_WORDS:
-                return match.group(0)
-            return f"{words[0]} {_to_digits(rest, digit_words)}"
-
-        return pattern.sub(_convert, text)
-
-
-# Digit words a run needs to be converted (as in convert_digit_word_sequences_to_digits).
-_MIN_RUN_WORDS = 3
+                continue
+            between = text[done : match.start()]
+            compound = _compound_before(between, words[0], operators)
+            if compound is None:
+                pieces.append(between)
+                pieces.append(_to_digits(words, digit_words))
+            else:
+                prefix_start, number = compound
+                pieces.append(between[:prefix_start])
+                pieces.append(number + _to_digits(words[1:], digit_words))
+            done = match.end()
+        pieces.append(text[done:])
+        return "".join(pieces)
 
 
 def _to_digits(words: list[str], digit_words: dict[str, str]) -> str:
     return "".join(digit_words[w.lower()] for w in words)
 
 
-def _ends_compound(before: list[str], word: str, operators: LanguageOperators) -> bool:
+def _compound_before(
+    before: str, word: str, operators: LanguageOperators
+) -> tuple[int, str] | None:
+    """Where the compound that ``word`` ends starts in ``before``, and its number."""
+    tails = [m.start() for m in _RE_WORD_WITH_SPACES.finditer(before)]
+    if not before[-1:].isspace():
+        return None
     for size in range(1, _MAX_COMPOUND_PREFIX_WORDS + 1):
-        if len(before) < size:
+        if len(tails) < size:
             break
-        expanded = operators.expand_written_numbers(" ".join([*before[-size:], word]))
-        if _RE_DIGITS.fullmatch(expanded.strip()):
-            return True
-    return False
+        start = tails[-size]
+        expanded = operators.expand_written_numbers(f"{before[start:]}{word}").strip()
+        if _RE_DIGITS.fullmatch(expanded):
+            return start, expanded
+    return None

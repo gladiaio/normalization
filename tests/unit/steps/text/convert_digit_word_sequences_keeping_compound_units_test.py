@@ -21,45 +21,25 @@ def test_step_is_registered() -> None:
 @pytest.mark.parametrize(
     ("operators_cls", "text", "expected", "gladia_3"),
     [
-        # The unit of a compound stays with it; the rest is too short to convert.
+        # The unit of a compound is read with its compound, the run's digits after it.
+        (EnglishOperators, "fifty three zero zero", "5300", "fifty 300"),
+        (FrenchOperators, "vingt trois zéro deux", "2302", "vingt 302"),
+        (SpanishOperators, "cincuenta y tres cero cero", "5300", "cincuenta y 300"),
+        (RomanianOperators, "douăzeci și trei zero zero", "2300", "douăzeci și 300"),
         (
             EnglishOperators,
-            "fifty three zero zero",
-            "fifty three zero zero",
-            "fifty 300",
-        ),
-        (
-            FrenchOperators,
-            "vingt trois zéro deux",
-            "vingt trois zéro deux",
-            "vingt 302",
-        ),
-        (
-            SpanishOperators,
-            "cincuenta y tres cero cero",
-            "cincuenta y tres cero cero",
-            "cincuenta y 300",
-        ),
-        (
-            RomanianOperators,
-            "douăzeci și trei zero zero",
-            "douăzeci și trei zero zero",
-            "douăzeci și 300",
-        ),
-        # The unit of a compound stays with it; the rest is converted.
-        (
-            EnglishOperators,
-            "fifty three one two three",
-            "fifty three 123",
-            "fifty 3123",
+            "call fifty three one two three",
+            "call 53123",
+            "call fifty 3123",
         ),
         # No compound before the run: converted whole, as before.
         (EnglishOperators, "call one two three four", "call 1234", "call 1234"),
         (EnglishOperators, "zero six one two", "0612", "0612"),
         (EnglishOperators, "seven zero", "seven zero", "seven zero"),
+        (EnglishOperators, "the year one two three", "the year 123", "the year 123"),
     ],
 )
-def test_compound_unit_is_left_out(
+def test_compound_unit_is_read_with_its_compound(
     operators_cls, text: str, expected: str, gladia_3: str
 ) -> None:
     operators = operators_cls()
