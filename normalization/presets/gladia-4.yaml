@@ -33,8 +33,12 @@ stages:
     # can misinterpret individual letters as real words.
     - protect_hyphenated_letter_spelling
     - protect_space_separated_letter_spelling
-    - apply_sentence_level_replacements
-    - expand_contractions
+    # gladia-4 reads the replacement tables without the entries that rewrite a letter
+    # or a standard word into another word (nl "k" -> "ik", "u" -> "je", "checks").
+    - apply_sentence_level_replacements_keeping_standard_words
+    # Also the short forms expand_contractions splits into stray letters (nl "zo'n",
+    # "foto's", "14u30"), before remove_symbols and expand_alphanumeric_codes see them.
+    - expand_contractions_and_short_forms
 
     # --- Phase 3: Numeric transforms (before written-number expansion) ---
     - protect_plus_word_before_digit_words
@@ -90,7 +94,7 @@ stages:
     - remove_filler_words
 
   word:
-    - apply_word_replacements
+    - apply_word_replacements_keeping_standard_words
 
   text_post:
     # --- Phase 1: Restore protected symbols and resolve placeholders ---

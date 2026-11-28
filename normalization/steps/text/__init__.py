@@ -1,6 +1,7 @@
 from . import (
     apply_character_replacements,
     apply_sentence_level_replacements,
+    apply_sentence_level_replacements_keeping_standard_words,
     casefold_text,
     convert_comparison_operators_to_words,
     convert_decimal_periods_to_decimal_word,
@@ -12,6 +13,7 @@ from . import (
     convert_word_based_time_patterns,
     expand_alphanumeric_codes,
     expand_contractions,
+    expand_contractions_and_short_forms,
     expand_written_numbers_to_digits,
     expand_written_numbers_to_digits_protecting_ordinals,
     expand_www_abbreviation,
@@ -44,6 +46,7 @@ from . import (
 __all__ = [
     "apply_character_replacements",
     "apply_sentence_level_replacements",
+    "apply_sentence_level_replacements_keeping_standard_words",
     "casefold_text",
     "convert_comparison_operators_to_words",
     "convert_decimal_periods_to_decimal_word",
@@ -55,6 +58,7 @@ __all__ = [
     "convert_word_based_time_patterns",
     "expand_alphanumeric_codes",
     "expand_contractions",
+    "expand_contractions_and_short_forms",
     "expand_www_abbreviation",
     "expand_written_numbers_to_digits",
     "expand_written_numbers_to_digits_protecting_ordinals",

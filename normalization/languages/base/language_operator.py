@@ -26,6 +26,16 @@ class LanguageOperators:
         """Expand contractions (e.g. it's -> it is). No-op by default."""
         return text
 
+    def expand_contractions_and_short_forms(self, text: str) -> str:
+        """
+        Expand contractions like expand_contractions, plus the short forms written with
+        an apostrophe or glued to a number that expand_contractions leaves alone
+        (nl "zo'n" -> "zo een", "foto's" -> "fotos", "14u30" -> "14 uur 30").
+
+        Only a language with such short forms overrides this; the rest expand as usual.
+        """
+        return self.expand_contractions(text)
+
     def normalize_numeric_time_formats(self, text: str) -> str:
         """Normalize numeric time formats (e.g. 05:45pm -> 5:45 pm). No-op by default."""
         return text
@@ -42,6 +52,16 @@ class LanguageOperators:
     def get_word_replacements(self) -> dict[str, str]:
         """Return the word-level replacement dict for this language. Empty by default."""
         return {}
+
+    def get_word_replacements_keeping_standard_words(self) -> dict[str, str]:
+        """
+        Return the word-level replacement dict without the entries that rewrite a single
+        letter or a standard word into another word (nl "k" -> "ik", "u" -> "je").
+
+        Read by apply_word_replacements_keeping_standard_words. Only a language whose
+        table has such entries overrides this; the rest return get_word_replacements().
+        """
+        return self.get_word_replacements()
 
     def get_compound_minutes(self) -> dict[str, str]:
         """Build compound minute expressions for this language (e.g. 'twenty-one' → '21').

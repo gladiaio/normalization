@@ -69,6 +69,11 @@ class LanguageConfig:
     sentence_replacements: SentenceReplacements | None = None
     """Multi-word phrase replacements applied before word splitting.
     Applied longest-match first. Used by apply_sentence_level_replacements. None = step is skipped."""
+    sentence_replacements_keeping_standard_words: SentenceReplacements | None = None
+    """The phrase replacements of apply_sentence_level_replacements_keeping_standard_words:
+    ``sentence_replacements`` without the entries that rewrite a standard word into
+    another word (nl 'checks' -> 'cheques'). Kept apart from ``sentence_replacements``,
+    which steps of earlier presets read. None = that step reads ``sentence_replacements``."""
     digit_words: DigitWords | None = None
     """Maps word forms of single digits (0-9) to their digit characters.
     Used by steps that recognize isolated digit words in sequences or
