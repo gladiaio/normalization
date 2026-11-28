@@ -2,7 +2,7 @@ input,expected
 #1 spot,1 spot
 "$1,000,000",1000000 dollars
 $5 and $10,5 dollars and 10 dollars
-$50.75 total,50 point 75 dollars total
+$50.75 total,50 dollars 75 total
 +1 (619) 981-0181,+16199810181
 05 45 pm,5:45 pm
 05:45pm,05:45 pm
@@ -35,7 +35,7 @@ Appointment is at 3 o'clock,appointment is at 3:00
 9.8 m/s,9 point 8 m/s
 About ¢25,about 25 cents
 About ¢25 cents only,about 25 cents only
-About ¥1000 yen total,about 1000 yens total
+About ¥1000 yen total,about 1000 yen total
 admin+tag@example.com,admin tag at example dot com
 api.endpoint.v2,api dot endpoint dot v2
 at eleven twenty-five a.m,at 11:25 am
@@ -115,8 +115,8 @@ Look at my v12 motor,look at my v12 motor
 www.example.com,w w w dot example dot com
 x = 5,x equals 5
 "zip code 92103, U.S.",zip code 92103 u s
-£5.50,5 point 50 pounds
-¥1000,1000 yens
+£5.50,5 pounds 50
+¥1000,1000 yen
 ø in Danish,o in danish
 €20 or €30,20 euros or 30 euros
 my  name is bob,my name is bob
@@ -230,3 +230,22 @@ send me an email,send me an email
 good-bye,goodbye
 a T-shirt,a tshirt
 a well-known fact,a well known fact
+3 $,3 dollars
+$ 5,5 dollars
+10 yen,10 yen
+15 euro,15 euros
+100 USD,100 dollars
+₹500,500 rupees
+it costs five dollars fifty,it costs 5 dollars 50
+twenty pounds fifty,20 pounds 50
+"€5,50",5 euros 50
+$5.50,5 dollars 50
+five dollars and fifty cents,5 dollars 50
+$1.2 billion,1 point 2 1000000000 dollars
+1.2 billion dollars,1 point 2 1000000000 dollars
+I gave him one dollar,i gave him 1 dollar
+$1,1 dollar
+£1,1 pound
+$0.99,99 cents
+Rs. 500,500 rupees
+A$50,50 dollars

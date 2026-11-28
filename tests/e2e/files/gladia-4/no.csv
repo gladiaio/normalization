@@ -1,9 +1,9 @@
 input,expected
-ti euro,10 euros
+ti euro,10 euro
 2 < 5,2 mindre enn 5
 2 > 5,2 større enn 5
 50°C,50 grader celsius
-Det koster €50,det koster 50 euros
+Det koster €50,det koster 50 euro
 tjue fem kroner,25 kroner
 10 kr,10 kroner
 dom heter Anna,de heter anna
@@ -40,3 +40,7 @@ Jeg så en bjørn,jeg så en bjørn
 5 > 3,5 større enn 3
 fem større enn tre,5 større enn 3
 >50 personer,større enn 50 personer
+£5,5 pund
+fem pund,5 pund
+"€ 5,50",5 euro 50
+20 kr,20 kroner

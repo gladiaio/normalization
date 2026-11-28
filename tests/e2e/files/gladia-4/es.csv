@@ -1,6 +1,6 @@
 input,expected
 $99,99 dólares
-"100,50 €",100 coma 50
+"100,50 €",100 euros 50
 9.8 m/s,9 coma 8 m/s
 admin+tag@example.com,admin tag arroba example punto com
 cien mil items,100000 items
@@ -8,7 +8,7 @@ cien mil items,100000 items
 diez mil personas,10000 personas
 dos mil items,2000 items
 dos millones de personas,2 millones de personas
-"El precio es 99,99 €",el precio es 99 coma 99
+"El precio es 99,99 €",el precio es 99 euros 99
 Escribe a test@ejemplo.es por favor,escribe a test arroba ejemplo punto es por favor
 first.last+tag@subdomain.example.com,first punto last tag arroba subdomain punto example punto com
 hola (bien) aquí,hola bien aqui
@@ -63,7 +63,7 @@ el 2 de mayo,el 2 de mayo
 cincuenta y tres cero cero,5300
 192.168.1.1,192 punto 168 punto 1 punto 1
 "cuesta 1,000 pesos",cuesta 1000 pesos
-"$1,234.56",1234 coma 56 dólares
+"$1,234.56",1234 dólares 56
 "1,2,3",1 2 3
 "1, 2, 3",1 2 3
 "uno, dos, tres",1 2 3
@@ -78,3 +78,9 @@ Johnson & Johnson,johnson y johnson
 e-mail,email
 el año y el ano,el año y el ano
 "España, mañana",españa mañana
+50 €,50 euros
+"3,50 €",3 euros 50
+1€,1 euro
+50 EUR,50 euros
+US$ 100,100 dólares
+cinco euros con cincuenta,5 euros 50

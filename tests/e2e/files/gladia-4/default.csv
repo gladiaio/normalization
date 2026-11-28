@@ -1,8 +1,8 @@
 input,expected
 "Hello, world!",hello world
 ça va?!,ca va
-$100,$100
-80 €,80 €
+$100,100 usd
+80 €,80 eur
 test@example.com,test@example.com
 +1234567890,+1234567890
 one two three,one two three
@@ -33,3 +33,6 @@ Emisja CO₂ i CO2.,emisja c o 2 i c o 2
 東京・大阪,東京大阪
 今天，我们去北京。,今天我们去北京
 １４：３０に３．５キロ,14:30に3 5キロ
+500 ₽,500 rub
+500 RUB,500 rub
+5€ i 5 € i €5,5 eur i 5 eur i 5 eur

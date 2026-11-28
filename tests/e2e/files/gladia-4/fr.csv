@@ -1,7 +1,7 @@
 input,expected
 j'ai dit c'est bien,j ai dit c est bien
 vingt trois pommes,23 pommes
-3 milliards d euros,3000000000 d euros
+3 milliards d euros,3000000000 euros
 euh alors hein bah oui,alors oui
 "12,5 degrés",12 virgule 5 degres
 pour 100 de réduction,pourcent de reduction
@@ -121,3 +121,13 @@ peut-être,peut etre
 jusqu'à demain,jusqu a demain
 lorsqu'il pleut,lorsqu il pleut
 aujourd'hui,aujourdhui
+ça coûte 15 €,ca coute 15 euros
+5 000 € par mois,5000 euros par mois
+1€,1 euro
+50 EUR,50 euros
+15€50,15 euros 50
+quinze euros cinquante,15 euros 50
+5 euros et 50 centimes,5 euros 50
+"5,50 €",5 euros 50
+"0,50 €",50 centimes
+un million d'euros,1000000 euros

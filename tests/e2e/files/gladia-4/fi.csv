@@ -2,7 +2,7 @@ input,expected
 kaksi pienempi kuin viisi,2 pienempi kuin 5
 2 < 5,2 pienempi kuin 5
 50 astetta celsius,50 astetta celsius
-Se maksaa €50,se maksaa 50 euros
+Se maksaa €50,se maksaa 50 euroa
 kymmenen euroa,10 euroa
 kolme miljoonaa,3000000
 test@example.com,test at merkki example piste com
@@ -16,3 +16,8 @@ juu ok,joo okei
 ping pong,ping pong
 tama on hyva,tama on hyva
 Hyvää päivää,hyvää päivää
+$5,5 dollaria
+5 €,5 euroa
+viisi euroa,5 euroa
+"€ 5,50",5 euroa 50
+1 €,1 euro

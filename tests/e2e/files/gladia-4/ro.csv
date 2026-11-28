@@ -53,7 +53,7 @@ Am luat trei kilograme și jumătate.,am luat 3 virgulă 5 kg
 Am dormit opt ore și jumătate.,am dormit 8 virgulă 5 ore
 Mai vreau jumătate de pâine.,mai vreau jumătate de pâine
 Două virgulă trei.,2 virgulă 3
-Am 50 RON.,am 50 ron
+Am 50 RON.,am 50 lei
 E ora douășpe.,e ora 12
 Am doișpe lei.,am 12 lei
 Costă patrușcinci de lei.,costă 45 lei
@@ -86,8 +86,8 @@ Ne vedem pe întâi decembrie.,ne vedem pe 1 decembrie
 Ne vedem pe 1 decembrie.,ne vedem pe 1 decembrie
 Biletele costă €50 €100.,biletele costă 50 euro 100 euro
 Costă 20 de €.,costă 20 euro
-"Costă €12,50.",costă 12 virgulă 50 euro
-"Costă 12,50 €.",costă 12 virgulă 50 euro
+"Costă €12,50.",costă 12 euro 50
+"Costă 12,50 €.",costă 12 euro 50
 Am dat cinci € 2 kilograme.,am dat 5 euro 2 kg
 Cei doi vor jumătate.,cei 2 vor jumătate
 În 2024 de exemplu am plecat.,în 2024 de exemplu am plecat
@@ -103,3 +103,5 @@ treizeci și patru zero cinci,3405
 doi plus doi fac patru,2 plus 2 fac 4
 fată și fata,fată și fata
 ţară şi țară și,țară și țară și
+50 RON,50 lei
+cincizeci de lei,50 lei

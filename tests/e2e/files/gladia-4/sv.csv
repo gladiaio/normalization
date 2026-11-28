@@ -1,8 +1,8 @@
 input,expected
-tio euro,10 euros
+tio euro,10 euro
 2 < 5,2 mindre än 5
 50°C,50 grader celsius
-Det kostar €50,det kostar 50 euros
+Det kostar €50,det kostar 50 euro
 tjugo fem kronor,25 kronor
 10 kr,10 kronor
 mej heter Anna,mig heter anna
@@ -43,3 +43,8 @@ fem plus fem,5 plus 5
 Hennes & Mauritz,hennes och mauritz
 höra,höra
 han hör inte,han hör inte
+£5,5 pund
+fem pund,5 pund
+50 SEK,50 kronor
+1 krona,1 krona
+"€ 5,50",5 euro 50

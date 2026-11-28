@@ -1,6 +1,6 @@
 input,expected
 #1 Platz,1 platz
-Es kostet €50,es kostet 50 euros
+Es kostet €50,es kostet 50 euro
 "3,14",3 komma 14
 "1.234,56",1234 komma 56
 2 < 5,2 kleiner als 5
@@ -17,7 +17,7 @@ api.endpoint.v2,api punkt endpoint punkt v2
 Kontaktiere mich bei john@example.com bitte,kontaktiere mich bei john at example punkt com bitte
 "Die Temperatur ist 98,6 Grad",die temperatur ist 98 komma 6 grad
 Das Wort [inaudible] ist hier,das wort inaudible ist hier
-$5 und $10,5 dollars und 10 dollars
+$5 und $10,5 dollar und 10 dollar
 mein  Name ist Bob,mein name ist bob
 kilometer weg,km weg
 internet suche heute,internetsuche heute
@@ -30,9 +30,9 @@ halt mal so,mal so
 st. petersburg,st petersburg
 6 tage krieg,sechstagekrieg
 kreuzungs punkt,kreuzungspunkt
-£100,100 pounds
-¥500,500 yens
-$20 und $30,20 dollars und 30 dollars
+£100,100 pfund
+¥500,500 yen
+$20 und $30,20 dollar und 30 dollar
 zwei,2
 drei,3
 zehn,10
@@ -92,3 +92,11 @@ Kund*innen,kundinnen
 Kund:innen,kundinnen
 Kund_innen,kundinnen
 Karl-Heinz,karl heinz
+Das sind 100 €.,das sind 100 euro
+5€,5 euro
+£50,50 pfund
+5 EUR,5 euro
+100 CHF,100 franken
+5 Euro 50,5 euro 50
+"2,50 Euro",2 euro 50
+hundert Euro,100 euro
