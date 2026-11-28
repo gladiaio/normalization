@@ -65,9 +65,9 @@ class ConvertDigitWordSequencesToDigitsKeepingCompoundUnitsStep(
     name = "convert_digit_word_sequences_to_digits_keeping_compound_units"
 
     def __call__(self, text: str, operators: LanguageOperators) -> str:
-        digit_words = operators.config.digit_words
-        if not digit_words:
+        if not operators.config.digit_words:
             return text
+        digit_words: dict[str, str] = operators.config.digit_words
 
         sorted_words = sorted(digit_words, key=lambda w: len(w), reverse=True)
         word_pattern = "|".join(re.escape(w) for w in sorted_words)
