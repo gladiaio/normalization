@@ -240,7 +240,9 @@ class NorwegianNumberNormalizer:
 
     ``read_compound_numbers`` also reads the numbers gladia-3 leaves as words: hundreds
     and thousands written as one word ("tohundre" → 200, "totusen" → 2000) and a teen
-    before ``hundre`` (years: "nitten hundre og nitti" → 1990). Off by default: the
+    before ``hundre`` (years: "nitten hundre og nitti" → 1990); ``og`` joins only a
+    smaller number that no multiplier follows ("fem tusen og seks tusen" stays two
+    numbers, "to tusen og så videre" keeps its "og"). Off by default: the
     gladia-3 preset reads them as words, and a published preset keeps its output.
     """
 
@@ -293,6 +295,24 @@ class NorwegianNumberNormalizer:
             return [word]
         return parts
 
+    def _skip_og(self, words: list[str], j: int, n: int, *, max_value: int) -> int:
+        """Step over the "og" after "hundre" or "tusen". With read_compound_numbers,
+        only when a number below max_value follows that no multiplier follows
+        ("to tusen og tjue"; not "fem tusen og seks tusen", "to tusen og så videre")."""
+        if not self._read_compound_numbers:
+            return _skip_optional_og(words, j, n)
+        if j >= n or _fold(words[j]) != "og":
+            return j
+        tail = self._parse_0_999(words, j + 1, n)
+        if tail is None or tail[1] >= max_value:
+            return j
+        end = tail[0]
+        if end < n and (
+            _fold(words[end]) == "hundre" or _fold(words[end]) in _BIG_MULT
+        ):
+            return j
+        return j + 1
+
     def _parse_number(self, words: list[str], i: int, n: int) -> tuple[int, int] | None:
         if i >= n:
             return None
@@ -300,7 +320,7 @@ class NorwegianNumberNormalizer:
         fw = _fold(words[i])
 
         if fw == "tusen":
-            j = _skip_optional_og(words, i + 1, n)
+            j = self._skip_og(words, i + 1, n, max_value=1000)
             tail = self._parse_number(words, j, n)
             if tail is not None:
                 end, v2 = tail
@@ -309,7 +329,7 @@ class NorwegianNumberNormalizer:
 
         if i + 1 < n and fw in ("en", "ett", "ein") and _fold(words[i + 1]) == "tusen":
             j = i + 2
-            j = _skip_optional_og(words, j, n)
+            j = self._skip_og(words, j, n, max_value=1000)
             tail = self._parse_number(words, j, n)
             base = 1000
             if tail is not None:
@@ -377,7 +397,7 @@ class NorwegianNumberNormalizer:
         next_fw = _fold(words[j])
         if next_fw == "tusen":
             j += 1
-            j = _skip_optional_og(words, j, n)
+            j = self._skip_og(words, j, n, max_value=1000)
             prod = v * 1000
             if j >= n:
                 return j, prod
@@ -412,7 +432,7 @@ class NorwegianNumberNormalizer:
             return i + 1, 0
 
         if _fold(words[i]) == "hundre":
-            j = _skip_optional_og(words, i + 1, n)
+            j = self._skip_og(words, i + 1, n, max_value=100)
             tail = self._parse_0_99(words, j, n)
             if tail is not None:
                 je, tv = tail
@@ -428,7 +448,7 @@ class NorwegianNumberNormalizer:
                 return None
             base = m * 100
             j = i + 2
-            j = _skip_optional_og(words, j, n)
+            j = self._skip_og(words, j, n, max_value=100)
             tail = self._parse_0_99(words, j, n)
             if tail is not None:
                 je, tv = tail

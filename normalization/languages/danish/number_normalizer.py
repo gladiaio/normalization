@@ -340,34 +340,45 @@ class DanishNumberNormalizer:
         return text
 
     def _split_compound_tokens(self, words: list[str]) -> tuple[list[str], set[int]]:
-        """Read "én"/"ét" as "en"/"et", and split "tyve," into "tyve" and ","."""
+        """Read "én"/"ét" as "en"/"et", and split "tyve," into "tyve" and "," when a
+        list of numbers of two digits or more goes on ("tyve, tredive" → "20, 30",
+        which the digit collapse keeps apart; "fem, ti" is left as it is)."""
+        words = [_ACCENTED_ONE.get(_fold(word), word) for word in words]
         out: list[str] = []
         detached: set[int] = set()
-        for word in words:
-            word = _ACCENTED_ONE.get(_fold(word), word)
+        for k, word in enumerate(words):
             m = _RE_TRAILING_PUNCTUATION.match(word)
-            if m and self._continues_number(m.group(1)):
-                out.append(_ACCENTED_ONE.get(_fold(m.group(1)), m.group(1)))
+            following = words[k + 1].rstrip(",;!?") if k + 1 < len(words) else ""
+            if (
+                m
+                and self._is_list_number(m.group(1))
+                and self._is_list_number(following)
+            ):
+                out.append(m.group(1))
                 detached.add(len(out))
                 out.append(m.group(2))
                 continue
             out.append(word)
         return out, detached
 
+    def _is_list_number(self, word: str) -> bool:
+        """Whether word alone is a number of two digits or more ("tyve", "hundrede")."""
+        parsed = self._parse_number([word], 0, 1)
+        return parsed is not None and parsed[1] >= 10
+
     def _parse_after_thousand(
         self, words: list[str], j: int, n: int
     ) -> tuple[int, int] | None:
         """Parse the number after "tusind". With read_compound_numbers, also after
-        "og" when 1-999 follows and no multiplier ("to tusind og tyve" = 2020,
-        "tusind og en nat" = 1001; not "fem tusind og seks tusind")."""
+        "og" when 2-999 follows and no multiplier ("to tusind og tyve" = 2020;
+        not "fem tusind og seks tusind", nor "to tusind og et par")."""
         tail = self._parse_number(words, j, n)
         if tail is not None or not self._read_compound_numbers:
             return tail
         if j >= n or _fold(words[j]) != "og":
             return None
+        # Not "en"/"et" alone: after "og" they are mostly the article ("og et par").
         after = self._parse_0_999(words, j + 1, n)
-        if after is None and j + 1 < n and _fold(words[j + 1]) in ("en", "et"):
-            after = (j + 2, 1)
         if after is None or (after[0] < n and _fold(words[after[0]]) in _BIG_MULT):
             return None
         return after

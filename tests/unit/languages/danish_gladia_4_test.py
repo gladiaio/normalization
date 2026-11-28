@@ -33,10 +33,12 @@ def default() -> DanishNumberNormalizer:
         ("to tusind og tyve", "2020"),
         ("to tusinde og treogtyve", "2023"),
         ("tusind og fem", "1005"),
-        ("tusind og en nat", "1001 nat"),
+        ("tusind og et par", "1000 og et par"),
         ("én og tyve", "21"),
         ("ét hundrede", "100"),
         ("tyve, tredive personer", "20, 30 personer"),
+        ("tyve, tredive, fyrre", "20, 30, 40"),
+        ("fem, ti minutter", "fem, 10 minutter"),
         # "og" is a number's only when 1-999 follows with no multiplier after it.
         ("fem tusind og seks tusind", "5000 og 6000"),
         ("to tusind og så videre", "2000 og så videre"),

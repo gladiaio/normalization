@@ -132,17 +132,19 @@ _DOM_NOUN_AFTER = frozenset(
     }
 )
 _DOM_NOUN_BEFORE = frozenset({"i", "mot", "over"})
-_RE_PARTICIPLE_OR_GENITIVE = re.compile(r"\w{2,}(?:ande|ende|ens|ets|nas|nes)$")
+_RE_PARTICIPLE_OR_GENITIVE = re.compile(r"\w{2,}(?:ande|ende|ens|ets|nas|enes|rnes)$")
 _RE_DOM = re.compile(r"(?<!\w)dom(?!\w)", re.IGNORECASE)
 _RE_WORD = re.compile(r"\w+")
+# How far around "dom" its neighbours are looked for, in characters.
+_CONTEXT = 60
 
 
 def _pronoun_dom_to_de(text: str) -> str:
     """Write the pronoun "dom" as "de", leaving the noun "dom" as it is."""
 
     def _sub(m: re.Match[str]) -> str:
-        before = _RE_WORD.findall(text[: m.start()])
-        after = _RE_WORD.findall(text[m.end() :])
+        before = _RE_WORD.findall(text[max(0, m.start() - _CONTEXT) : m.start()])
+        after = _RE_WORD.findall(text[m.end() : m.end() + _CONTEXT])
         previous = before[-1].lower() if before else ""
         following = after[0].lower() if after else ""
         if (

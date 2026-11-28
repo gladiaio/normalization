@@ -19,6 +19,10 @@ from normalization.languages.norwegian.number_normalizer import (
         ("totusen", "2000"),
         ("titusen", "10000"),
         ("hundrevis", "hundrevis"),
+        ("to tusen og tjue", "2020"),
+        ("fem tusen og seks tusen", "5000 og 6000"),
+        ("to hundre og tre hundre", "200 og 300"),
+        ("to tusen og så videre", "2000 og så videre"),
         ("tito", "tito"),
     ],
 )
@@ -28,7 +32,11 @@ def test_read_compound_numbers(text, expected):
 
 @pytest.mark.parametrize(
     ("text", "expected"),
-    [("tohundre", "tohundre"), ("nitten hundre", "nitten 100")],
+    [
+        ("tohundre", "tohundre"),
+        ("nitten hundre", "nitten 100"),
+        ("fem tusen og seks tusen", "11000"),
+    ],
 )
 def test_switch_is_off_by_default(text, expected):
     assert NorwegianNumberNormalizer()(text) == expected
