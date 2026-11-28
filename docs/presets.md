@@ -368,12 +368,12 @@ Words that are also something else stay words: sv `andra` and no `andre` (also "
 | de | `Das ist halt so.` | `das ist so` | `das ist halt so` |
 | de | `Ähhh, ich weiß nicht` | `ahhh ich weiss nicht` | `ich weiss nicht` |
 | nl | `bloedgroep O` | `bloedgroep` | `bloedgroep o` |
-| no | `for å gå` | `for ga` | `for a ga` |
+| no | `for å gå` | `for ga` | `for å gå` |
 | sv | `en typ av bil` | `en av bil` | `en typ av bil` |
 | da | `øhm, modstanden er 10 ohm` | `ohm modstanden er 10 ohm` | `modstanden er 10 ohm` |
 | fi | `sanoin tuota asiaa` | `sanoin asiaa` | `sanoin tuota asiaa` |
 | fr | `Ben Affleck` | `affleck` | `ben affleck` |
-| ro | `ă deci nu știu` | `a deci nu stiu` | `deci nu stiu` |
+| ro | `ă deci nu știu` | `a deci nu stiu` | `deci nu știu` |
 
 ## Custom preset
 
