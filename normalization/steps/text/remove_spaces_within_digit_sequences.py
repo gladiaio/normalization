@@ -10,9 +10,6 @@ _MIN_SEQUENCE_GROUPS = 3
 # Digits of a thousands group, and the most digits of the group before it ("10 000").
 _THOUSANDS_GROUP_DIGITS = 3
 _MAX_LEADING_GROUP_DIGITS = 3
-# Digits of each group of a number read in pairs ("19 84" from de "neunzehn
-# vierundachtzig", a year).
-_PAIR_DIGITS = 2
 
 _PLUS_PREFIX = rf"(?:\+|{re.escape(ProtectPlaceholder.PHONE_PLUS.value)})"
 # Two digit groups or more, separated by spaces only. A token that carries a letter
@@ -27,9 +24,8 @@ def _is_one_number(groups: list[str], spaced_thousands: bool) -> bool:
     if len(groups) >= _MIN_SEQUENCE_GROUPS:
         return True
     first, second = groups
+    # A number never starts with a zero: "0 6" and "06 12" are digits of a code.
     if _RE_PLUS_PREFIX.match(first) or first.startswith("0"):
-        return True
-    if len(first) == _PAIR_DIGITS and len(second) == _PAIR_DIGITS:
         return True
     return (
         spaced_thousands
@@ -48,10 +44,9 @@ class RemoveSpacesWithinDigitSequencesStep(TextStep):
 
     - three groups or more: a number dictated digit by digit or in pairs
       ("1 2 3" -> "123", "06 12 34 56 78" -> "0612345678");
-    - two groups the first of which starts with a zero or a phone plus, as a
-      number never does ("0 6" -> "06", "+33 612345678");
-    - two groups of two digits: a number read in pairs, such as a year
-      ("19 84" from de "neunzehn vierundachtzig" -> "1984");
+    - two groups the first of which starts with a zero or a phone plus: digits of
+      a code, as a number never starts with a zero ("0 6" -> "06",
+      "+33 612345678");
     - a number written with a space between thousands, in a language whose
       thousands separator is a space ("10 000" -> "10000" in French).
 

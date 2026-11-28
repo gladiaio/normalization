@@ -63,15 +63,16 @@ Delegates the word-to-digit mapping to operators.config.digit_words.
 
 **Base class:** `TextStep`
 
-Convert sequences of 3+ digit words to digits, leaving out the unit of a compound.
+Convert sequences of 3+ digit words to digits, reading the unit of a compound
+with its compound.
 
-Same as convert_digit_word_sequences_to_digits, except that a first digit word
-that ends a compound number with the words before it ("fifty three", fr
-"cinquante trois", es "cincuenta y tres", ro "douăzeci și trei") is left to the
-number expansion: "fifty three zero zero" -> "fifty three zero zero" (then
-"53 0 0" -> "5300"), where convert_digit_word_sequences_to_digits gives
-"fifty 300" (then "50300"). The language's own number expansion tells whether
-the words make one number.
+Same as convert_digit_word_sequences_to_digits, except when the first digit
+word ends a compound number with the one or two words before it ("fifty three",
+fr "cinquante trois", es "cincuenta y tres", ro "douăzeci și trei"): the
+compound is written as its number, followed by the digits of the rest of the
+run, "fifty three zero zero" -> "5300", where convert_digit_word_sequences_to_digits
+gives "fifty 300" (then "50300"). The language's own number expansion tells
+whether the words make one number.
 
 ### `convert_dots_to_words_in_technical_contexts`
 
@@ -329,7 +330,7 @@ hyphen, slash, colon or apostrophe chain the marker is glued to the next group
 that the two sides were digits.
 
 A number written with hyphens that is a phone number or a code (three groups
-or more that are not a date, a group with a leading zero, or 555-1234), and a
+or more that are not a date, or a local phone number 555-1234), and a
 number written with an apostrophe between thousands (1'000), are joined here:
 their separator is removed.
 
@@ -465,10 +466,9 @@ A run of groups is joined when it is:
 
 - three groups or more: a number dictated digit by digit or in pairs
   ("1 2 3" -> "123", "06 12 34 56 78" -> "0612345678");
-- two groups the first of which starts with a zero or a phone plus, as a
-  number never does ("0 6" -> "06", "+33 612345678");
-- two groups of two digits: a number read in pairs, such as a year
-  ("19 84" from de "neunzehn vierundachtzig" -> "1984");
+- two groups the first of which starts with a zero or a phone plus: digits of
+  a code, as a number never starts with a zero ("0 6" -> "06",
+  "+33 612345678");
 - a number written with a space between thousands, in a language whose
   thousands separator is a space ("10 000" -> "10000" in French).
 

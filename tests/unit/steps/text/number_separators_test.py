@@ -59,7 +59,8 @@ def test_steps_are_registered(step_cls) -> None:
         ("555-123-4567", "5551234567"),
         ("06-12-34-56-78", "0612345678"),
         ("555-1234", "5551234"),
-        ("789-09", "78909"),
+        ("3-0", f"3 {M}0"),
+        ("500-1000", "5001000"),
         ("1'000'000", "1000000"),
         # Nothing between two numbers, or a decimal: left alone.
         ("in 2020 50 people", "in 2020 50 people"),
@@ -85,8 +86,9 @@ def test_protect_number_separators(text: str, expected: str) -> None:
         # A leading zero or a phone plus: a code.
         (EnglishOperators, "0 6", "06"),
         (EnglishOperators, "+33 612345678", "+33612345678"),
-        # Two groups of two digits: a number read in pairs.
-        (EnglishOperators, "19 84", "1984"),
+        (EnglishOperators, "score 3 0", "score 3 0"),
+        # Two numbers read in pairs stay apart: a year and a range look the same.
+        (EnglishOperators, "20 30 people", "20 30 people"),
         # A thousands space, only where the language writes one.
         (FrenchOperators, "10 000 personnes", "10000 personnes"),
         (EnglishOperators, "10 000 people", "10 000 people"),

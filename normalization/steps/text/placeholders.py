@@ -299,8 +299,6 @@ def _is_one_hyphenated_number(groups: list[str]) -> bool:
     """A phone number or a code written with hyphens, not a range or a date."""
     if len(groups) > len(_LOCAL_PHONE_GROUP_DIGITS):
         return not _is_hyphenated_date(groups)
-    if any(g.startswith("0") for g in groups):
-        return True
     return tuple(len(g) for g in groups) == _LOCAL_PHONE_GROUP_DIGITS
 
 
@@ -318,7 +316,7 @@ class ProtectNumberSeparatorsKeepingNumbersApartStep(TextStep):
     that the two sides were digits.
 
     A number written with hyphens that is a phone number or a code (three groups
-    or more that are not a date, a group with a leading zero, or 555-1234), and a
+    or more that are not a date, or a local phone number 555-1234), and a
     number written with an apostrophe between thousands (1'000), are joined here:
     their separator is removed.
 
