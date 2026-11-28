@@ -1,7 +1,9 @@
 from normalization.languages.danish import DanishOperators
 from normalization.languages.english import EnglishOperators
 from normalization.steps import get_step_registry
-from normalization.steps.word.apply_word_replacements import ApplyWordReplacementsStep
+from normalization.steps.word.apply_word_replacements_keeping_standard_words import (
+    ApplyWordReplacementsKeepingStandardWordsStep,
+)
 from normalization.steps.word.apply_word_replacements_matching_folded_words import (
     ApplyWordReplacementsMatchingFoldedWordsStep,
 )
@@ -22,12 +24,14 @@ def test_a_word_is_matched_in_its_folded_form():
     # The Danish table maps "bjerge" (written folded) to "bjærge".
     step = ApplyWordReplacementsMatchingFoldedWordsStep()
     operators = DanishOperators()
-    assert step("bjerge", operators) == ApplyWordReplacementsStep()("bjerge", operators)
+    assert step("bjerge", operators) == ApplyWordReplacementsKeepingStandardWordsStep()(
+        "bjerge", operators
+    )
 
 
-def test_without_kept_letters_it_is_apply_word_replacements():
+def test_without_kept_letters_it_is_apply_word_replacements_keeping_standard_words():
     operators = EnglishOperators()
-    for word in ["vs", "mr", "colour", "hello"]:
+    for word in ["vs", "mr", "colour", "hello", "talk", "cannot"]:
         assert ApplyWordReplacementsMatchingFoldedWordsStep()(word, operators) == (
-            ApplyWordReplacementsStep()(word, operators)
+            ApplyWordReplacementsKeepingStandardWordsStep()(word, operators)
         )

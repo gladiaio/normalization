@@ -43,6 +43,18 @@ Apply multi-word phrase replacements (e.g. 'good bye' -> 'goodbye').
 Reads operators.config.sentence_replacements. Applies longest match first so that more specific phrases take priority over shorter overlapping ones.
 No effect when the dict is empty.
 
+### `apply_sentence_level_replacements_keeping_standard_words`
+
+**Base class:** `TextStep`
+
+Apply multi-word phrase replacements, leaving standard words as they are.
+
+Same as apply_sentence_level_replacements, but reads
+operators.config.sentence_replacements_keeping_standard_words, the table without
+the entries that rewrite a standard word into another word (nl 'checks' ->
+'cheques'). Falls back to operators.config.sentence_replacements when a language
+does not set it. Applies longest match first. No effect when neither is set.
+
 ### `casefold_text`
 
 **Base class:** `TextStep`
@@ -214,6 +226,39 @@ number expansion, which would read a 'plus' it writes as a sign. Words come from
 ``operators.config.spoken_symbols`` ('&', '#') and ``symbols_to_words`` ('+').
 None = step is skipped.
 
+### `convert_uppercase_roman_numerals_to_digits`
+
+**Base class:** `TextStep`
+
+Convert Roman numerals written in capitals to digits, up to MMMCMXCIX.
+
+Same as convert_roman_numerals_to_digits, but reads any well-formed numeral
+('Louis XIV' -> 'Louis 14', 'siglo XXI' -> 'siglo 21', 'Super Bowl LVIII' ->
+'Super Bowl 58') and only one written in capitals, so a word in small letters is
+never read as a numeral (da 'vi', cs 'v', tr 'ııı').
+
+A numeral right after a numeral noun (``operators.config.numeral_nouns``: en
+'chapter', 'world war'; fr 'tome') or a regnal name (``operators.config.
+regnal_names``: 'Henri', 'John Paul') is always read ('chapitre V', 'Henry V',
+'WORLD WAR II'). After a regnal name, a number up to
+``operators.config.regnal_ordinal_max`` is written as an ordinal, as it is said
+('Henry V' -> 'Henry 5th', es 'Felipe VI' -> 'Felipe 6º', but 'Alfonso XIII' ->
+'Alfonso 13'). Elsewhere:
+
+- a numeral of two letters or more made of I, V and X is read ('XIV', 'XXI'),
+  unless it is a word of the language (``operators.config.roman_shaped_words``:
+  es 'VI A TU HERMANO'); a language with no such list leaves a two-letter numeral
+  next to a word in capitals alone (da 'VI GÅR HJEM');
+- one holding L, C, D or M is read from four letters ('LVIII', 'MCMLXXXIV'); the
+  shorter ones are acronyms ('CD', 'DC', 'CV', 'XL', 'MIX');
+- one letter, I, V or X, is read only with an ordinal suffix and not at the start
+  of a sentence ('le Ve siècle' -> 'le 5e siècle'); otherwise it stays a letter
+  ('Malcolm X', 'the letter V', 'vitamin C', 'V-am').
+
+A numeral glued to a letter suffix of ``operators.config.digit_ordinal_suffixes``
+is written as a digit ordinal (fr 'XXe' -> '20e'), which protect_digit_ordinals
+then holds. Runs before expand_alphanumeric_codes_keeping_digit_runs.
+
 ### `convert_word_based_time_patterns`
 
 **Base class:** `TextStep`
@@ -227,6 +272,18 @@ No-op when required config is None.
 
 Regex patterns are compiled once per operators config instance and cached
 on the step to avoid recompilation on every call.
+
+### `expand_abbreviations_around_names`
+
+**Base class:** `TextStep`
+
+Expand the abbreviations whose reading depends on the words around them.
+
+A word table sees one lowercase token and cannot tell "St. Paul" (saint) from
+"Main St." (street), or "Gen. Patton" (general) from "Gen Z". This step reads the
+capitals around the abbreviation, so it runs before casefold_text. Delegates to
+operators.expand_abbreviations_around_names(); no-op for a language without such
+abbreviations.
 
 ### `expand_alphanumeric_codes`
 
@@ -243,12 +300,20 @@ Must run before casefold_text.
 
 **Base class:** `TextStep`
 
-Space out uppercase words and alphanumeric codes, keeping each run of digits whole.
+Split a token that mixes letters and digits where letters meet digits.
 
-'ABC123' -> 'A B C 123', '80kg' -> '80 K G'. Same as expand_alphanumeric_codes
-otherwise. That step writes '8 0 K G' and leaves the digits to be joined by
-remove_spaces_between_adjacent_digits; remove_spaces_within_digit_sequences
-keeps two groups of digits apart, so the run is kept whole here.
+'5km' -> '5 km', '1min30' -> '1 min 30', 'covid19' -> 'covid 19', 'AF447' ->
+'AF 447', 'A1B2' -> 'A 1 B 2': each run of letters and each run of digits becomes
+a word, whatever the case of the letters, so the glued and the spaced spellings
+meet ('5km' and '5 km', 'MP3' and 'mp3'). A word made of letters only is left
+whole, in capitals too ('NASA', 'WICHTIG'), and casefold_text lowercases it.
+expand_alphanumeric_codes spaces out every letter of a code and of a word in
+capitals ('5km' -> '5 K M', 'NASA' -> 'N A S A').
+
+Only Latin, Greek and Cyrillic letters are split from their digits: a token with
+a letter of another script (Japanese 'iPhone15を', Arabic) is left as it is, and so are ordinals of ``operators.config.ordinal_suffixes``
+('1st'), fractions and superscripts ('2½', 'm²'), e-mail addresses and tokens
+holding a protection marker.
 
 ### `expand_contractions`
 
@@ -257,6 +322,18 @@ keeps two groups of digits apart, so the run is kept whole here.
 Expand contractions (it's -> it is, can't -> cannot).
 
 Delegates to operators.expand_contractions().
+
+### `expand_contractions_without_slang`
+
+**Base class:** `TextStep`
+
+Expand contractions (it's -> it is, can't -> cannot), leaving slang as written.
+
+Same as expand_contractions, which in English also expands a chat abbreviation or
+a contraction written without its apostrophe, whatever its case, where it is a
+word or an acronym ('500 BC' -> '500 because', 'SOS' -> 'so is', 'the garden
+shed' -> 'the garden she would'). Delegates to
+operators.expand_contractions_without_slang().
 
 ### `expand_written_numbers_to_digits`
 
@@ -328,6 +405,18 @@ number of words, the markers cannot be put back and the text is fixed as is.
 **Base class:** `TextStep`
 
 Collapse space between 'v' and digit (v 2 -> v2). 'v' must be followed by a digit.
+
+### `fix_version_number_v_prefix_before_dotted_numbers`
+
+**Base class:** `TextStep`
+
+Collapse the space between 'v' and a dotted number only (v 2.0 -> v2.0).
+
+Same as fix_version_number_v_prefix, which glues 'v' to any number, also where
+'v' is a word (cs 'v 5 hodin' = at 5 o'clock, en '2 v 2' = versus). A version
+is only read where the number has a dot: a protected decimal ('v 2.0') or
+groups joined by the language's dot word ('v 1 dot 2 dot 3', from
+convert_dots_to_words_in_technical_contexts).
 
 ### `fold_compatibility_characters`
 
@@ -584,11 +673,42 @@ Replace . in decimal unit expressions with ‡ placeholder (e.g. 9.8 m/s → 9�
 
 Replace / in unit expressions with † placeholder (e.g. km/h → km†h).
 
+### `read_regnal_ordinals`
+
+**Base class:** `TextStep`
+
+Write the ordinal said after a regnal name the way its Roman numeral is written.
+
+A regnal number is said as an ordinal in most languages ('Henry the Fifth', de
+'Ludwig der Vierzehnte', sv 'Karl den tolfte'), and
+convert_uppercase_roman_numerals_to_digits writes the numeral as that ordinal
+('Henry V' -> 'Henry 5th'). After a name of ``operators.config.regnal_names``:
+
+- the article between the name and its ordinal is dropped
+  (``operators.config.regnal_articles``: 'Henry the 5th' -> 'Henry 5th');
+- a spelled ordinal that the number expansion leaves as a word, as it also means
+  something else, is read (``operators.config.regnal_spelled_ordinals``: es
+  'Felipe segundo' -> 'Felipe 2º'; fi 'Kaarle kahdestoista' -> 'Kaarle 12'), as an
+  ordinal up to ``operators.config.regnal_ordinal_max`` and as a cardinal above.
+
+Runs after the number expansion and fold_spelled_ordinals, which write the other
+spelled ordinals as ordinals ('Fifth' -> '5th', 'Vierzehnte' -> '14.').
+
 ### `remove_acronym_periods`
 
 **Base class:** `TextStep`
 
 Remove periods from acronyms (U.S.A. -> USA, U.S. -> US).
+
+### `remove_acronym_periods_any_length`
+
+**Base class:** `TextStep`
+
+Remove the periods of an acronym of any length (S.N.C.F. -> SNCF, U.S. -> US).
+
+Same as remove_acronym_periods, which only joins two or three letters, for any
+number of capitals, of any alphabet ('Ł.K.S.'). Small letters are left as they
+are ('e.g.').
 
 ### `remove_diacritics`
 
@@ -833,6 +953,17 @@ Reads ``operators.config.currency_symbol_to_word``. Multi-character symbols
 (e.g. ``kr``) are matched with word boundaries so amounts already written as
 ``… kronor`` are not parsed as ``… kr`` + ``onor``.
 
+### `replace_currency_with_singular_after_one`
+
+**Base class:** `TextStep`
+
+Replace currency symbols with their words next to amounts, singular after 1.
+
+Same as replace_currency, except that an amount of exactly 1 takes the singular
+of ``operators.config.currency_symbol_to_singular_word`` ("$1" -> "1 dollar", as
+"one dollar" and "1 dollar" are read), where replace_currency writes "1 dollars".
+A symbol without a singular keeps the word of ``currency_symbol_to_word``.
+
 ### `restore_decimal_separator_with_word`
 
 **Base class:** `RestoreStep`
@@ -913,6 +1044,16 @@ so ``operators.config.inserted_word_spellings`` maps the inserted word to that
 spelling ('3,5' -> '3 virgulă 5', like 'trei virgulă cinci'). Whole words only.
 None = step is skipped.
 
+### `spell_oclock_word_as_written`
+
+**Base class:** `TextStep`
+
+Rewrite the other spellings of the o'clock word to it (en 'oclock' -> "o'clock").
+
+Reads operators.config.oclock_spellings and operators.config.oclock_word, so that
+convert_oclock_to_numeric_time, which runs next, reads "five oclock" as it reads
+"five o'clock". No operation when either field is None.
+
 ## Word Steps
 
 ### `apply_word_replacements`
@@ -923,14 +1064,28 @@ Apply single-word replacements from the language operators.
 
 Skips email tokens. Uses a cached Replacer keyed on the language code.
 
+### `apply_word_replacements_keeping_standard_words`
+
+**Base class:** `WordStep`
+
+Apply single-word replacements, leaving letters and standard words as they are.
+
+Same as apply_word_replacements, but reads
+operators.get_word_replacements_keeping_standard_words(): the table without the
+entries that rewrite a single letter or a standard word into another word (nl 'k' ->
+'ik', 'u' -> 'je'), which a token seen without its context cannot tell apart.
+Skips email tokens.
+
 ### `apply_word_replacements_matching_folded_words`
 
 **Base class:** `WordStep`
 
 Apply single-word replacements, matching each word in its fully folded form.
 
-The word tables are matched against words that remove_diacritics folded. In a
-language whose letters remove_diacritics_keeping_letters keeps
-(``config.kept_letters``), a word is replaced when its fully folded form matches,
-exactly as with apply_word_replacements after remove_diacritics; a word that no
-entry matches keeps its letters. Without kept letters it is apply_word_replacements.
+Reads the table of apply_word_replacements_keeping_standard_words (without the
+entries that rewrite a letter or a standard word into another word). The word
+tables are matched against words that remove_diacritics folded. In a language whose
+letters remove_diacritics_keeping_letters keeps (``config.kept_letters``), a word is
+replaced when its fully folded form matches, exactly as after remove_diacritics; a
+word that no entry matches keeps its letters. Without kept letters it is
+apply_word_replacements_keeping_standard_words.

@@ -18,6 +18,11 @@ stages:
     # protect_number_separators_keeping_numbers_apart would read da "1. 2" as a sentence end,
     # and convert_dots_to_words_in_technical_contexts es "1.er" into "1 punto er".
     - protect_digit_ordinals
+    # Reads "St", the titles and "No." from the capitals and numbers around them, while
+    # the text still has them: "St. Paul" -> "saint", "Main St." -> "street", "Gen Z"
+    # stays, "No. 1" -> "number 1". gladia-3's word table writes "saint" and "general"
+    # for every "st" and "gen" ("main saint", "general z").
+    - expand_abbreviations_around_names
     # Reads aloud an operator between two numbers and a minus or comparison sign
     # before one ("5 + 5", "-5", ">50"), which remove_symbols deletes. Before
     # protect_phone_plus_symbol, which would take the "+" of "2+2" for a phone prefix.
@@ -44,14 +49,24 @@ stages:
     # Reads "20 °C", "20°C" and "20 ºC" alike, with the plural after any number but 1,
     # and "1° maggio" as an ordinal in the languages that write ordinals with "º".
     - convert_degree_signs_to_words
+    # "five oclock" is read as "five o'clock" (gladia-3: "5 of the clock").
+    - spell_oclock_word_as_written
     - convert_oclock_to_numeric_time
-    - remove_acronym_periods
+    # Joins the letters of a dotted acronym of any length ("S.N.C.F." -> "SNCF"),
+    # where gladia-3's remove_acronym_periods only joins two or three.
+    - remove_acronym_periods_any_length
     # Protect spelled-out letters (b-o-b, j o h n) before any word transform
     # can misinterpret individual letters as real words.
     - protect_hyphenated_letter_spelling
     - protect_space_separated_letter_spelling
-    - apply_sentence_level_replacements
-    - expand_contractions
+    # Without the entries that rewrite a standard word into another word (nl
+    # "checks" -> "cheques") or that fire on one sentence only (en "fire fire").
+    - apply_sentence_level_replacements_keeping_standard_words
+    # Leaves chat abbreviations and slang as written ("500 BC", "SOS", "shed"),
+    # which gladia-3's expand_contractions rewrites in English ("500 because").
+    # Reads "'s" and "'d" as "has" and "had" before a participle only those take
+    # ("it's been" -> "it has been", "he'd gone" -> "he had gone").
+    - expand_contractions_without_slang
 
     # --- Phase 3: Numeric transforms (before written-number expansion) ---
     # The plus word becomes a phone "+" only before a dictated phone number, never
@@ -82,11 +97,23 @@ stages:
     - convert_digit_word_sequences_to_digits_keeping_compound_units
 
     # --- Phase 4: Written-number expansion ---
+    # Reads numerals in capitals only, up to MMMCMXCIX ("Louis XIV" -> "Louis 14"),
+    # where gladia-3's convert_roman_numerals_to_digits reads II to IX in any case
+    # (da "vi" -> "6", cs "v" -> "5"). Before the expansion, so a numeral is read as
+    # its digits are (ro "XX-lea" as "20-lea", fr "XXe" as "20e").
+    - convert_uppercase_roman_numerals_to_digits
+    # Holds the ordinals it writes (de "XX. Jahrhundert" -> "20."), before
+    # protect_number_separators_keeping_numbers_apart reads "20." as a sentence end.
+    - protect_digit_ordinals # 2nd run
     # Holds the ordinals the expansion reads (da "første") as placeholders.
     - expand_written_numbers_to_digits_protecting_ordinals
     # fold_spelled_ordinals runs after the expansion, so a compound the expansion
     # reads whole (fr "vingt-deuxième" -> "22ème") is not split into "20" and "2e".
     - fold_spelled_ordinals
+    # Drops the article before a regnal ordinal and reads the spelled ordinals the
+    # expansion leaves as words, after a regnal name only: "Henry the Fifth" and
+    # "Henry V" -> "Henry 5th", es "Felipe segundo" -> "Felipe 2º".
+    - read_regnal_ordinals
     # 2nd run: the signs the number expansion writes ("minus five" -> "-5",
     # "two plus two" -> "2 +2").
     - convert_math_signs_to_words # 2nd run
@@ -110,8 +137,6 @@ stages:
     - convert_currency_symbols_to_words
 
     # --- Phase 5: Code and abbreviation expansion ---
-    # convert_roman_numerals_to_digits must run before expand_alphanumeric_codes
-    # to prevent "VIII" from being spaced out to "V I I I" instead of "8".
     # Removes an apostrophe between two letters without a space ("Ankara'da",
     # "п'ять", "geht's"), after expand_contractions read the contractions with
     # theirs, and before expand_alphanumeric_codes_keeping_digit_runs reads "l'OTAN".
@@ -120,13 +145,13 @@ stages:
     # de "Kund*innen"); any other hyphen between two letters stays a space.
     - join_hyphenated_compounds
     - expand_www_abbreviation
-    - convert_roman_numerals_to_digits
-    # 2nd run: the ordinals written by the number expansion (fr "5ème", nl "4e",
+    # 3rd run: the ordinals written by the number expansion (fr "5ème", nl "4e",
     # it "3ª"). Before expand_alphanumeric_codes, which would space out "5ème",
     # and remove_diacritics, which turns "º" into "o".
-    - protect_digit_ordinals # 2nd run
-    # Keeps the digits of a code whole ("80kg" -> "80 k g"), which gladia-3's
-    # expand_alphanumeric_codes spaces out for its digit collapse to join again.
+    - protect_digit_ordinals # 3rd run
+    # Splits a token only where letters meet digits ("5km" -> "5 km", "AF447" ->
+    # "AF 447") and leaves a word in capitals whole ("NASA"), where gladia-3's
+    # expand_alphanumeric_codes spaces out every letter ("5 k m", "n a s a").
     - expand_alphanumeric_codes_keeping_digit_runs
 
     # --- Phase 6: Casefold and cleanup ---
@@ -147,6 +172,10 @@ stages:
     - remove_filler_words_matching_folded_words
 
   word:
+    # Without the entries that rewrite a letter or a standard word into another word
+    # (nl "k" -> "ik"; en "talk" -> "talked", "cannot" -> "could not"). The word
+    # tables are written folded: a word matches in its fully folded form, as after
+    # gladia-3's remove_diacritics, and keeps its letters otherwise.
     - apply_word_replacements_matching_folded_words
 
   text_post:
@@ -162,7 +191,9 @@ stages:
     # fix_dot_adjacent_number_words must run before restore_decimal_separator
     # so that "zero dot one" → "0 dot 1" is done while "dot" is still a word.
     - fix_dot_adjacent_number_words
-    - fix_version_number_v_prefix
+    # Glues "v" to a dotted number only ("v 2.0" -> "v2.0"), where gladia-3's
+    # fix_version_number_v_prefix also glues the word "v" (cs "v 5 hodin").
+    - fix_version_number_v_prefix_before_dotted_numbers
     - restore_decimal_separator_with_word
     - convert_decimal_periods_to_decimal_word
     - remove_trailing_apostrophe_space
