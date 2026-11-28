@@ -23,6 +23,18 @@ Apply multi-word phrase replacements (e.g. 'good bye' -> 'goodbye').
 Reads operators.config.sentence_replacements. Applies longest match first so that more specific phrases take priority over shorter overlapping ones.
 No effect when the dict is empty.
 
+### `apply_sentence_level_replacements_keeping_standard_words`
+
+**Base class:** `TextStep`
+
+Apply multi-word phrase replacements, leaving standard words as they are.
+
+Same as apply_sentence_level_replacements, but reads
+operators.config.sentence_replacements_keeping_standard_words, the table without
+the entries that rewrite a standard word into another word (nl 'checks' ->
+'cheques'). Falls back to operators.config.sentence_replacements when a language
+does not set it. Applies longest match first. No effect when neither is set.
+
 ### `casefold_text`
 
 **Base class:** `TextStep`
@@ -121,6 +133,17 @@ Must run before casefold_text.
 Expand contractions (it's -> it is, can't -> cannot).
 
 Delegates to operators.expand_contractions().
+
+### `expand_contractions_and_short_forms`
+
+**Base class:** `TextStep`
+
+Expand contractions and the short forms expand_contractions leaves alone.
+
+Same as expand_contractions, plus the short forms written with an apostrophe inside
+or after a word, or glued to a number (nl "zo'n" -> "zo een", "foto's" -> "fotos",
+"14u30" -> "14 uur 30"), so a later step does not split them into stray letters.
+Delegates to operators.expand_contractions_and_short_forms().
 
 ### `expand_written_numbers_to_digits`
 
@@ -533,3 +556,15 @@ Restore † placeholder back to /.
 Apply single-word replacements from the language operators.
 
 Skips email tokens. Uses a cached Replacer keyed on the language code.
+
+### `apply_word_replacements_keeping_standard_words`
+
+**Base class:** `WordStep`
+
+Apply single-word replacements, leaving letters and standard words as they are.
+
+Same as apply_word_replacements, but reads
+operators.get_word_replacements_keeping_standard_words(): the table without the
+entries that rewrite a single letter or a standard word into another word (nl 'k' ->
+'ik', 'u' -> 'je'), which a token seen without its context cannot tell apart.
+Skips email tokens.
