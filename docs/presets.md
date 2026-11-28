@@ -7,7 +7,7 @@ A preset declares which steps run in each stage and in what order.
 | Name | Package path | What it adds |
 | --- | --- | --- |
 | `gladia-3` | `normalization/presets/gladia-3.yaml` | The preset behind Gladia's published WER figures |
-| `gladia-4` | `normalization/presets/gladia-4.yaml` | `gladia-3`, plus digit and spelled ordinals normalized to the same form (`premier` and `1re` → `1er`), and separate numbers kept apart (`July 4, 1976` → `july 4 1976`) |
+| `gladia-4` | `normalization/presets/gladia-4.yaml` | `gladia-3`, plus digit and spelled ordinals normalized to the same form (`premier` and `1re` → `1er`), separate numbers kept apart (`July 4, 1976` → `july 4 1976`), words in capitals and Roman numerals read as words and numbers (`NASA` → `nasa`, `Louis XIV` → `louis 14`) |
 
 ```python
 load_pipeline("gladia-3", language="en")
@@ -71,6 +71,27 @@ Words that are also something else stay words: sv `andra` and no `andre` (also "
 | en | `1.234,56` | `1 point 23456` | `1234 point 56` |
 
 Every other output is the same as `gladia-3`, except where a digit collapse glued two numbers that other steps left side by side (`12 Millionen` → `12 1000000` instead of `121000000`; `5 + 5` → `5 5` instead of `55`).
+
+#### Codes, capitals and Roman numerals
+
+- A word in capitals is a word: it is lowercased like any other, never spelled out letter by letter, so `NASA`, `Nasa` and `nasa` meet, and a text in capitals reads as the same text in small letters (`I AM HERE` → `i am here`). An acronym written with periods is one word too, whatever its length (`S.N.C.F.` → `sncf`, `U.S.` → `us`).
+- A token that mixes letters and digits is split where letters meet digits, and only there, whatever the case of its letters: `5km` and `5 km` → `5 km`, `1min30` → `1 min 30`, `covid19` → `covid 19`, `MP3` and `mp3` → `mp 3`, `AF447` and `AF 447` → `af 447`. A code whose letters and digits alternate stays spelled out (`A1B2` → `a 1 b 2`). Ordinals, fractions (`2½`) and e-mail addresses are left whole.
+- A Roman numeral is read only in capitals, from `II` to `MMMCMXCIX` (`Louis XIV` → `louis 14`, `el siglo XXI` → `el siglo 21`, `Super Bowl LVIII` → `super bowl 58`, fr `XXe` → `20e`, ro `XX-lea` as `20-lea`), so a word in small letters is never a numeral (da `vi`, cs `v`). A single letter is a numeral only after a name (`Louis V`, `Charles X`, fr `François Ier`), never `I` on its own; a numeral of two or three letters that holds `L`, `C`, `D` or `M` is an acronym (`CD`, `DC`, `CV`, `XL`, `MIX`); a two-letter numeral next to a word in capitals is a word (`VI GÅR HJEM`).
+- `v` is glued to a number only when the number has a dot, as a version (`v 2.0` → `v2 point 0`); otherwise it is a word (cs `v 5 hodin`, `2 v 2`).
+
+| Language | Input | `gladia-3` | `gladia-4` |
+| --- | --- | --- | --- |
+| en | `I AM HERE AND IT IS FINE` | `i a m h e r e a n d i t i s f i n e` | `i am here and it is fine` |
+| fr | `la NASA` | `la n a s a` | `la nasa` |
+| fr | `la S.N.C.F.` | `la s n c f` | `la sncf` |
+| pl | `Mam 10km do domu i 10 km do pracy.` | `mam 10 k m do domu i 10 km do pracy` | `mam 10 km do domu i 10 km do pracy` |
+| de | `3mal` | `3 m a l` | `3 mal` |
+| en | `flight AF447` | `flight a f 447` | `flight af 447` |
+| fr | `Louis XIV` | `louis x i v` | `louis 14` |
+| es | `el siglo XXI` | `el siglo x x i` | `el siglo 21` |
+| da | `vi går hjem` | `6 gar hjem` | `vi gar hjem` |
+| cs | `Bydlím v Praze.` | `bydlim 5 praze` | `bydlim v praze` |
+| cs | `v 5 hodin` | `v5 hodin` | `v 5 hodin` |
 
 ## Custom preset
 

@@ -104,6 +104,29 @@ When ``operators.config.roman_numerals_uppercase_only`` is True, multi-letter
 numerals match only in ALL CAPS (so Swedish/Norwegian ``vi`` / ``Vi`` are not
 read as 6). Standalone ``V`` still matches as 5 for titles like ``Louis V``.
 
+### `convert_uppercase_roman_numerals_to_digits`
+
+**Base class:** `TextStep`
+
+Convert Roman numerals written in capitals to digits, up to MMMCMXCIX.
+
+Same as convert_roman_numerals_to_digits, but reads any well-formed numeral
+('Louis XIV' -> 'Louis 14', 'siglo XXI' -> 'siglo 21', 'Super Bowl LVIII' ->
+'Super Bowl 58') and only one written in capitals, so a word is never read as a
+numeral (da 'vi', cs 'v', tr 'ııı'). A numeral is converted when it has:
+
+- two letters or more, made of I, V and X ('II', 'XIV', 'XXI');
+- four letters or more when it holds L, C, D or M ('LVIII', 'MCMLXXXIV'): the
+  shorter ones are acronyms or words ('CD', 'DC', 'CV', 'XL', 'MIX', 'DIX');
+- one letter, V or X, right after a name ('Louis V', 'Karl X'), or I with an
+  ordinal suffix (fr 'François Ier'). 'I' is never converted on its own, and a
+  letter after a small word stays a letter ('la lettre V', 'the V sign').
+
+A two-letter numeral next to a word in capitals is left alone (da 'VI GÅR HJEM').
+A numeral glued to a letter suffix of ``operators.config.digit_ordinal_suffixes``
+is written as a digit ordinal (fr 'XXe' -> '20e'), which protect_digit_ordinals
+then holds. Runs before expand_alphanumeric_codes_keeping_digit_runs.
+
 ### `convert_word_based_time_patterns`
 
 **Base class:** `TextStep`
@@ -133,12 +156,20 @@ Must run before casefold_text.
 
 **Base class:** `TextStep`
 
-Space out uppercase words and alphanumeric codes, keeping each run of digits whole.
+Split a token that mixes letters and digits where letters meet digits.
 
-'ABC123' -> 'A B C 123', '80kg' -> '80 K G'. Same as expand_alphanumeric_codes
-otherwise. That step writes '8 0 K G' and leaves the digits to be joined by
-remove_spaces_between_adjacent_digits; remove_spaces_within_digit_sequences
-keeps two groups of digits apart, so the run is kept whole here.
+'5km' -> '5 km', '1min30' -> '1 min 30', 'covid19' -> 'covid 19', 'AF447' ->
+'AF 447', 'A1B2' -> 'A 1 B 2': each run of letters and each run of digits becomes
+a word, whatever the case of the letters, so the glued and the spaced spellings
+meet ('5km' and '5 km', 'MP3' and 'mp3'). A word made of letters only is left
+whole, in capitals too ('NASA', 'WICHTIG'), and casefold_text lowercases it.
+expand_alphanumeric_codes spaces out every letter of a code and of a word in
+capitals ('5km' -> '5 K M', 'NASA' -> 'N A S A').
+
+Letters of a script written without spaces (Chinese, Japanese, Korean, Thai...)
+are left as they are, and so are ordinals of ``operators.config.ordinal_suffixes``
+('1st'), fractions and superscripts ('2½', 'm²'), e-mail addresses and tokens
+holding a protection marker.
 
 ### `expand_contractions`
 
@@ -218,6 +249,18 @@ number of words, the markers cannot be put back and the text is fixed as is.
 **Base class:** `TextStep`
 
 Collapse space between 'v' and digit (v 2 -> v2). 'v' must be followed by a digit.
+
+### `fix_version_number_v_prefix_before_dotted_numbers`
+
+**Base class:** `TextStep`
+
+Collapse the space between 'v' and a dotted number only (v 2.0 -> v2.0).
+
+Same as fix_version_number_v_prefix, which glues 'v' to any number, also where
+'v' is a word (cs 'v 5 hodin' = at 5 o'clock, en '2 v 2' = versus). A version
+is only read where the number has a dot: a protected decimal ('v 2.0') or
+groups joined by the language's dot word ('v 1 dot 2 dot 3', from
+convert_dots_to_words_in_technical_contexts).
 
 ### `fold_spelled_ordinals`
 
@@ -416,6 +459,16 @@ Replace / in unit expressions with † placeholder (e.g. km/h → km†h).
 **Base class:** `TextStep`
 
 Remove periods from acronyms (U.S.A. -> USA, U.S. -> US).
+
+### `remove_acronym_periods_any_length`
+
+**Base class:** `TextStep`
+
+Remove the periods of an acronym of any length (S.N.C.F. -> SNCF, U.S. -> US).
+
+Same as remove_acronym_periods, which only joins two or three letters, for any
+number of capitals, of any alphabet ('Ł.K.S.'). Small letters are left as they
+are ('e.g.').
 
 ### `remove_diacritics`
 
