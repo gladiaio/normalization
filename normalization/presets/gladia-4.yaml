@@ -14,7 +14,8 @@ stages:
     # --- Phase 1: Protect symbols from being erased by later cleanup ---
     # Run first so that email @/., phone +, time :, unit decimal/slash, and
     # number separators all survive remove_symbols later in this stage.
-    - protect_email_symbols
+    # The domain cannot end with a dot, and the address is held as one token.
+    - protect_email_symbols_keeping_sentence_end
     - protect_phone_plus_symbol
     - protect_time_colon
     - protect_unit_decimal
@@ -66,7 +67,8 @@ stages:
 
     # --- Phase 4: Written-number expansion ---
     # Holds the ordinals the expansion reads (da "første") as placeholders.
-    - expand_written_numbers_to_digits_protecting_ordinals
+    # Leaves the e-mail addresses held as one token whole ("john123").
+    - expand_written_numbers_to_digits_protecting_ordinals_keeping_emails
     # fold_spelled_ordinals runs after the expansion, so a compound the expansion
     # reads whole (fr "vingt-deuxième" -> "22ème") is not split into "20" and "2e".
     - fold_spelled_ordinals
@@ -76,7 +78,7 @@ stages:
     # protected before remove_symbols erases the separators.
     - protect_decimal_separator # 2nd run
     - protect_phone_plus_symbol # 2nd run
-    - protect_email_symbols # 2nd run
+    - protect_email_symbols_keeping_sentence_end # 2nd run
     - protect_number_separators_keeping_numbers_apart # 3rd run
 
     # --- Phase 5: Code and abbreviation expansion ---
@@ -138,7 +140,6 @@ stages:
     - fix_ampm_letter_spacing
     - remove_letter_spelling_markers
     - remove_zero_minutes_from_time
-    - remove_trailing_dot_word_from_emails
     - restore_unit_slash
 
     # --- Phase 4: Final cleanup ---

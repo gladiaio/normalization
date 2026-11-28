@@ -44,6 +44,40 @@ class ProtectEmailSymbolsStep(TextStep):
         return _RE_EMAIL.sub(_replace_email, text)
 
 
+# An address whose domain ends on a letter or digit: a full stop right after it
+# ends the sentence ("write to john@example.com. Thanks").
+_RE_EMAIL_KEEPING_SENTENCE_END = re.compile(
+    r"[a-zA-Z0-9_.+\-]+@[a-zA-Z0-9\-]+(?:\.[a-zA-Z0-9\-]+)+"
+)
+
+
+@register_step
+class ProtectEmailSymbolsKeepingSentenceEndStep(TextStep):
+    """Hold an e-mail address as one token, its @ and dots as placeholders.
+
+    Same placeholders as protect_email_symbols, with two differences:
+
+    - the address cannot end with a dot, so the full stop of the sentence after
+      it stays punctuation ("john@example.com. Thanks" -> "... dot com thanks",
+      where protect_email_symbols writes "... dot com dot thanks");
+    - the address is lower-cased and its placeholders are glued to its parts, so
+      it is one token, which expand_alphanumeric_codes leaves whole
+      ("JOHN.DOE@EXAMPLE.COM" and "john123@example.com" are not spelled out).
+
+    Uses TextStep directly: one match holds two different placeholders.
+    """
+
+    name = "protect_email_symbols_keeping_sentence_end"
+
+    def __call__(self, text: str, operators: LanguageOperators) -> str:
+        def _replace_email(match: re.Match) -> str:
+            email = match.group(0).lower()
+            email = email.replace("@", ProtectPlaceholder.EMAIL_AT.value)
+            return email.replace(".", ProtectPlaceholder.EMAIL_DOT.value)
+
+        return _RE_EMAIL_KEEPING_SENTENCE_END.sub(_replace_email, text)
+
+
 @register_step
 class RestoreEmailAtSymbolWithWordStep(TextStep):
     """Restore XATX placeholder with the language-specific 'at' word.

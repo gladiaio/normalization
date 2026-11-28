@@ -79,6 +79,10 @@ class NormalizationPipeline:
                 "restore_email_at_symbol_with_word",
                 "restore_email_dot_symbol_with_word",
             },
+            "protect_email_symbols_keeping_sentence_end": {
+                "restore_email_at_symbol_with_word",
+                "restore_email_dot_symbol_with_word",
+            },
             "protect_phone_plus_symbol": {"restore_phone_plus_symbol"},
             "protect_time_colon": {"restore_time_colon"},
             "protect_unit_decimal": {"restore_unit_decimal_as_word"},
@@ -94,6 +98,9 @@ class NormalizationPipeline:
             "fold_spelled_ordinals": {"restore_ordinals"},
             "protect_digit_ordinals": {"restore_ordinals"},
             "expand_written_numbers_to_digits_protecting_ordinals": {
+                "restore_ordinals"
+            },
+            "expand_written_numbers_to_digits_protecting_ordinals_keeping_emails": {
                 "restore_ordinals"
             },
             "protect_decimal_separator": {"restore_decimal_separator_with_word"},
