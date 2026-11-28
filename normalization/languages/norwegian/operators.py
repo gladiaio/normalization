@@ -1,3 +1,5 @@
+import re
+
 from normalization.languages.base import LanguageConfig, LanguageOperators
 from normalization.languages.norwegian.number_normalizer import (
     NorwegianNumberNormalizer,
@@ -107,6 +109,52 @@ NORWEGIAN_CONFIG = LanguageConfig(
     spelled_ordinals=SPELLED_ORDINALS,
 )
 
+# The spoken "dom" (de, dem) is also the noun "dom" (verdict). Read by
+# expand_contractions_and_short_forms (gladia-4): "dom" is the noun after a determiner,
+# a participle in -ende/-ande or a definite genitive, or before i, mot, over
+# ("lagmannsrettens dom", "en fellende dom", "dom i saken"); anywhere else it is the pronoun ("dom kommer", "med dom").
+_DOM_NOUN_AFTER = frozenset(
+    {
+        "en",
+        "den",
+        "denne",
+        "samme",
+        "sin",
+        "min",
+        "din",
+        "hans",
+        "hennes",
+        "deres",
+        "vår",
+        "ingen",
+        "noen",
+        "hver",
+    }
+)
+_DOM_NOUN_BEFORE = frozenset({"i", "mot", "over"})
+_RE_PARTICIPLE_OR_GENITIVE = re.compile(r"\w{2,}(?:ande|ende|ens|ets|nas|nes)$")
+_RE_DOM = re.compile(r"(?<!\w)dom(?!\w)", re.IGNORECASE)
+_RE_WORD = re.compile(r"\w+")
+
+
+def _pronoun_dom_to_de(text: str) -> str:
+    """Write the pronoun "dom" as "de", leaving the noun "dom" as it is."""
+
+    def _sub(m: re.Match[str]) -> str:
+        before = _RE_WORD.findall(text[: m.start()])
+        after = _RE_WORD.findall(text[m.end() :])
+        previous = before[-1].lower() if before else ""
+        following = after[0].lower() if after else ""
+        if (
+            previous in _DOM_NOUN_AFTER
+            or _RE_PARTICIPLE_OR_GENITIVE.match(previous)
+            or following in _DOM_NOUN_BEFORE
+        ):
+            return m.group(0)
+        return "de"
+
+    return _RE_DOM.sub(_sub, text)
+
 
 @register_language
 class NorwegianOperators(LanguageOperators):
@@ -115,10 +163,24 @@ class NorwegianOperators(LanguageOperators):
         self._number_normalizer = NorwegianNumberNormalizer(
             NORWEGIAN_CONFIG.currency_symbol_to_word,
         )
+        self._compound_number_normalizer = NorwegianNumberNormalizer(
+            NORWEGIAN_CONFIG.currency_symbol_to_word,
+            read_compound_numbers=True,
+        )
 
     def expand_written_numbers(self, text: str) -> str:
         """Convert Norwegian spelled-out numbers to digits (e.g. tjue fem → 25)."""
         return self._number_normalizer(text)
+
+    def expand_written_numbers_protecting_ordinals(self, text: str) -> str:
+        """The number expansion of gladia-4: expand_written_numbers, plus the years and
+        glued compounds gladia-3 leaves as words (see read_compound_numbers)."""
+        return self._compound_number_normalizer(text)
+
+    def expand_contractions_and_short_forms(self, text: str) -> str:
+        """expand_contractions, plus the spoken "dom" read as "de" where it is the
+        pronoun ("dom kommer"), not the noun ("tingsrättens dom")."""
+        return self.expand_contractions(_pronoun_dom_to_de(text))
 
     def get_word_replacements(self) -> dict[str, str]:
         from normalization.languages.norwegian.replacements import (
@@ -126,3 +188,10 @@ class NorwegianOperators(LanguageOperators):
         )
 
         return NORWEGIAN_REPLACEMENTS
+
+    def get_word_replacements_keeping_standard_words(self) -> dict[str, str]:
+        from normalization.languages.norwegian.replacements import (
+            NORWEGIAN_REPLACEMENTS_KEEPING_STANDARD_WORDS,
+        )
+
+        return NORWEGIAN_REPLACEMENTS_KEEPING_STANDARD_WORDS

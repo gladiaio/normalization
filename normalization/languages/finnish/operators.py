@@ -1,3 +1,5 @@
+import re
+
 from normalization.languages.base import LanguageConfig, LanguageOperators
 from normalization.languages.finnish.number_normalizer import FinnishNumberNormalizer
 from normalization.languages.registry import register_language
@@ -84,6 +86,11 @@ FINNISH_CONFIG = LanguageConfig(
     plus_word="plus",
 )
 
+# The spoken pronouns read by expand_contractions_and_short_forms (gladia-4), before
+# remove_diacritics turns "mää" into the noun "maa" (land) and "sä" into "sa".
+_RE_SPOKEN_PRONOUN = re.compile(r"(?<!\w)(mää|sä)(?!\w)", re.IGNORECASE)
+_SPOKEN_PRONOUN_TO_WORD = {"mää": "minä", "sä": "sinä"}
+
 
 @register_language
 class FinnishOperators(LanguageOperators):
@@ -92,12 +99,36 @@ class FinnishOperators(LanguageOperators):
         self._number_normalizer = FinnishNumberNormalizer(
             FINNISH_CONFIG.currency_symbol_to_word,
         )
+        self._compound_number_normalizer = FinnishNumberNormalizer(
+            FINNISH_CONFIG.currency_symbol_to_word,
+            read_compound_numbers=True,
+        )
 
     def expand_written_numbers(self, text: str) -> str:
         """Convert Finnish spelled-out numbers to digits (e.g. kaksi kymmentä viisi → 25)."""
         return self._number_normalizer(text)
 
+    def expand_written_numbers_protecting_ordinals(self, text: str) -> str:
+        """The number expansion of gladia-4: expand_written_numbers, plus the numbers
+        written as one word and the inflected ones (see read_compound_numbers)."""
+        return self._compound_number_normalizer(text)
+
+    def expand_contractions_and_short_forms(self, text: str) -> str:
+        """expand_contractions, plus the spoken pronouns "mää" and "sä" ("minä",
+        "sinä"), read while their diacritics still tell "mää" from "maa" (land)."""
+        text = _RE_SPOKEN_PRONOUN.sub(
+            lambda m: _SPOKEN_PRONOUN_TO_WORD[m.group(1).lower()], text
+        )
+        return self.expand_contractions(text)
+
     def get_word_replacements(self) -> dict[str, str]:
         from normalization.languages.finnish.replacements import FINNISH_REPLACEMENTS
 
         return FINNISH_REPLACEMENTS
+
+    def get_word_replacements_keeping_standard_words(self) -> dict[str, str]:
+        from normalization.languages.finnish.replacements import (
+            FINNISH_REPLACEMENTS_KEEPING_STANDARD_WORDS,
+        )
+
+        return FINNISH_REPLACEMENTS_KEEPING_STANDARD_WORDS

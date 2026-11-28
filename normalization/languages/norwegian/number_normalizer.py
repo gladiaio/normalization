@@ -197,11 +197,61 @@ def _hundred_multiplier(word: str) -> int | None:
     return _get(_ONES_2_9, word)
 
 
-class NorwegianNumberNormalizer:
-    """Convert Norwegian spelled-out numbers to digits."""
+# Read with read_compound_numbers only (gladia-4): the parts a number written as one
+# word is made of ("tohundre", "nittenhundre", "totusen").
+_GLUED_PARTS: frozenset[str] = frozenset(
+    {*_ONES_2_9, *_TEENS, *_TENS, "hundre", "tusen"}
+)
+# "en"/"ett"/"ein" only begin a glued number ("etthundre"): inside a word they are endings.
+_GLUED_FIRST_PARTS: frozenset[str] = frozenset({"en", "ett", "ein"})
 
-    def __init__(self, currency_symbol_to_word: dict[str, str] | None = None) -> None:
+
+def _split_into_parts(word: str) -> list[str] | None:
+    """Split a lowercase word into the fewest number parts it is made of, or None."""
+    # best[k]: the fewest parts word[:k] splits into.
+    best: list[list[str] | None] = [None] * (len(word) + 1)
+    best[0] = []
+    for end in range(1, len(word) + 1):
+        for start in range(end):
+            head = best[start]
+            if head is None:
+                continue
+            part = word[start:end]
+            allowed = _GLUED_PARTS | _GLUED_FIRST_PARTS if start == 0 else _GLUED_PARTS
+            if part in allowed or (start > 0 and _is_glued_tens(part)):
+                candidate = [*head, part]
+                current = best[end]
+                if current is None or len(candidate) < len(current):
+                    best[end] = candidate
+    return best[len(word)]
+
+
+def _is_glued_tens(part: str) -> bool:
+    """Tens and ones written together ("tjueen", "femtifem")."""
+    for prefix, _ in _TENS_PREFIXES:
+        rest = part[len(prefix) :]
+        if part.startswith(prefix) and rest and rest in _ONES_AFTER_TENS:
+            return True
+    return False
+
+
+class NorwegianNumberNormalizer:
+    """Convert Norwegian spelled-out numbers to digits.
+
+    ``read_compound_numbers`` also reads the numbers gladia-3 leaves as words: hundreds
+    and thousands written as one word ("tohundre" → 200, "totusen" → 2000) and a teen
+    before ``hundre`` (years: "nitten hundre og nitti" → 1990). Off by default: the
+    gladia-3 preset reads them as words, and a published preset keeps its output.
+    """
+
+    def __init__(
+        self,
+        currency_symbol_to_word: dict[str, str] | None = None,
+        *,
+        read_compound_numbers: bool = False,
+    ) -> None:
         self._currency_symbol_to_word = currency_symbol_to_word
+        self._read_compound_numbers = read_compound_numbers
         self._currency_plural_fixes = _currency_plural_fix_patterns(
             currency_symbol_to_word,
         )
@@ -212,6 +262,8 @@ class NorwegianNumberNormalizer:
         text = _normalize_currency_symbols(text, self._currency_symbol_to_word)
         text = _normalize_mixed_numbers(text)
         words = text.split()
+        if self._read_compound_numbers:
+            words = [part for word in words for part in self._split_glued(word)]
         out: list[str] = []
         i = 0
         n = len(words)
@@ -227,6 +279,19 @@ class NorwegianNumberNormalizer:
         text = " ".join(out)
         text = _apply_currency_plural_fixes(text, self._currency_plural_fixes)
         return text
+
+    def _split_glued(self, word: str) -> list[str]:
+        """Split a number written as one word into its parts ("tohundre" → "to",
+        "hundre"), when the parts make exactly one number. Any other word,
+        "hundrevis" among them, is returned whole."""
+        fw = _fold(word)
+        parts = _split_into_parts(fw)
+        if parts is None or len(parts) < 2:
+            return [word]
+        parsed = self._parse_number(parts, 0, len(parts))
+        if parsed is None or parsed[0] != len(parts):
+            return [word]
+        return parts
 
     def _parse_number(self, words: list[str], i: int, n: int) -> tuple[int, int] | None:
         if i >= n:
@@ -356,6 +421,9 @@ class NorwegianNumberNormalizer:
 
         if i + 1 < n and _fold(words[i + 1]) == "hundre":
             m = _hundred_multiplier(words[i])
+            if m is None and self._read_compound_numbers:
+                # Years: "nitten hundre og nitti" = 1990.
+                m = _get(_TEENS, words[i])
             if m is None:
                 return None
             base = m * 100

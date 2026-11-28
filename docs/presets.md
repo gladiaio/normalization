@@ -7,7 +7,7 @@ A preset declares which steps run in each stage and in what order.
 | Name | Package path | What it adds |
 | --- | --- | --- |
 | `gladia-3` | `normalization/presets/gladia-3.yaml` | The preset behind Gladia's published WER figures |
-| `gladia-4` | `normalization/presets/gladia-4.yaml` | `gladia-3`, plus digit and spelled ordinals normalized to the same form (`premier` and `1re` → `1er`) |
+| `gladia-4` | `normalization/presets/gladia-4.yaml` | `gladia-3`, plus digit and spelled ordinals normalized to the same form (`premier` and `1re` → `1er`), and Danish, Swedish, Norwegian and Finnish standard words kept and compound numbers read (`jeg vil ha det`, `nitten hundrede og halvfems` → `1990`) |
 
 ```python
 load_pipeline("gladia-3", language="en")
@@ -40,7 +40,36 @@ An ordinal is never a bare number, so it is not glued to a number next to it: da
 | nl | `de 1ste mei` | `de 1 is het e mei` | `de 1e mei` |
 | es | `el 1.º de mayo` | `el 1 o de mayo` | `el 1º de mayo` |
 
-Words that are also something else stay words: sv `andra` and no `andre` (also "other"), fr `seconde`, es `segundo` and `cuarto`, it `secondo` and `prima`, pt `segundo` and `segunda`, de `Erstens`. A number followed by a period is read as an ordinal in Danish, Norwegian and German only when another word follows it (`am 1. Mai`), not at the end of the text (`Ich habe 3.` → `ich habe 3`). Every other output is the same as `gladia-3`.
+Words that are also something else stay words: sv `andra` and no `andre` (also "other"), fr `seconde`, es `segundo` and `cuarto`, it `secondo` and `prima`, pt `segundo` and `segunda`, de `Erstens`. A number followed by a period is read as an ordinal in Danish, Norwegian and German only when another word follows it (`am 1. Mai`), not at the end of the text (`Ich habe 3.` → `ich habe 3`).
+
+#### Danish, Swedish, Norwegian and Finnish words and numbers
+
+`gladia-4` keeps the standard words that the `gladia-3` word tables rewrite into another word, and reads the numbers `gladia-3` leaves as words or splits:
+
+- A word that is also a standard word or a name stays as it is: da `ha` (have), `mia`, `maks`, `bla`, `medium`, `kikker`; sv and no `dom` (verdict) after a determiner, a participle or a genitive, or before `i`, `mot`, `över`/`over` (`tingsrättens dom`), elsewhere it is still read as the pronoun `de` (`dom kommer`); no `kor` (choir); fi `maa` (land), `et` (you do not), `toi`, `ton`, `sit`. The abbreviations are still read where they are one: da `ha` and `mia` after a number (`5 ha` → `5 hektar`), `maks` before a number, `bl.a.` with its dots. The spoken fi `mää` and `sä` are still `minä` and `sinä`, and `oon`, `oot` become `olen`, `olet` as `oo` becomes `ole`.
+- The singular currency stays singular: da and no `en krone`, sv `en krona` (`gladia-3`: `en kroner`, `en kronor`). After a number written in digits it is still the plural.
+- Danish two-word phrases are kept apart, and the one-word form is split instead: `for resten af året` stays as it is and `forresten` becomes `for resten`; the same for `stadig væk` and `selv om`.
+- A teen before `hundrede`, `hundra` or `hundre` is a year (`nitten hundrede og halvfems` → `1990`). `og`/`och` after `tusind`/`tusen` or `hundra` joins the smaller number after it (`to tusind og tyve` → `2020`, `hundra och fem` → `105`), not a second multiplied one (`fem tusind og seks tusind`). Danish `én`/`ét` are numbers (`én og tyve` → `21`), and a number word with a comma after it is read (`tyve, tredive` → `20 30`).
+- A number written as one word is read when the whole word is made of number parts: sv `tvåhundra`, `trehundrafemtio`, `tiotusen`, no `tohundre`, `totusen`, fi `kaksisataa`, `kaksituhattakaksikymmentä` (but sv `hundratals`, `nittonhundratalet` stay words).
+- Finnish: a tens word followed by a unit is one number (`kaksikymmentä viisi` → `25`, `gladia-3`: `205`); the genitive is read (`kahden viikon` → `2 viikon`, `kahdenkymmenen` → `20`, `sadan`, `tuhannen`); 2 to 1000 in the other cases are written as after digits (`viidellä` → `5 lla`, as `5:llä`; `yhdessä`, "together", stays a word).
+
+| Language | Input | `gladia-3` | `gladia-4` |
+| --- | --- | --- | --- |
+| da | `jeg vil ha det` | `jeg vil hektar det` | `jeg vil ha det` |
+| da | `for resten af året` | `forresten af aret` | `for resten af aret` |
+| da | `nitten hundrede og halvfems` | `nitten 190` | `1990` |
+| da | `to tusind og tyve` | `2000 og 20` | `2020` |
+| sv | `tingsrättens dom` | `tingsrattens de` | `tingsrattens dom` |
+| sv | `en krona` | `en kronor` | `en krona` |
+| sv | `trehundrafemtio` | `trehundrafemtio` | `350` |
+| no | `et kor synger` | `et hvor synger` | `et kor synger` |
+| no | `nitten hundre` | `nitten 100` | `1900` |
+| fi | `maa on kaunis` | `mina on kaunis` | `maa on kaunis` |
+| fi | `kaksisataa` | `kaksisataa` | `200` |
+| fi | `kaksikymmentä viisi` | `205` | `25` |
+| fi | `kahden viikon loma` | `kahden viikon loma` | `2 viikon loma` |
+
+Every other output is the same as `gladia-3`.
 
 ## Custom preset
 
