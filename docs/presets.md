@@ -275,7 +275,7 @@ Words that are also something else stay words: sv `andra` and no `andre` (also "
 
 #### Spanish
 
-Abbreviations that are also ordinary words or letters (`da` = gives, `d` = the letter, `tel`, `doc`, `ing`, `av`) are expanded only when written with their dot and followed by another word: `D. Juan` → `don juan`, `Dña. María` and `D.ª María` → `dona maria`, `Tel. 912` → `telefono 912`. Without the dot they stay as they are.
+Abbreviations that are also ordinary words or letters (`da` = gives, `d` = the letter, `tel`, `doc`, `ing`, `av`) are expanded only when written with their dot and followed by another word: `D. Juan` → `don juan`, `Dña. María` and `D.ª María` → `doña maria`, `Tel. 912` → `telefono 912`. Without the dot they stay as they are.
 
 Spelled numbers are read in more cases: a leading `mil`, `millón`/`millones` and `billón`/`billones` (with a spelled or digit multiplier: `2 millones`, `10 mil`), the apocopated and feminine forms inside a number (`veintiún`, `veintiuna`, `treinta y un`, `doscientas`), and a number word followed by punctuation. A bare `un`/`una` stays a word. Two complete numbers in a row stay two numbers.
 
@@ -283,11 +283,11 @@ Spelled numbers are read in more cases: a leading `mil`, `millón`/`millones` an
 | --- | --- | --- |
 | `me da igual` | `me doña igual` | `me da igual` |
 | `vitamina D` | `vitamina don` | `vitamina d` |
-| `Dña. María López` | `dna maria lopez` | `dona maria lopez` |
+| `Dña. María López` | `dna maria lopez` | `doña maria lopez` |
 | `mil novecientos noventa y dos` | `mil 992` | `1992` |
 | `un millón de habitantes` | `un millon de habitantes` | `1000000 de habitantes` |
 | `dos millones quinientos mil` | `2 millones 500000` | `2500000` |
-| `veintiún años` | `veintiun anos` | `21 anos` |
+| `veintiún años` | `veintiun anos` | `21 años` |
 | `tengo veinte, creo` | `tengo veinte creo` | `tengo 20 creo` |
 | `tres mil cuatro mil personas` | `7000 personas` | `3000 4000 personas` |
 | `el vigésimo primero` | `el vigesimo primero` | `el 21º` |

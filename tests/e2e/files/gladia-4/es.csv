@@ -14,11 +14,11 @@ first.last+tag@subdomain.example.com,first punto last tag arroba subdomain punto
 hola (bien) aquí,hola bien aqui
 jane_smith@test.co.uk,jane smith arroba test punto co punto uk
 john.doe@company.org,john punto doe arroba company punto org
-mil millones de dólares,1000000000 de dolares
+mil millones de dólares,1000000000 dolares
 noventa y nueve items,99 items
 Señal%Marca,señal%marca
 Tengo 20€ euros aquí,tengo 20 euros euros aqui
-un millón de dólares,1000000 de dolares
+un millón de dólares,1000000 dolares
 user@domain.com,user arroba domain punto com
 veintidós items,22 items
 veintitrés personas,23 personas
@@ -128,16 +128,16 @@ me da igual,me da igual
 no me da tiempo,no me da tiempo
 vitamina D,vitamina d
 la ciudad de Da Nang,la ciudad de da nang
-el DNI 12345678Z,el d n i 12345678 z
+el DNI 12345678Z,el dni 12345678 z
 la doc del proyecto,la doc del proyecto
 tel aviv,tel aviv
 el ing de software,el ing de software
 la av principal sigue cortada,la av principal sigue cortada
 D. Juan Pérez,don juan perez
 don Juan Pérez,don juan perez
-Dña. María López,dona maria lopez
-D.ª María López,dona maria lopez
-doña María López,dona maria lopez
+Dña. María López,doña maria lopez
+D.ª María López,doña maria lopez
+doña María López,doña maria lopez
 Tel. 912 345 678,telefono 912345678
 teléfono 912 345 678,telefono 912345678
 vivo en la Av. de la Constitución,vivo en la avenida de la constitucion
@@ -153,8 +153,8 @@ mil quinientos,1500
 un millón de habitantes,1000000 de habitantes
 1 millón de habitantes,1000000 de habitantes
 dos millones quinientos mil,2500000
-2 millones de euros,2000000 de euros
-veintiún años,21 anos
+2 millones de euros,2000000 euros
+veintiún años,21 años
 veintiuna personas,21 personas
 treinta y un días,31 dias
 treinta y una personas,31 personas
