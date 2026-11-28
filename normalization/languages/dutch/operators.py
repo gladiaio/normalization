@@ -39,7 +39,15 @@ _RE_GLUED_S = re.compile(rf"(?<=\w){_APOST}s\b")
 # 's before a word in -s, or joined to a name by a hyphen, is the old genitive "des"
 # ('s zomers, 's maandags, 's werelds, 's-Hertogenbosch), not only before the times of
 # day _RE_TEMPORAL_S knows. Before any other word it stays the verb ("dat 's goed").
-_RE_LEADING_S = re.compile(rf"(?<!\w){_APOST}s(?:\s+(?=\w+s\b)|-(?=\w))", re.IGNORECASE)
+# Words in -s that "is" often precedes ("dat 's niks", "hij 's thuis") are left out.
+_IS_BEFORE = r"iets|niets|niks|thuis|alles|ergens|nergens|anders|eens|pas"
+_RE_LEADING_S = re.compile(
+    rf"(?<!\w){_APOST}s(?:\s+(?!(?:{_IS_BEFORE})\b)(?=\w+s\b)|-(?=\w))",
+    re.IGNORECASE,
+)
+# A clitic glued to the word before it (da'k, is't, heb'm, zag'r, is'n): the same
+# expansion as after a space. Not after a single letter, so "d'r" is left alone.
+_RE_GLUED_CLITIC = re.compile(rf"(?<=\w\w){_APOST}([trnkm])\b", re.IGNORECASE)
 _RE_N_FORMS = re.compile(rf"(?<!\w)(zo|m|z){_APOST}n\b", re.IGNORECASE)
 _N_FORM_TO_WORDS = {"zo": "zo een", "m": "mijn", "z": "zijn"}
 # "14u30", "8u": u is the hour (uur), not the pronoun "u".
@@ -186,8 +194,10 @@ class DutchOperators(LanguageOperators):
 
         "14u30" -> "14 uur 30", "8u" -> "8 uur"; "dat's" -> "dat is"; "foto's" ->
         "fotos", "Jan's" -> "Jans"; "'s zomers" -> "des zomers" (but "dat 's goed" ->
-        "dat is goed"); "zo'n" -> "zo een", "m'n" -> "mijn", "z'n" -> "zijn". The
-        clitics 't, 'k, 'n, 'r, 'm are then expanded as in expand_contractions.
+        "dat is goed"); "zo'n" -> "zo een", "m'n" -> "mijn", "z'n" -> "zijn"; a clitic
+        glued to the word before it as after a space ("da'k" -> "da ik", "is't" ->
+        "is het"). The clitics 't, 'k, 'n, 'r, 'm after a space are then expanded as
+        in expand_contractions.
         """
 
         def _hour_sub(m: re.Match[str]) -> str:
@@ -200,6 +210,9 @@ class DutchOperators(LanguageOperators):
         text = _RE_GLUED_S.sub("s", text)
         text = _RE_LEADING_S.sub("des ", text)
         text = _RE_N_FORMS.sub(lambda m: _N_FORM_TO_WORDS[m.group(1).lower()], text)
+        text = _RE_GLUED_CLITIC.sub(
+            lambda m: f" {_CLITIC_LETTER_TO_WORD[m.group(1).lower()]}", text
+        )
         return self.expand_contractions(text)
 
     def get_word_replacements(self) -> dict[str, str]:
