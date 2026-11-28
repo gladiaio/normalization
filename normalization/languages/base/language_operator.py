@@ -43,6 +43,16 @@ class LanguageOperators:
         """Return the word-level replacement dict for this language. Empty by default."""
         return {}
 
+    def get_word_replacements_keeping_standard_words(self) -> dict[str, str]:
+        """
+        Return the word-level replacement dict without the entries that rewrite a single
+        letter or a standard word into another word (nl "k" -> "ik", "u" -> "je").
+
+        Read by apply_word_replacements_keeping_standard_words. Only a language whose
+        table has such entries overrides this; the rest return get_word_replacements().
+        """
+        return self.get_word_replacements()
+
     def get_compound_minutes(self) -> dict[str, str]:
         """Build compound minute expressions for this language (e.g. 'twenty-one' → '21').
 

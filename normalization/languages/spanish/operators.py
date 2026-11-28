@@ -2,6 +2,10 @@ import re
 
 from normalization.languages.base import LanguageConfig, LanguageOperators
 from normalization.languages.registry import register_language
+from normalization.languages.spanish.abbreviations import (
+    AMBIGUOUS_REPLACEMENT_KEYS,
+    DOTTED_ABBREVIATIONS,
+)
 from normalization.languages.spanish.number_normalizer import SpanishNumberNormalizer
 from normalization.languages.spanish.ordinals import (
     CANONICAL_SUFFIX,
@@ -121,6 +125,7 @@ SPANISH_CONFIG = LanguageConfig(
     digit_ordinal_suffixes=ORDINAL_SUFFIXES,
     canonical_ordinal_suffix=CANONICAL_SUFFIX,
     spelled_ordinals=SPELLED_ORDINALS,
+    dotted_abbreviations=DOTTED_ABBREVIATIONS,
 )
 
 
@@ -142,6 +147,15 @@ class SpanishOperators(LanguageOperators):
 
     def get_word_replacements(self) -> dict[str, str]:
         return SPANISH_REPLACEMENTS
+
+    def get_word_replacements_keeping_standard_words(self) -> dict[str, str]:
+        """SPANISH_REPLACEMENTS without the keys that are also ordinary words or letters
+        ("da", "d", "tel"): expand_dotted_abbreviations reads them with their dot."""
+        return {
+            key: value
+            for key, value in SPANISH_REPLACEMENTS.items()
+            if key not in AMBIGUOUS_REPLACEMENT_KEYS
+        }
 
     def expand_written_numbers(self, text: str) -> str:
         return self._number_normalizer(text)

@@ -28,6 +28,9 @@ stages:
     - normalize_numeric_time_formats
     - convert_degree_symbols_to_words
     - convert_oclock_to_numeric_time
+    # Before remove_acronym_periods and casefold_text: only the dot tells
+    # es "D. Juan" (don) from "vitamina D" and the verb "da".
+    - expand_dotted_abbreviations
     - remove_acronym_periods
     # Protect spelled-out letters (b-o-b, j o h n) before any word transform
     # can misinterpret individual letters as real words.
@@ -90,7 +93,7 @@ stages:
     - remove_filler_words
 
   word:
-    - apply_word_replacements
+    - apply_word_replacements_keeping_standard_words
 
   text_post:
     # --- Phase 1: Restore protected symbols and resolve placeholders ---

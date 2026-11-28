@@ -33,6 +33,12 @@ SpelledOrdinals: TypeAlias = dict[str, str]
 Matched as whole words, case-insensitively. Example (German): {'ersten': '1', 'zweite': '2'}
 """
 
+DottedAbbreviations: TypeAlias = dict[str, str]
+"""Maps an abbreviation written with its dot (or other mark) to its full word.
+Matched case-sensitively, as a whole token followed by another word.
+Example (Spanish): {'D.': 'don', 'Dña.': 'doña', 'Tel.': 'teléfono'}
+"""
+
 CharacterReplacements: TypeAlias = dict[str, str]
 """Maps single characters to their canonical replacement (possibly empty to delete).
 Applied character by character, before any other text step.
@@ -69,6 +75,11 @@ class LanguageConfig:
     sentence_replacements: SentenceReplacements | None = None
     """Multi-word phrase replacements applied before word splitting.
     Applied longest-match first. Used by apply_sentence_level_replacements. None = step is skipped."""
+    dotted_abbreviations: DottedAbbreviations | None = None
+    """Abbreviations written with their dot, expanded while the dot is still there
+    (es 'D. Juan' -> 'don Juan', 'Tel. 912' -> 'teléfono 912'), so the same letters
+    without a dot ('me da igual', 'vitamina D') stay as they are.
+    Used by expand_dotted_abbreviations. None = step is skipped."""
     digit_words: DigitWords | None = None
     """Maps word forms of single digits (0-9) to their digit characters.
     Used by steps that recognize isolated digit words in sequences or
