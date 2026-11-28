@@ -50,7 +50,9 @@ stages:
     # Reads a number written with either convention whole ("1,000" and "1.000"
     # in Spanish, "$1,200,000,000", "1,234.56") and leaves an IP address alone.
     - remove_thousand_separators_in_either_convention
-    - convert_dots_to_words_in_technical_contexts
+    # Writes the dot word in a domain, a file name, an IP address or a version only:
+    # a dotted date, phone number, abbreviation or sentence end gets none.
+    - convert_dots_to_words_in_technical_contexts_keeping_dates_and_sentences
     # protect_decimal_separator runs here for the first time (decimal patterns
     # only become distinct from thousand-separators after remove_thousand_separators).
     # protect_number_separators_keeping_numbers_apart runs a second time to cover
