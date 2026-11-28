@@ -77,3 +77,10 @@ REGNAL_NAMES: list[str] = [
 
 # Mots écrits avec les seules lettres des chiffres romains.
 ROMAN_SHAPED_WORDS: list[str] = ["mix", "dix", "cd", "cv", "dc", "xl", "mm", "cm", "mi"]
+
+# Only the first is said as an ordinal ("François premier", "Louis quatorze").
+REGNAL_ORDINAL_MAX = 1
+
+REGNAL_ARTICLES: list[str] | None = None
+
+REGNAL_SPELLED_ORDINALS: dict[str, str] | None = None

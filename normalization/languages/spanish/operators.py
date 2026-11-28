@@ -11,7 +11,10 @@ from normalization.languages.spanish.ordinals import (
 from normalization.languages.spanish.replacements import SPANISH_REPLACEMENTS
 from normalization.languages.spanish.roman_numerals import (
     NUMERAL_NOUNS,
+    REGNAL_ARTICLES,
     REGNAL_NAMES,
+    REGNAL_ORDINAL_MAX,
+    REGNAL_SPELLED_ORDINALS,
     ROMAN_SHAPED_WORDS,
 )
 
@@ -31,6 +34,9 @@ SPANISH_CONFIG = LanguageConfig(
     numeral_nouns=NUMERAL_NOUNS,
     regnal_names=REGNAL_NAMES,
     roman_shaped_words=ROMAN_SHAPED_WORDS,
+    regnal_ordinal_max=REGNAL_ORDINAL_MAX,
+    regnal_articles=REGNAL_ARTICLES,
+    regnal_spelled_ordinals=REGNAL_SPELLED_ORDINALS,
     code="es",
     decimal_separator=",",
     decimal_word="coma",

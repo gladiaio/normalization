@@ -54,3 +54,17 @@ ROMAN_SHAPED_WORDS: list[str] = [
     "mm",
     "cm",
 ]
+
+# A regnal number is said as a cardinal ("Carol întâi", "Carol al doilea", written
+# "Carol al II-lea"): it is written as one.
+REGNAL_ORDINAL_MAX: int | None = None
+
+REGNAL_ARTICLES: list[str] | None = None
+
+# Ordinals read after a regnal name only: "întâi" (first), which the number expansion leaves as a word.
+REGNAL_SPELLED_ORDINALS: dict[str, str] | None = {
+    "întâi": "1",
+    "intai": "1",
+    "întâiul": "1",
+    "intaiul": "1",
+}

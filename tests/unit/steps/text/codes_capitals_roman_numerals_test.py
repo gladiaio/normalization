@@ -5,10 +5,13 @@ the gladia-4 steps that read Roman numerals in capitals only, keep acronyms whol
 
 import pytest
 
-from normalization.constants.protectors import ProtectPlaceholder
+from normalization.constants.protectors import ProtectPlaceholder, ordinal_placeholder
 from normalization.languages.base import LanguageOperators
+from normalization.languages.dutch import DutchOperators
 from normalization.languages.english import EnglishOperators
+from normalization.languages.finnish import FinnishOperators
 from normalization.languages.french import FrenchOperators
+from normalization.languages.german import GermanOperators
 from normalization.languages.italian import ItalianOperators
 from normalization.languages.spanish import SpanishOperators
 from normalization.steps.text.convert_roman_numerals_to_digits import (
@@ -23,6 +26,7 @@ from normalization.steps.text.fix_version_number_v_prefix import (
     FixVersionNumberVPrefixBeforeDottedNumbersStep,
     FixVersionNumberVPrefixStep,
 )
+from normalization.steps.text.read_regnal_ordinals import ReadRegnalOrdinalsStep
 from normalization.steps.text.remove_acronym_periods import (
     RemoveAcronymPeriodsAnyLengthStep,
     RemoveAcronymPeriodsStep,
@@ -40,6 +44,7 @@ DECIMAL = ProtectPlaceholder.DECIMAL_SEPARATOR.value
         RemoveAcronymPeriodsAnyLengthStep,
         FixVersionNumberVPrefixBeforeDottedNumbersStep,
         ExpandContractionsWithoutSlangStep,
+        ReadRegnalOrdinalsStep,
     ],
 )
 def test_steps_are_registered(step_cls) -> None:
@@ -102,7 +107,12 @@ def test_convert_uppercase_roman_numerals_to_digits(
         (FrenchOperators, "Jean Paul II", "Jean Paul 2"),
         (EnglishOperators, "World War I", "World War 1"),
         (EnglishOperators, "WORLD WAR II", "WORLD WAR 2"),
-        (SpanishOperators, "Fernando VI", "Fernando 6"),
+        # After a regnal name, up to the language's highest regnal ordinal, the
+        # numeral is written as an ordinal placeholder.
+        (SpanishOperators, "Fernando VI", f"Fernando {ordinal_placeholder('6')}"),
+        (SpanishOperators, "Alfonso XIII", "Alfonso 13"),
+        (FrenchOperators, "Louis XIV", "Louis 14"),
+        (EnglishOperators, "Louis XIV", f"Louis {ordinal_placeholder('14')}"),
         # Anything else stays a letter.
         (FrenchOperators, "Malcolm X", "Malcolm X"),
         (EnglishOperators, "vitamin C", "vitamin C"),
@@ -125,7 +135,7 @@ def test_convert_uppercase_roman_numerals_reads_language_words(
     ("text", "expected"),
     [
         ("au XXe siècle", "au 20e siècle"),
-        ("le roi François Ier", "le roi François 1er"),
+        ("le roi François Ier", f"le roi François {ordinal_placeholder('1')}"),
         ("le Ve siècle", "le 5e siècle"),
         # A letter suffix after one letter counts after a name only.
         ("Ver de terre", "Ver de terre"),
@@ -198,3 +208,27 @@ def test_expand_contractions_without_slang(
     operators = EnglishOperators()
     assert ExpandContractionsWithoutSlangStep()(text, operators) == expected
     assert ExpandContractionsStep()(text, operators) == gladia_3
+
+
+@pytest.mark.parametrize(
+    ("operators_cls", "text", "expected"),
+    [
+        # The article between a regnal name and its ordinal is dropped.
+        (EnglishOperators, "Henry the 5th", "Henry 5th"),
+        (DutchOperators, "Willem de 3e", "Willem 3e"),
+        (
+            GermanOperators,
+            f"Ludwig der {ordinal_placeholder('14')}",
+            f"Ludwig {ordinal_placeholder('14')}",
+        ),
+        # Spelled ordinals the expansion leaves as words, after a regnal name only.
+        (SpanishOperators, "Felipe segundo", f"Felipe {ordinal_placeholder('2')}"),
+        (SpanishOperators, "un segundo", "un segundo"),
+        (FinnishOperators, "Kaarle kahdestoista", "Kaarle 12"),
+        # Not after a regnal name.
+        (EnglishOperators, "chapter the 5th", "chapter the 5th"),
+        (EnglishOperators, "Malcolm the 5th", "Malcolm the 5th"),
+    ],
+)
+def test_read_regnal_ordinals(operators_cls, text: str, expected: str) -> None:
+    assert ReadRegnalOrdinalsStep()(text, operators_cls()) == expected

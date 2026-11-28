@@ -1,6 +1,7 @@
 import re
 from functools import lru_cache
 
+from normalization.constants.protectors import ordinal_placeholder
 from normalization.languages.base import LanguageOperators
 from normalization.steps.base import TextStep
 from normalization.steps.registry import register_step
@@ -106,18 +107,21 @@ def _is_word_in_capitals(token: str) -> bool:
     return bool(letters) and letters.isupper() and not _is_numeral(letters)
 
 
-@lru_cache
-def _numbering_words_pattern(words: tuple[str, ...]) -> re.Pattern[str] | None:
-    """Matches text that ends with one of ``words`` then spaces, whatever the case.
-
-    A space or a hyphen inside an entry matches either ('Jean-Paul', 'Jean Paul').
-    """
-    if not words:
-        return None
-    alternatives = "|".join(
+def numbering_words_alternatives(words: list[str]) -> str:
+    """An alternation of ``words``, longest first, in which a space or a hyphen inside
+    an entry matches either ('Jean-Paul', 'Jean Paul')."""
+    return "|".join(
         re.sub(r"\\[ -]", r"[\\s-]+", re.escape(word))
         for word in sorted(words, key=lambda word: len(word), reverse=True)
     )
+
+
+@lru_cache
+def numbering_words_pattern(words: tuple[str, ...]) -> re.Pattern[str] | None:
+    """Matches text that ends with one of ``words`` then spaces, whatever the case."""
+    if not words:
+        return None
+    alternatives = numbering_words_alternatives(list(words))
     return re.compile(rf"(?<!\w)(?:{alternatives})\s+$", re.IGNORECASE)
 
 
@@ -133,7 +137,10 @@ class ConvertUppercaseRomanNumeralsToDigitsStep(TextStep):
     A numeral right after a numeral noun (``operators.config.numeral_nouns``: en
     'chapter', 'world war'; fr 'tome') or a regnal name (``operators.config.
     regnal_names``: 'Henri', 'John Paul') is always read ('chapitre V', 'Henry V',
-    'WORLD WAR II'). Elsewhere:
+    'WORLD WAR II'). After a regnal name, a number up to
+    ``operators.config.regnal_ordinal_max`` is written as an ordinal, as it is said
+    ('Henry V' -> 'Henry 5th', es 'Felipe VI' -> 'Felipe 6º', but 'Alfonso XIII' ->
+    'Alfonso 13'). Elsewhere:
 
     - a numeral of two letters or more made of I, V and X is read ('XIV', 'XXI'),
       unless it is a word of the language (``operators.config.roman_shaped_words``:
@@ -163,9 +170,11 @@ class ConvertUppercaseRomanNumeralsToDigitsStep(TextStep):
             )
             suffix_group = rf"(?P<suffix>{alternatives})?"
         pattern = re.compile(rf"(?<!\w)(?P<numeral>[IVXLCDM]+){suffix_group}(?!\w)")
-        numbering_words = _numbering_words_pattern(
+        numbering_words = numbering_words_pattern(
             tuple((config.numeral_nouns or []) + (config.regnal_names or []))
         )
+        regnal_names = numbering_words_pattern(tuple(config.regnal_names or []))
+        regnal_ordinal_max = config.regnal_ordinal_max
         roman_shaped_words = (
             None
             if config.roman_shaped_words is None
@@ -181,7 +190,15 @@ class ConvertUppercaseRomanNumeralsToDigitsStep(TextStep):
                 return match.group(0)
             text_before = text[: match.start()]
             if numbering_words is not None and numbering_words.search(text_before):
-                return f"{_roman_value(numeral)}{suffix}"
+                value = _roman_value(numeral)
+                if (
+                    regnal_ordinal_max is not None
+                    and value <= regnal_ordinal_max
+                    and regnal_names is not None
+                    and regnal_names.search(text_before)
+                ):
+                    return ordinal_placeholder(str(value))
+                return f"{value}{suffix}"
             if len(numeral) == 1:
                 if not suffix or _starts_sentence(text_before):
                     return match.group(0)

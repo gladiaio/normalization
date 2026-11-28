@@ -128,6 +128,23 @@ class LanguageConfig:
     unless a numeral noun or a regnal name comes before them ('Fernando VI'). Read by
     convert_uppercase_roman_numerals_to_digits (gladia-4).
     None = a two-letter numeral next to a word in capitals stays a word."""
+    regnal_ordinal_max: int | None = None
+    """The highest number said as an ordinal after a regnal name (en 'Henry the
+    Fifth': all of them; es 'Felipe sexto' but 'Alfonso trece': 10; fr 'François
+    premier' but 'Louis quatorze': 1). A Roman numeral after a name of
+    ``regnal_names`` up to this number is written as an ordinal ('Henry V' -> '5th',
+    es 'Felipe VI' -> '6º'), so that it meets the spoken form. Read by
+    convert_uppercase_roman_numerals_to_digits and read_regnal_ordinals (gladia-4).
+    None = a regnal numeral is written as a cardinal."""
+    regnal_articles: list[str] | None = None
+    """Articles said between a regnal name and its ordinal (en 'the', de 'der', sv
+    'den'), dropped there so that 'Henry the Fifth' meets 'Henry V'. Read by
+    read_regnal_ordinals (gladia-4). None = nothing is dropped."""
+    regnal_spelled_ordinals: SpelledOrdinals | None = None
+    """Spelled ordinals read after a regnal name only, as they mean something else
+    elsewhere (es 'segundo' = second, the time unit; sv 'andre' = other; fi ordinals,
+    which the number expansion leaves as words). Read by read_regnal_ordinals
+    (gladia-4). None = only the ordinals the expansion reads are found."""
     roman_numerals_uppercase_only: bool = False
     """When True, only treat Roman numerals as digits if they appear in ALL CAPS (e.g. VI, VIII).
 

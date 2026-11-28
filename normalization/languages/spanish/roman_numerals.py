@@ -70,3 +70,17 @@ ROMAN_SHAPED_WORDS: list[str] = [
     "mm",
     "cm",
 ]
+
+# Up to ten, a regnal number is said as an ordinal ("Felipe sexto"), above as a
+# cardinal ("Alfonso trece").
+REGNAL_ORDINAL_MAX = 10
+
+REGNAL_ARTICLES: list[str] | None = None
+
+# Ordinals read after a regnal name only: "segundo" (also the time unit) and "cuarto" (also a room), which the number
+# expansion leaves as words.
+REGNAL_SPELLED_ORDINALS: dict[str, str] | None = {
+    "segundo": "2",
+    "segunda": "2",
+    "cuarto": "4",
+}

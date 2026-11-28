@@ -60,3 +60,11 @@ REGNAL_NAMES: list[str] = [
 
 # Wörter, die nur aus Buchstaben römischer Zahlzeichen bestehen.
 ROMAN_SHAPED_WORDS: list[str] = ["mix", "cd", "cv", "dc", "xl", "mm", "cm", "mi"]
+
+# Every regnal number is said as an ordinal ("Ludwig der Vierzehnte").
+REGNAL_ORDINAL_MAX = 3999
+
+# Articles said between a regnal name and its ordinal, dropped there.
+REGNAL_ARTICLES: list[str] | None = ["der", "den", "dem", "des"]
+
+REGNAL_SPELLED_ORDINALS: dict[str, str] | None = None

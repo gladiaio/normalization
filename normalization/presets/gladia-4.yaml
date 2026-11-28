@@ -82,6 +82,10 @@ stages:
     # fold_spelled_ordinals runs after the expansion, so a compound the expansion
     # reads whole (fr "vingt-deuxième" -> "22ème") is not split into "20" and "2e".
     - fold_spelled_ordinals
+    # Drops the article before a regnal ordinal and reads the spelled ordinals the
+    # expansion leaves as words, after a regnal name only: "Henry the Fifth" and
+    # "Henry V" -> "Henry 5th", es "Felipe segundo" -> "Felipe 2º".
+    - read_regnal_ordinals
     # Re-protect after expansion: expand_written_numbers_to_digits can produce
     # new decimal numbers (e.g. "three point five" → "3.5"), new phone-number-
     # like digit sequences, and new email-adjacent patterns. All must be

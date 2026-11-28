@@ -118,7 +118,10 @@ never read as a numeral (da 'vi', cs 'v', tr 'ııı').
 A numeral right after a numeral noun (``operators.config.numeral_nouns``: en
 'chapter', 'world war'; fr 'tome') or a regnal name (``operators.config.
 regnal_names``: 'Henri', 'John Paul') is always read ('chapitre V', 'Henry V',
-'WORLD WAR II'). Elsewhere:
+'WORLD WAR II'). After a regnal name, a number up to
+``operators.config.regnal_ordinal_max`` is written as an ordinal, as it is said
+('Henry V' -> 'Henry 5th', es 'Felipe VI' -> 'Felipe 6º', but 'Alfonso XIII' ->
+'Alfonso 13'). Elsewhere:
 
 - a numeral of two letters or more made of I, V and X is read ('XIV', 'XXI'),
   unless it is a word of the language (``operators.config.roman_shaped_words``:
@@ -472,6 +475,27 @@ Replace . in decimal unit expressions with ‡ placeholder (e.g. 9.8 m/s → 9�
 **Base class:** `ProtectStep`
 
 Replace / in unit expressions with † placeholder (e.g. km/h → km†h).
+
+### `read_regnal_ordinals`
+
+**Base class:** `TextStep`
+
+Write the ordinal said after a regnal name the way its Roman numeral is written.
+
+A regnal number is said as an ordinal in most languages ('Henry the Fifth', de
+'Ludwig der Vierzehnte', sv 'Karl den tolfte'), and
+convert_uppercase_roman_numerals_to_digits writes the numeral as that ordinal
+('Henry V' -> 'Henry 5th'). After a name of ``operators.config.regnal_names``:
+
+- the article between the name and its ordinal is dropped
+  (``operators.config.regnal_articles``: 'Henry the 5th' -> 'Henry 5th');
+- a spelled ordinal that the number expansion leaves as a word, as it also means
+  something else, is read (``operators.config.regnal_spelled_ordinals``: es
+  'Felipe segundo' -> 'Felipe 2º'; fi 'Kaarle kahdestoista' -> 'Kaarle 12'), as an
+  ordinal up to ``operators.config.regnal_ordinal_max`` and as a cardinal above.
+
+Runs after the number expansion and fold_spelled_ordinals, which write the other
+spelled ordinals as ordinals ('Fifth' -> '5th', 'Vierzehnte' -> '14.').
 
 ### `remove_acronym_periods`
 

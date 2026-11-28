@@ -10,7 +10,10 @@ from normalization.languages.english.number_normalizer import EnglishNumberNorma
 from normalization.languages.english.replacements import ENGLISH_REPLACEMENTS
 from normalization.languages.english.roman_numerals import (
     NUMERAL_NOUNS,
+    REGNAL_ARTICLES,
     REGNAL_NAMES,
+    REGNAL_ORDINAL_MAX,
+    REGNAL_SPELLED_ORDINALS,
     ROMAN_SHAPED_WORDS,
 )
 from normalization.languages.english.sentence_replacements import (
@@ -59,6 +62,9 @@ ENGLISH_CONFIG = LanguageConfig(
     numeral_nouns=NUMERAL_NOUNS,
     regnal_names=REGNAL_NAMES,
     roman_shaped_words=ROMAN_SHAPED_WORDS,
+    regnal_ordinal_max=REGNAL_ORDINAL_MAX,
+    regnal_articles=REGNAL_ARTICLES,
+    regnal_spelled_ordinals=REGNAL_SPELLED_ORDINALS,
     code="en",
     decimal_separator=".",
     decimal_word="point",
@@ -121,6 +127,17 @@ ENGLISH_CONFIG = LanguageConfig(
     ],
     plus_word="plus",
     ordinal_suffixes=["st", "nd", "rd", "th"],
+    # Read by restore_ordinals (gladia-4) only: the regnal ordinals ('Henry V') are
+    # written as the number expansion writes a spelled ordinal ('fifth' -> '5th').
+    canonical_ordinal_suffix="th",
+    canonical_ordinal_suffix_by_ending={
+        "1": "st",
+        "2": "nd",
+        "3": "rd",
+        "11": "th",
+        "12": "th",
+        "13": "th",
+    },
     am_word="am",
     pm_word="pm",
 )
