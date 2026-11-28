@@ -6,11 +6,11 @@ only, adds what needs the words around it:
 
 - a compound ordinal stays words: in ``الثانية عشرة`` (12th) the ``عشرة`` is not the
   cardinal 10, as Arabic ordinals are never written as digits here;
-- the dual in construct before a noun: ``ألفا دولار`` = 2000, ``مئتا`` = 200,
+- the dual in construct before a noun: ``ألفا دولار`` = 2000, ``مائتا دولار`` = 200,
   ``مليونا شخص`` = 2000000 (``عشرون ألفا`` stays 20000: there ``ألفا`` is the count's
-  singular);
+  singular), and ``مئتا`` before a scale word (``مئتا ألف`` = 200000);
 - a number word behind a glued preposition, conjunction or article: ``بخمسة`` →
-  ``ب5``, ``لثلاثة`` → ``ل3``, ``الخمسة`` → ``ال5``, ``و«ستة»`` → ``و«6»``; a word
+  ``ب5``, ``لثلاثة`` → ``ل3``, ``الخمسة والعشرين`` → ``ال25``, ``و«ستة»`` → ``و«6»``; a word
   that is also an ordinary word with that prefix is not read (``لست``, ``كمية``,
   ``الاثنين``);
 - digits after a scale group: ``3 آلاف و500`` = 3500, ``ألف و500`` = 1500;
@@ -40,7 +40,11 @@ _DUAL_CONSTRUCT_SCALES: dict[str, tuple[int, int]] = {
     "مليارا": (2_000_000_000, 1_000_000_000),
 }
 
+# 200 in construct. Once its hamza is folded, مئتا is written ميتا, also "dead"
+# (عثر عليه ميتا) and a brand name: it is read only before a scale word
+# (مئتا ألف). مائتا has no such homograph and is also read before a noun.
 _DUAL_CONSTRUCT_HUNDREDS: dict[str, int] = {"مئتا": 200, "مائتا": 200}
+_UNAMBIGUOUS_DUAL_HUNDREDS = ("مائتا",)
 
 # Fractions of a scale word, by denominator: نصف مليون = 1000000 / 2.
 _SCALE_FRACTIONS: dict[str, int] = {"نصف": 2, "ربع": 4}
@@ -56,8 +60,9 @@ _NOUN_HOMOGRAPHS = ("ست", "سبع", "خمس", "تسع", "عشر")
 # water). A lone word for one (الأحد, لأحد) stays a word, as without a prefix.
 _NOT_PREFIXED = (*_NOUN_HOMOGRAPHS, "مئة", "مائة", "مية")
 
-# Number words never read behind the article: الاثنين is Monday, الألف the letter.
-_NOT_AFTER_ARTICLE = ("اثنين", "اثنان", "ألف")
+# Number words never read behind the article: الاثنين, الاتنين and الثنين are
+# Monday, التلات and الأربع are Tuesday and Wednesday in dialect, الألف the letter.
+_NOT_AFTER_ARTICLE = ("اثنين", "اثنان", "اتنين", "ثنين", "تلات", "أربع", "ألف")
 
 # A one-letter preposition or conjunction, or the article (لل is ل + ال), glued
 # to the word, optionally after the conjunction و.
@@ -103,12 +108,13 @@ class ArabicContextNumberNormalizer(ArabicNumberNormalizer):
         fold = self._fold
         self._dual_scales = {fold(k): v for k, v in _DUAL_CONSTRUCT_SCALES.items()}
         dual_hundreds = {fold(k): v for k, v in _DUAL_CONSTRUCT_HUNDREDS.items()}
-        self._hundreds = {**self._hundreds, **dual_hundreds}
+        self._dual_hundreds = dual_hundreds
+        self._unambiguous_dual_hundreds = {fold(w) for w in _UNAMBIGUOUS_DUAL_HUNDREDS}
         self._fractions = {fold(k): v for k, v in _SCALE_FRACTIONS.items()}
         self._half = fold(_HALF)
         self._noun_homographs = {fold(w) for w in _NOUN_HOMOGRAPHS}
         self._lexicon = self._lexicon | {*self._dual_scales, *dual_hundreds}
-        not_prefixed = {fold(w) for w in _NOT_PREFIXED}
+        not_prefixed = {fold(w) for w in _NOT_PREFIXED} | set(dual_hundreds)
         self._prefixable = self._lexicon - not_prefixed
         # After _prefixable: نصف and ربع are read before a scale word only.
         self._lexicon = self._lexicon | set(self._fractions)
@@ -217,7 +223,7 @@ class ArabicContextNumberNormalizer(ArabicNumberNormalizer):
             half = self._parse_and_a_half(toks, end, scale)
             if half is not None:
                 return half, total + scale // 2
-            nxt = self._parse_digits(toks, end, scale) or self._parse_term(toks, end)
+            nxt = self._parse_term(toks, end) or self._parse_digits(toks, end, scale)
             if nxt is None or nxt[2] >= scale:
                 break
             end, value, scale = nxt
@@ -225,16 +231,21 @@ class ArabicContextNumberNormalizer(ArabicNumberNormalizer):
         return end, total
 
     def _parse_term(self, toks: list[_Token], i: int) -> tuple[int, int, int] | None:
-        word = toks[i].word
+        word = toks[i].word or ""
         nxt = i + 1
-        if (
-            word in self._dual_scales
-            and self._joinable(toks, nxt)
-            and not toks[nxt].conj
-            and toks[nxt].word is None
-        ):
+        before_word = self._joinable(toks, nxt) and not toks[nxt].conj
+        before_noun = before_word and toks[nxt].word is None
+        if word in self._dual_scales and before_noun:
             value, scale = self._dual_scales[word]
             return nxt, value, scale
+        if word in self._dual_hundreds:
+            value = self._dual_hundreds[word]
+            if self._is_multiplier(toks, nxt):
+                mult = self._multipliers[toks[nxt].word or ""]
+                return nxt + 1, value * mult, mult
+            if word in self._unambiguous_dual_hundreds and before_noun:
+                return nxt, value, 1
+            return None
         return super()._parse_term(toks, i)
 
     @staticmethod
@@ -267,18 +278,20 @@ class ArabicContextNumberNormalizer(ArabicNumberNormalizer):
         return nxt + 1, scale // denominator, scale
 
     def _parse_and_a_half(self, toks: list[_Token], i: int, scale: int) -> int | None:
-        """End of ونصف after a scale word, past an echoed scale (ونصف المليون)."""
+        """End of ونصف after a scale word, past the scale word said again with or
+        without the article (مليون ونصف مليون, مليون ونصف المليون)."""
         if toks[i].word != self._half:
             return None
         end = i + 1
         echoed = self._word_at(toks, end)
         article = self._articles[0]
+        if echoed.startswith(article) and echoed not in self._single_scales:
+            echoed = echoed[len(article) :]
         if (
             end < len(toks)
             and not toks[i].trail
             and not toks[end].lead
-            and echoed.startswith(article)
-            and self._single_scales.get(echoed[len(article) :]) == scale
+            and self._single_scales.get(echoed) == scale
         ):
             end += 1
         return end

@@ -48,8 +48,8 @@ Arabic ordinals stay words. In a compound ordinal (11th to 19th, and 21st and up
 
 Spelled numbers are read in more cases:
 
-- the dual before a noun (`ألفا دولار` = 2000, `مئتا` = 200, `مليونا` = 2000000);
-- a number word behind a glued preposition, conjunction or article (`بخمسة` → `ب5`, `الخمسة` → `ال5`), except for words that are also ordinary words with that prefix (`لست`, `كمية`, `الاثنين`);
+- the dual before a noun (`ألفا دولار` = 2000, `مائتا دولار` = 200, `مليونا شخص` = 2000000). `مئتا` is read only before a scale word (`مئتا ألف` = 200000): once its hamza is folded it is spelled like `ميتا` (dead);
+- a number word behind a glued preposition, conjunction or article (`بخمسة` → `ب5`, `الخمسة والعشرين` → `ال25`, `القرن العشرين` → `القرن ال20`), except for words that are also ordinary words with that prefix (`لست`, `كمية`, `الاثنين`);
 - digits after a scale word (`3 آلاف و500` = 3500);
 - a half or a quarter of a scale word (`مليون ونصف` = 1500000, `نصف مليون` = 500000). A half of a smaller number (`ثلاثة ونصف`) is not a whole number and stays as written.
 
@@ -59,7 +59,7 @@ The short forms that are also nouns (`ست` lady, `خمس` a fifth, `عشر` a t
 | --- | --- | --- |
 | `القرن التاسع عشر` | `القرن التاسع 10` | `القرن التاسع عشر` |
 | `ألفا دولار` | `1000 دولار` | `2000 دولار` |
-| `مئتا دولار` | `ميتا دولار` | `200 دولار` |
+| `مائتا دولار` | `مايتا دولار` | `200 دولار` |
 | `بخمسة دولارات` | `بخمسه دولارات` | `ب5 دولارات` |
 | `3 آلاف و500` | `3000 و500` | `3500` |
 | `مليون ونصف` | `1000000 ونصف` | `1500000` |
