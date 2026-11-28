@@ -1,18 +1,18 @@
 input,expected
-j'ai dit c'est bien,jai dit cest bien
+j'ai dit c'est bien,j ai dit c est bien
 vingt trois pommes,23 pommes
 3 milliards d euros,3000000000 d euros
 euh alors hein bah oui,alors oui
 "12,5 degrés",12 virgule 5 degres
 pour 100 de réduction,pourcent de reduction
 pour cent de réduction,pourcent de reduction
-d'accord,daccord
-qu'il vient,quil vient
-n'est pas,nest pas
-l'ordinateur,lordinateur
-m'appelle,mappelle
-s'il vous plait,sil vous plait
-t'as vu,tas vu
+d'accord,d accord
+qu'il vient,qu il vient
+n'est pas,n est pas
+l'ordinateur,l ordinateur
+m'appelle,m appelle
+s'il vous plait,s il vous plait
+t'as vu,t as vu
 cent euros,100 euros
 mille deux cents,1200
 cinquante trois,53
@@ -43,7 +43,7 @@ septante et un,71
 x = 5,x egal a 5
 test@example.com,test arobase example point com
 bonjour (euh) ami,bonjour ami
-ça date d'hier,ca date dhier
+ça date d'hier,ca date d hier
 seize,16
 douze pommes,12 pommes
 quarante,40
@@ -113,3 +113,6 @@ en plus cinq personnes sont venues,en plus 5 personnes sont venues
 Canal+,canal plus
 Disney+,disney plus
 50 m²,50 m 2
+jusqu'à demain,jusqu a demain
+lorsqu'il pleut,lorsqu il pleut
+aujourd'hui,aujourdhui
