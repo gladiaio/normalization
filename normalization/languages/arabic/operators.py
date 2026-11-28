@@ -1,3 +1,6 @@
+from normalization.languages.arabic.context_number_normalizer import (
+    ArabicContextNumberNormalizer,
+)
 from normalization.languages.arabic.number_normalizer import ArabicNumberNormalizer
 from normalization.languages.arabic.replacements import ARABIC_REPLACEMENTS
 from normalization.languages.base import LanguageConfig, LanguageOperators
@@ -84,6 +87,31 @@ ARABIC_CONFIG = LanguageConfig(
         "£": "جنيه",
         "¥": "ين",
     },
+    # gladia-4's currency words, one form after every number: Arabic says the word in
+    # the singular, the dual or the plural depending on the number and on how it is
+    # spelled, so every form is read as the singular ("خمسة دولارات" -> "5 دولار").
+    currency_words={
+        "USD": ("دولار", "دولار"),
+        "EUR": ("يورو", "يورو"),
+        "GBP": ("جنيه", "جنيه"),
+        "JPY": ("ين", "ين"),
+        "SAR": ("ريال", "ريال"),
+        "AED": ("درهم", "درهم"),
+    },
+    currency_word_variants={
+        "دولارات": "USD",
+        "دولاران": "USD",
+        "دولارين": "USD",
+        "دولارا": "USD",
+        "جنيهات": "GBP",
+        "جنيهان": "GBP",
+        "جنيهين": "GBP",
+        "جنيها": "GBP",
+        "ريالات": "SAR",
+        "ريالا": "SAR",
+        "دراهم": "AED",
+        "درهما": "AED",
+    },
     character_replacements={
         **_HARAKAT,
         **_TATWEEL,
@@ -114,10 +142,20 @@ class ArabicOperators(LanguageOperators):
         self._number_normalizer = ArabicNumberNormalizer(
             ARABIC_CONFIG.character_replacements
         )
+        self._context_number_normalizer = ArabicContextNumberNormalizer(
+            ARABIC_CONFIG.character_replacements
+        )
 
     def expand_written_numbers(self, text: str) -> str:
         """Convert Arabic spelled-out numbers to digits (e.g. خمسة وعشرون → 25)."""
         return self._number_normalizer(text)
+
+    def expand_written_numbers_protecting_ordinals(self, text: str) -> str:
+        """gladia-4's number expansion: also reads a number word with its neighbours
+        (compound ordinals kept, the dual, glued prefixes, ونصف, homographs; see
+        context_number_normalizer). gladia-3's expand_written_numbers is unchanged.
+        Arabic ordinals stay words, so no ordinal placeholder is written."""
+        return self._context_number_normalizer(text)
 
     def get_word_replacements(self) -> dict[str, str]:
         return ARABIC_REPLACEMENTS

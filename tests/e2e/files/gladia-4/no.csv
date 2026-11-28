@@ -1,9 +1,9 @@
 input,expected
-ti euro,10 euros
+ti euro,10 euro
 2 < 5,2 mindre enn 5
-2 > 5,2 storre enn 5
+2 > 5,2 større enn 5
 50°C,50 grader celsius
-Det koster €50,det koster 50 euros
+Det koster €50,det koster 50 euro
 tjue fem kroner,25 kroner
 10 kr,10 kroner
 dom heter Anna,de heter anna
@@ -33,6 +33,43 @@ den tjueførste mai,den 21. mai
 den 20ende mai,den 20. mai
 den 1. 2 mai,den 1. 2 mai
 den 1 mai,den 1 mai
+nitten åttifire,1984
+Han ble født i nitten åttifire.,han ble født i 1984
+tjue til tretti kroner,20 til 30 kroner
+Harald V,harald 5.
+Harald den femte,harald 5.
+Jeg så en bjørn,jeg så en bjørn
+5 > 3,5 større enn 3
+fem større enn tre,5 større enn 3
+>50 personer,større enn 50 personer
+£5,5 pund
+fem pund,5 pund
+"€ 5,50",5 euro 50
+20 kr,20 kroner
+et viktig punkt,et viktig punkt
+klokka 19.30,klokka 19:30
+17.05.2024,17 05 2024
+f.eks.,f eks
+Vi ses klokka åtte.,vi ses klokka 8:00
+Vi ses klokka 8.,vi ses klokka 8:00
+Vi ses klokka 8.00.,vi ses klokka 8:00
+Vi ses klokka 8:00.,vi ses klokka 8:00
+dom i saken,dom i saken
+lagmannsrettens dom,lagmannsrettens dom
+dom kommer i morgen,de kommer i morgen
+et kor synger,et kor synger
+en krone,1 krone
+nitten hundre,1900
+nittenhundre og nitti,1990
+tohundre,200
+tohundre og femti,250
+totusen,2000
+hundrevis av mennesker,hundrevis av mennesker
+to tusen og tjue,2020
+fem tusen og seks tusen,5000 og 6000
+to hundre og tre hundre,200 og 300
+to tusen og så videre,2000 og så videre
+hva synes dom om det,hva synes de om det
 5 mm regn,5 mm regn
 for å gå,for a ga
 jeg liker å lese,jeg liker a lese
@@ -43,3 +80,4 @@ vitamin A,vitamin a
 plan A og plan B,plan a og plan b
 liksom alle andre,liksom alle andre
 "øhh, jeg vet ikke",jeg vet ikke
+åpent fra 9 til 17,åpent fra 9:00 til 17:00

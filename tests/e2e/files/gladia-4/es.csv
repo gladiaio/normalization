@@ -1,31 +1,31 @@
 input,expected
-$99,99 dólares
-"100,50 €",100 coma 50
+$99,99 dolares
+"100,50 €",100 euros 50
 9.8 m/s,9 coma 8 m/s
 admin+tag@example.com,admin tag arroba example punto com
 cien mil items,100000 items
 "Cuesta 12,5 euros",cuesta 12 coma 5 euros
 diez mil personas,10000 personas
 dos mil items,2000 items
-dos millones de personas,2 millones de personas
-"El precio es 99,99 €",el precio es 99 coma 99
+"El precio es 99,99 €",el precio es 99 euros 99
+dos millones de personas,2000000 de personas
 Escribe a test@ejemplo.es por favor,escribe a test arroba ejemplo punto es por favor
 first.last+tag@subdomain.example.com,first punto last tag arroba subdomain punto example punto com
 hola (bien) aquí,hola bien aqui
 jane_smith@test.co.uk,jane smith arroba test punto co punto uk
 john.doe@company.org,john punto doe arroba company punto org
-mil millones de dólares,mil millones de dolares
+mil millones de dólares,1000000000 dolares
 noventa y nueve items,99 items
-Señal%Marca,senal%marca
+Señal%Marca,señal%marca
 Tengo 20€ euros aquí,tengo 20 euros euros aqui
-un millón de dólares,un millon de dolares
+un millón de dólares,1000000 dolares
 user@domain.com,user arroba domain punto com
 veintidós items,22 items
 veintitrés personas,23 personas
 Veintitrés personas aquí,23 personas aqui
 Visita www.ejemplo.com ahora,visita w w w punto ejemplo punto com ahora
 www.gladia.io,w w w punto gladia punto io
-¢25,25 céntimos
+¢25,25 centimos
 £50,50 libras
 ¥1000,1000 yenes
 cinco manzanas,5 manzanas
@@ -57,6 +57,120 @@ el 1.er piso,el 1º piso
 el primero 2 de mayo,el 1º 2 de mayo
 el uno de mayo,el 1 de mayo
 el 2 de mayo,el 2 de mayo
+2-3 días,2 3 dias
+"en 2023, 5 personas murieron",en 2023 5 personas murieron
+3/4,3 4
+cincuenta y tres cero cero,5300
+192.168.1.1,192 punto 168 punto 1 punto 1
+"cuesta 1,000 pesos",cuesta 1000 pesos
+"$1,234.56",1234 dolares 56
+"1,2,3",1 2 3
+"1, 2, 3",1 2 3
+"uno, dos, tres",1 2 3
+ayer vi a tu hermano,ayer vi a tu hermano
+el siglo XXI,el siglo 21
+la ONU y la OTAN,la onu y la otan
+covid19,covid 19
+covid 19,covid 19
+VI A TU HERMANO,vi a tu hermano
+capítulo V,capitulo 5
+CAPÍTULO VI,capitulo 6
+Felipe V,felipe 5º
+Juan Carlos I,juan carlos 1º
+vitamina C,vitamina c
+el plan B,el plan b
+Felipe VI,felipe 6º
+Felipe sexto,felipe 6º
+Felipe II,felipe 2º
+Felipe segundo,felipe 2º
+Alfonso trece,alfonso 13
+25 °C,25 grados celsius
+25 ºC,25 grados celsius
+el 1° de mayo,el 1º de mayo
+-5 grados,menos 5 grados
+1 + 1 = 2,1 mas 1 igual a 2
+dos más dos son cuatro,2 mas 2 son 4
+Johnson & Johnson,johnson y johnson
+él habló,el hablo
+e-mail,email
+el año y el ano,el año y el ano
+"España, mañana",españa mañana
+50 €,50 euros
+"3,50 €",3 euros 50
+1€,1 euro
+50 EUR,50 euros
+US$ 100,100 dolares
+cinco euros con cincuenta,5 euros 50
+en 2020 Real Madrid ganó,en 2020 real madrid gano
+a las ocho en punto,a las 8:00 en punto
+es un buen punto,es un buen punto
+10.30 h,10:30
+a las tres y media,a las 3:30
+24.12.2023,24 12 2023
+vino a casa.Luego se fue,vino a casa luego se fue
+Llegamos a las ocho.,llegamos a las 8:00
+Llegamos a las 8.,llegamos a las 8:00
+Llegamos a las 8:00.,llegamos a las 8:00
+Llegamos a las 8.00.,llegamos a las 8:00
+Llegamos a las 8h.,llegamos a las 8:00
+Comemos a la una.,comemos a la 1:00
+Comemos a la 1:00.,comemos a la 1:00
+a la una y media,a la 1:30
+a la 1:30,a la 1:30
+Comemos al mediodía.,comemos al 12:00
+Comemos al 12:00.,comemos al 12:00
+Trabajó ocho horas.,trabajo 8 horas
+abierto de 9 a 17 h,abierto de 9:00 a 17:00
+abierto de 9:00 a 17:00,abierto de 9:00 a 17:00
+de las 9 a las 17,de las 9:00 a las 17:00
+de 3 a 5 años,de 3 a 5 años
+me da igual,me da igual
+no me da tiempo,no me da tiempo
+vitamina D,vitamina d
+la ciudad de Da Nang,la ciudad de da nang
+el DNI 12345678Z,el dni 12345678 z
+la doc del proyecto,la doc del proyecto
+tel aviv,tel aviv
+el ing de software,el ing de software
+la av principal sigue cortada,la av principal sigue cortada
+D. Juan Pérez,don juan perez
+don Juan Pérez,don juan perez
+Dña. María López,doña maria lopez
+D.ª María López,doña maria lopez
+doña María López,doña maria lopez
+Tel. 912 345 678,telefono 912345678
+teléfono 912 345 678,telefono 912345678
+vivo en la Av. de la Constitución,vivo en la avenida de la constitucion
+vivo en la avenida de la Constitución,vivo en la avenida de la constitucion
+el Ing. Pérez,el ingeniero perez
+"tengo veinte, creo",tengo 20 creo
+tengo veinte.,tengo 20
+tengo 20.,tengo 20
+"veinte, treinta",20 30
+mil novecientos noventa y dos,1992
+nací en mil novecientos ochenta y cuatro,naci en 1984
+mil quinientos,1500
+un millón de habitantes,1000000 de habitantes
+1 millón de habitantes,1000000 de habitantes
+dos millones quinientos mil,2500000
+2 millones de euros,2000000 euros
+veintiún años,21 años
+veintiuna personas,21 personas
+treinta y un días,31 dias
+treinta y una personas,31 personas
+doscientas personas,200 personas
+trescientas cincuenta mil personas,350000 personas
+tres mil cuatro mil personas,3000 4000 personas
+dos coma cinco millones de euros,2 coma 5 millones de euros
+"2,5 millones de euros",2 coma 5 millones de euros
+pagué cien una vez,pague 100 una vez
+el vigésimo primero,el 21º
+el 21.º,el 21º
+la vigésima primera edición,la 21º edicion
+la 21.ª edición,la 21º edicion
+el vigésimo segundo piso,el 22º piso
+el trigésimo aniversario,el 30º aniversario
+el 30.º aniversario,el 30º aniversario
 es muy bueno,es muy bueno
 ella está en casa,ella esta en casa
 ¿cómo está usted?,como esta usted
