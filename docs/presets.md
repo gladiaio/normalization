@@ -126,7 +126,6 @@ Apart from the changes below, every other output is the same as `gladia-3`, exce
 | en | `one point five` | `15` | `1 point 5` |
 | en | `I gave him one dollar` | `i gave him one` | `i gave him 1 dollar` |
 | en | `1% of the people` | `one% of the people` | `1 percent of the people` |
-Every other output is the same as `gladia-3`, except where a digit collapse glued two numbers that other steps left side by side (`12 Millionen` → `12 1000000` instead of `121000000`).
 
 #### Symbols, apostrophes and Unicode forms
 
@@ -254,10 +253,10 @@ Words that are also something else stay words: sv `andra` and no `andre` (also "
 
 `gladia-4` also keeps Dutch letters and standard words as they are, and reads the short forms written with an apostrophe or glued to a number:
 
-- A single letter stays a letter (`vitamine K`, `T-shirt`, `KLM`), and `u`, `uw`, `zij`, `den`, `de mijne`, `de zijne` and `checks` are kept: the word replacements no longer rewrite a letter or a standard word into another word. The clitics written with their apostrophe (`'k`, `'t`, `'n`, `'r`, `'m`) are still expanded.
+- A single letter stays a letter (`vitamine K`, `T-shirt`), and `u`, `uw`, `zij`, `den`, `de mijne`, `de zijne` and `checks` are kept: the word replacements no longer rewrite a letter or a standard word into another word. The clitics written with their apostrophe (`'k`, `'t`, `'n`, `'r`, `'m`) are still expanded.
 - `'s` glued to a word is a plural or a genitive and is joined to it (`foto's` → `fotos`, `Jan's` → `jans`), except after `dat`, `da`, `wat`, `het`, `dit`, `die`, `hier`, `daar`, `waar`, `hoe`, `wie`, where it is the verb (`dat's` → `dat is`). `'s` before a word in `-s` or before a hyphen is `des` (`'s zomers`, `'s maandags`, `'s-Hertogenbosch`), as `'s ochtends` already was; before any other word it is `is`.
 - `zo'n`, `m'n`, `z'n` become `zo een`, `mijn`, `zijn`.
-- `14u30` and `8u` read the `u` as the hour: `14 uur 30`, `8 uur`.
+- `14u30` and `8u` read the `u` as the hour: `8u` → `8 uur`, and after a clock time word it is the clock time (`om 14u30` and `om 14 uur 30` → `om 14:30`, `om 8u` → `om 8:00`).
 - `pond` after a number stays `pond` (the weight as well as the currency), and `£5` and `5 ponden` give `5 pond` too.
 
 | Input | `gladia-3` | `gladia-4` |
@@ -266,7 +265,7 @@ Words that are also something else stay words: sv `andra` and no `andre` (also "
 | `'s zomers` | `is zomers` | `des zomers` |
 | `zo'n ding` | `zo n ding` | `zo een ding` |
 | `vitamine K en vitamine T` | `vitamine ik en vitamine het` | `vitamine k en vitamine t` |
-| `om 14u30` | `om 14 je 30` | `om 14 uur 30` |
+| `om 14u30` | `om 14 je 30` | `om 14:30` |
 | `Kunt u mij helpen?` | `kunt je mij helpen` | `kunt u mij helpen` |
 | `Zij aan zij` | `ze aan ze` | `zij aan zij` |
 | `5 pond gehakt` | `5 ponden gehakt` | `5 pond gehakt` |
