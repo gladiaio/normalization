@@ -7,7 +7,7 @@ A preset declares which steps run in each stage and in what order.
 | Name | Package path | What it adds |
 | --- | --- | --- |
 | `gladia-3` | `normalization/presets/gladia-3.yaml` | The preset behind Gladia's published WER figures |
-| `gladia-4` | `normalization/presets/gladia-4.yaml` | `gladia-3`, plus digit and spelled ordinals normalized to the same form (`premier` and `1re` → `1er`) |
+| `gladia-4` | `normalization/presets/gladia-4.yaml` | `gladia-3`, plus digit and spelled ordinals normalized to the same form (`premier` and `1re` → `1er`), and Dutch letters, standard words and short forms kept apart (`vitamine K`, `u`, `foto's`) |
 
 ```python
 load_pipeline("gladia-3", language="en")
@@ -40,7 +40,31 @@ An ordinal is never a bare number, so it is not glued to a number next to it: da
 | nl | `de 1ste mei` | `de 1 is het e mei` | `de 1e mei` |
 | es | `el 1.º de mayo` | `el 1 o de mayo` | `el 1º de mayo` |
 
-Words that are also something else stay words: sv `andra` and no `andre` (also "other"), fr `seconde`, es `segundo` and `cuarto`, it `secondo` and `prima`, pt `segundo` and `segunda`, de `Erstens`. A number followed by a period is read as an ordinal in Danish, Norwegian and German only when another word follows it (`am 1. Mai`), not at the end of the text (`Ich habe 3.` → `ich habe 3`). Every other output is the same as `gladia-3`.
+Words that are also something else stay words: sv `andra` and no `andre` (also "other"), fr `seconde`, es `segundo` and `cuarto`, it `secondo` and `prima`, pt `segundo` and `segunda`, de `Erstens`. A number followed by a period is read as an ordinal in Danish, Norwegian and German only when another word follows it (`am 1. Mai`), not at the end of the text (`Ich habe 3.` → `ich habe 3`).
+
+#### Dutch short forms, letters and standard words
+
+`gladia-4` also keeps Dutch letters and standard words as they are, and reads the short forms written with an apostrophe or glued to a number:
+
+- A single letter stays a letter (`vitamine K`, `T-shirt`, `KLM`), and `u`, `uw`, `zij`, `den`, `de mijne`, `de zijne` and `checks` are kept: the word replacements no longer rewrite a letter or a standard word into another word. The clitics written with their apostrophe (`'k`, `'t`, `'n`, `'r`, `'m`) are still expanded.
+- `'s` glued to a word is a plural or a genitive and is joined to it (`foto's` → `fotos`, `Jan's` → `jans`), except after `dat`, `da`, `wat`, `het`, `dit`, `die`, `hier`, `daar`, `waar`, `hoe`, `wie`, where it is the verb (`dat's` → `dat is`). `'s` before a word in `-s` or before a hyphen is `des` (`'s zomers`, `'s maandags`, `'s-Hertogenbosch`), as `'s ochtends` already was; before any other word it is `is`.
+- `zo'n`, `m'n`, `z'n` become `zo een`, `mijn`, `zijn`.
+- `14u30` and `8u` read the `u` as the hour: `14 uur 30`, `8 uur`.
+- `pond` after a number stays `pond` (the weight as well as the currency), and `£5` and `5 ponden` give `5 pond` too.
+
+| Input | `gladia-3` | `gladia-4` |
+| --- | --- | --- |
+| `foto's` | `foto is` | `fotos` |
+| `'s zomers` | `is zomers` | `des zomers` |
+| `zo'n ding` | `zo n ding` | `zo een ding` |
+| `vitamine K en vitamine T` | `vitamine ik en vitamine het` | `vitamine k en vitamine t` |
+| `om 14u30` | `om 14 je 30` | `om 14 uur 30` |
+| `Kunt u mij helpen?` | `kunt je mij helpen` | `kunt u mij helpen` |
+| `Zij aan zij` | `ze aan ze` | `zij aan zij` |
+| `5 pond gehakt` | `5 ponden gehakt` | `5 pond gehakt` |
+| `check de checks` | `check de cheques` | `check de checks` |
+
+Every other output is the same as `gladia-3`.
 
 ## Custom preset
 
