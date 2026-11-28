@@ -10,9 +10,14 @@ from normalization.languages.portuguese.ordinals import (
     ORDINAL_SUFFIXES,
     SPELLED_ORDINALS,
 )
-from normalization.languages.portuguese.replacements import PORTUGUESE_REPLACEMENTS
+from normalization.languages.portuguese.replacements import (
+    PORTUGUESE_NOUNS_AFTER_DETERMINER,
+    PORTUGUESE_REPLACEMENTS,
+    PORTUGUESE_REPLACEMENTS_KEEPING_STANDARD_WORDS,
+)
 from normalization.languages.portuguese.sentence_replacements import (
     PORTUGUESE_SENTENCE_REPLACEMENTS,
+    PORTUGUESE_SENTENCE_REPLACEMENTS_KEEPING_STANDARD_WORDS,
 )
 from normalization.languages.registry import register_language
 
@@ -70,6 +75,9 @@ PORTUGUESE_CONFIG = LanguageConfig(
         "humm",
     ],
     sentence_replacements=PORTUGUESE_SENTENCE_REPLACEMENTS,
+    sentence_replacements_keeping_standard_words=(
+        PORTUGUESE_SENTENCE_REPLACEMENTS_KEEPING_STANDARD_WORDS
+    ),
     digit_words=_PORTUGUESE_DIGIT_WORDS,
     number_words=[
         *_PORTUGUESE_DIGIT_WORDS,
@@ -111,6 +119,31 @@ PORTUGUESE_CONFIG = LanguageConfig(
     spelled_ordinals=SPELLED_ORDINALS,
 )
 
+# Determiners of each gender, read by expand_contractions_and_short_forms (gladia-4): a
+# noun of PORTUGUESE_NOUNS_AFTER_DETERMINER is folded only after one of its gender.
+_DETERMINERS = {
+    "m": (
+        "o os um uns do dos no nos ao aos pelo pelos num nuns dum duns meu meus teu teus"
+        " seu seus nosso nossos vosso vossos este estes esse esses aquele aqueles deste"
+        " destes desse desses daquele daqueles neste nestes nesse nesses naquele"
+        " naqueles cada outro outros novo novos mesmo mesmos todo todos"
+    ).split(),
+    "f": (
+        "a as uma umas da das na nas à às pela pelas numa numas duma dumas minha minhas"
+        " tua tuas sua suas nossa nossas vossa vossas esta estas essa essas aquela"
+        " aquelas desta destas dessa dessas daquela daquelas nesta nestas nessa nessas"
+        " naquela naquelas cada outra outras nova novas mesma mesmas toda todas"
+    ).split(),
+}
+_RE_NOUN_AFTER_DETERMINER = {
+    gender: re.compile(
+        rf"\b((?:{'|'.join(determiners)})\s+)"
+        rf"({'|'.join(n for n, (_, g) in PORTUGUESE_NOUNS_AFTER_DETERMINER.items() if g == gender)})\b",
+        re.IGNORECASE,
+    )
+    for gender, determiners in _DETERMINERS.items()
+}
+
 
 @register_language
 class PortugueseOperators(LanguageOperators):
@@ -126,6 +159,25 @@ class PortugueseOperators(LanguageOperators):
         """Merge hyphenated clitic pronouns (envie-me → enviame)."""
         return merge_hyphenated_clitics(text)
 
+    def expand_contractions_and_short_forms(self, text: str) -> str:
+        """gladia-4: a verb and its clitic stay two words, and nouns fold in context.
+
+        A hyphenated clitic is not glued to its verb ("disse-me" -> "disse me", like the
+        spaced "disse me"; "dar-te-ei" keeps its three parts): the hyphen becomes a space
+        later, as anywhere else. A Brazilian noun of PORTUGUESE_NOUNS_AFTER_DETERMINER is
+        written the Portugal way after a determiner of its gender ("o controle" -> "o
+        controlo"); its verb forms are left as they are ("que tu controles").
+        """
+        for regex in _RE_NOUN_AFTER_DETERMINER.values():
+            text = regex.sub(
+                lambda m: (
+                    m.group(1)
+                    + PORTUGUESE_NOUNS_AFTER_DETERMINER[m.group(2).lower()][0]
+                ),
+                text,
+            )
+        return text
+
     def expand_written_numbers(self, text: str) -> str:
         """Convert Portuguese spelled-out numbers to digits (vinte e tres → 23)."""
         return self._number_normalizer(text)
@@ -139,3 +191,6 @@ class PortugueseOperators(LanguageOperators):
 
     def get_word_replacements(self) -> dict[str, str]:
         return PORTUGUESE_REPLACEMENTS
+
+    def get_word_replacements_keeping_standard_words(self) -> dict[str, str]:
+        return PORTUGUESE_REPLACEMENTS_KEEPING_STANDARD_WORDS
