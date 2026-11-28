@@ -435,6 +435,41 @@ class ProtectDecimalSeparatorStep(ProtectStep):
         return re.compile(rf"(\d+){safe_separator}(\d+)")
 
 
+# The two characters a number is written with as a decimal separator.
+_DECIMAL_SEPARATOR_CHARACTERS = (".", ",")
+
+
+@register_step
+class ProtectDecimalSeparatorInEitherConventionStep(ProtectDecimalSeparatorStep):
+    """Protect the decimal separator, and the other separator before one or two digits.
+
+    Same as protect_decimal_separator, which protects the language's own decimal
+    separator between any two digit groups. The other separator ("." when the
+    language writes ",", and the reverse) is protected too when one or two digits
+    follow it and the number goes no further ("3.5 Prozent" in German): such a
+    group cannot be a thousands group, and it would otherwise be read as two
+    numbers. Numbers with more groups ("1.2.3", "192.168.1.1") and a number glued
+    to a letter ("v1.5") are left alone, and so is one followed by a dot, a day
+    and a month ("am 3.5." in German). A clock time ("12.30 Uhr") is held
+    before this step runs. This is the rule of the open fix for #53 (PR #62),
+    which changes protect_decimal_separator itself; gladia-4 takes it under this
+    name so that gladia-3 does not change.
+    """
+
+    name = "protect_decimal_separator_in_either_convention"
+
+    def __call__(self, text: str, operators: LanguageOperators) -> str:
+        text = super().__call__(text, operators)
+        decimal_separator = operators.config.decimal_separator
+        if decimal_separator not in _DECIMAL_SEPARATOR_CHARACTERS:
+            return text
+        (other,) = set(_DECIMAL_SEPARATOR_CHARACTERS) - {decimal_separator}
+        other_decimal = re.compile(
+            rf"(?<![\w.,])(\d+){re.escape(other)}(\d{{1,2}})(?![\d.]|,\d)"
+        )
+        return other_decimal.sub(rf"\1{self.placeholder.value}\2", text)
+
+
 @register_step
 class RestoreDecimalSeparatorWithWordStep(RestoreStep):
     """Restore XDECIMALX placeholder with the language-specific decimal word."""

@@ -104,6 +104,9 @@ class NormalizationPipeline:
                 "restore_ordinals"
             },
             "protect_decimal_separator": {"restore_decimal_separator_with_word"},
+            "protect_decimal_separator_in_either_convention": {
+                "restore_decimal_separator_with_word"
+            },
             "protect_hyphenated_letter_spelling": {"remove_letter_spelling_markers"},
             "protect_space_separated_letter_spelling": {
                 "remove_letter_spelling_markers"

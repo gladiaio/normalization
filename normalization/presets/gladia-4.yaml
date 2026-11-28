@@ -57,7 +57,9 @@ stages:
     # only become distinct from thousand-separators after remove_thousand_separators).
     # protect_number_separators_keeping_numbers_apart runs a second time to cover
     # any new separated digit groups exposed by the numeric transforms above.
-    - protect_decimal_separator
+    # Also reads the other separator before one or two digits as a decimal
+    # ("3.5 Prozent" in German), the rule of the open fix for #53.
+    - protect_decimal_separator_in_either_convention
     - protect_number_separators_keeping_numbers_apart # 2nd run
     # Keeps a comma between digit words: "one, two, three" is a list ("1 2 3"),
     # like "1, 2, 3".
@@ -78,6 +80,8 @@ stages:
     # new decimal numbers (e.g. "three point five" → "3.5"), new phone-number-
     # like digit sequences, and new email-adjacent patterns. All must be
     # protected before remove_symbols erases the separators.
+    # 2nd run: the language's own separator only, which the expansion writes;
+    # the expansion splits a final dot off ("am 3.5." -> "3.5 .", a date).
     - protect_decimal_separator # 2nd run
     - protect_phone_plus_symbol # 2nd run
     - protect_email_symbols_keeping_sentence_end # 2nd run
