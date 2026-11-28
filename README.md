@@ -156,6 +156,7 @@ Pipelines are defined declaratively in **YAML presets**. Each preset lists the s
 | `pt` | Portuguese |
 | `ro` | Romanian |
 | `sv` | Swedish  |
+| `tr` | Turkish (`gladia-4` only: lowers `I` to `ı`; no number words yet) |
 
 Unsupported language codes fall back to a safe default that applies language-independent normalization only.
 
