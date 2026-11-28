@@ -1,5 +1,9 @@
 name: gladia-4
 
+# A regional or alternative language code loads its language module: "en-US", "pt_BR",
+# "FR" and "nb" read as "en", "pt", "fr" and "no" (gladia-3 loads the default pipeline).
+resolve_language_code: true
+
 stages:
   text_pre:
     # --- Phase 0: Script-level character unification ---
