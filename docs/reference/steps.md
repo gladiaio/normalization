@@ -37,6 +37,7 @@ Write a clock time as the hour, the time colon and two-digit minutes.
 
 One rule for every language, read from its clock time data
 (``clock_time_words_before``, ``clock_time_prepositions``, ``clock_full_hour_cues``,
+``clock_range_starts``, ``clock_range_ends``,
 ``clock_time_words_after``, ``clock_hour_words``, ``clock_hour_numbers``,
 ``clock_named_hours``,
 ``clock_full_hour_words``, ``clock_minutes_after_hour``,
@@ -60,6 +61,9 @@ One rule for every language, read from its clock time data
   ("à 8 heures", "um acht Uhr", "at eight o'clock" -> "8:00"), with ".00"
   ("um 8.00"), alone after a full-hour cue ("a las ocho", "klokken otte"), or
   named ("à midi" -> "12:00", "by midnight" -> "0:00").
+
+- both ends of a range of hours, between ``clock_range_starts`` and
+  ``clock_range_ends`` ("de 9h à 17h" -> "de 9:00 à 17:00", "from 9 to 5").
 
 A word written after a time goes ("12:30 Uhr" -> "12:30"), so every written
 form of one time meets.
@@ -288,6 +292,8 @@ runs the language's fix with the glued markers taken out, then puts them back
 on the same words ("2 ¶1"). A marker with a space on both sides (a comma or a
 sentence end, "2023, uma pessoa") stays a boundary. When the fix changes the
 number of words, the markers cannot be put back and the text is fixed as is.
+A clock time ("às 3:00 uma pessoa") is not a number next to the word: it is
+held while the fix runs.
 
 ### `fix_version_number_v_prefix`
 

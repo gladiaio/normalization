@@ -16,3 +16,7 @@ CLOCK_HOUR_NUMBERS: dict[str, int] = {"uma": 1}
 CLOCK_NAMED_HOURS: dict[str, int] = {"meio-dia": 12, "meia-noite": 0}
 # Spoken minutes said after the hour -> minutes added (negative: taken away).
 CLOCK_MINUTES_AFTER_HOUR: dict[str, int] = {"e meia": 30, "e um quarto": 15}
+# Words that open a range of hours, as typed.
+CLOCK_RANGE_STARTS: list[str] = ["das", "da", "entre as"]
+# Words between the two hours of a range, as typed.
+CLOCK_RANGE_ENDS: list[str] = ["às", "à", "e as"]

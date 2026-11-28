@@ -10,3 +10,7 @@ CLOCK_MINUTES_BEFORE_HOUR: dict[str, int] = {
     "kvart över": 15,
     "kvart i": -15,
 }
+# Words that open a range of hours, as typed.
+CLOCK_RANGE_STARTS: list[str] = ["från", "mellan"]
+# Words between the two hours of a range, as typed.
+CLOCK_RANGE_ENDS: list[str] = ["till", "och"]

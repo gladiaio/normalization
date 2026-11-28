@@ -153,6 +153,12 @@ class LanguageConfig:
     de ["Uhr"]): "14h30" -> "14:30", "à 8 heures" -> "à 8:00". Alone, only after a
     clock time word or a preposition ("pendant 8 heures" is a duration). Read by
     convert_clock_times (gladia-4)."""
+    clock_range_starts: list[str] | None = None
+    """Words that open a range of hours, as typed (fr ["de", "entre"], de ["von"]):
+    "de 9h à 17h" -> "de 9:00 à 17:00". Read by convert_clock_times (gladia-4)."""
+    clock_range_ends: list[str] | None = None
+    """Words between the two hours of a range, as typed (fr ["à", "et"], de ["bis"]).
+    Read by convert_clock_times (gladia-4)."""
     clock_hour_numbers: dict[str, int] | None = None
     """Words read as an hour in a clock time only (es {"una": 1}: "a la una"). Read
     by convert_clock_times (gladia-4)."""

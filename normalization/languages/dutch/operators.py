@@ -8,6 +8,8 @@ from normalization.languages.dutch.clock_times import (
     CLOCK_HOUR_WORDS,
     CLOCK_MINUTES_BEFORE_HOUR,
     CLOCK_NAMED_HOURS,
+    CLOCK_RANGE_ENDS,
+    CLOCK_RANGE_STARTS,
     CLOCK_TIME_PREPOSITIONS,
     CLOCK_TIME_WORDS_AFTER,
 )
@@ -59,6 +61,8 @@ _DUTCH_DIGIT_WORDS: dict[str, str] = {
 
 DUTCH_CONFIG = LanguageConfig(
     code="nl",
+    clock_range_starts=CLOCK_RANGE_STARTS,
+    clock_range_ends=CLOCK_RANGE_ENDS,
     clock_time_prepositions=CLOCK_TIME_PREPOSITIONS,
     clock_time_words_after=CLOCK_TIME_WORDS_AFTER,
     clock_hour_words=CLOCK_HOUR_WORDS,

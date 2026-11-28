@@ -53,6 +53,11 @@ def test_step_is_registered():
         ("fr", "à midi", "à 12:00"),
         ("fr", "à midi et demi", "à 12:30"),
         ("en", "by midnight", "by 0:00"),
+        # Both ends of a range of hours.
+        ("fr", "de 9h à 17h", "de 9:00 à 17:00"),
+        ("de", "von 9 bis 17 Uhr", "von 9:00 bis 17:00"),
+        ("es", "de 9 a 17 h", "de 9:00 a 17:00"),
+        ("en", "from 9 to 5", "from 9:00 to 5:00"),
     ],
 )
 def test_clock_times_are_read(language: str, text: str, expected: str):
@@ -90,6 +95,12 @@ def test_clock_times_are_read(language: str, text: str, expected: str):
         ("de", "8 Uhr morgens"),
         ("fr", "le Midi"),
         ("fr", "à une amie"),
+        # A clock-only hour word is the hour right after a cue only.
+        ("pt", "3 uma pessoa"),
+        # A range of numbers, not of hours.
+        ("fr", "de 3 à 4 ans"),
+        ("en", "from 3 to 4 years"),
+        ("en", "from 1 to 10"),
         # A lone hour word may be a duration.
         ("fr", "pendant 8 heures"),
         # A one-word phrase needs a clock time word.

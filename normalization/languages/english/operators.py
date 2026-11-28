@@ -8,6 +8,8 @@ from normalization.languages.english.clock_times import (
     CLOCK_FULL_HOUR_WORDS,
     CLOCK_MINUTES_BEFORE_HOUR,
     CLOCK_NAMED_HOURS,
+    CLOCK_RANGE_ENDS,
+    CLOCK_RANGE_STARTS,
     CLOCK_TIME_PREPOSITIONS,
 )
 from normalization.languages.english.number_normalizer import EnglishNumberNormalizer
@@ -55,6 +57,8 @@ _TIME_WORDS: dict[str, str] = {
 
 ENGLISH_CONFIG = LanguageConfig(
     code="en",
+    clock_range_starts=CLOCK_RANGE_STARTS,
+    clock_range_ends=CLOCK_RANGE_ENDS,
     clock_time_prepositions=CLOCK_TIME_PREPOSITIONS,
     clock_full_hour_words=CLOCK_FULL_HOUR_WORDS,
     clock_named_hours=CLOCK_NAMED_HOURS,

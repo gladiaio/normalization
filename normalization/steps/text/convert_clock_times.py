@@ -38,6 +38,7 @@ class _Patterns(NamedTuple):
     full_hour_after_cue: re.Pattern[str] | None
     dotted_full_hour_after_preposition: re.Pattern[str] | None
     word_after_time: re.Pattern[str] | None
+    hour_range: re.Pattern[str] | None
 
 
 def _alternation(
@@ -74,7 +75,24 @@ def _build_patterns(operators: LanguageOperators) -> _Patterns:
     any_hour_word = _alternation(
         (config.clock_hour_words or []) + (config.clock_full_hour_words or [])
     )
+    starts = _alternation(config.clock_range_starts)
+    ends = _alternation(config.clock_range_ends)
+
+    def _end(n: int) -> str:
+        return (
+            rf"(?P<h{n}>\d{{1,2}}|{_WORD})(?:[.{_COLON}](?P<m{n}>\d{{2}}))?"
+            rf"(?:\s*(?P<hw{n}>{any_hour_word or '(?!)'})(?![^\W\d_]))?"
+        )
+
+    hour_range = (
+        starts
+        and ends
+        and rf"(?<!\w)(?P<start>{starts})\s+{_end(1)}\s*"
+        rf"(?P<sep>[-\u2013]|(?:{ends})(?:(?<=')\s*|\s+))\s*{_end(2)}"
+        rf"(?P<after>\s*(?:{after or '(?!)'})(?![^\W\d_]))?{_END}"
+    )
     return _Patterns(
+        hour_range=_compile(hour_range),
         dotted_after_cue=_compile(
             dedicated_group
             and rf"{dedicated_group}(?P<h>\d{{1,2}})\.(?P<m>\d{{2}}){_END}"
@@ -134,6 +152,7 @@ class ConvertClockTimesStep(TextStep):
 
     One rule for every language, read from its clock time data
     (``clock_time_words_before``, ``clock_time_prepositions``, ``clock_full_hour_cues``,
+    ``clock_range_starts``, ``clock_range_ends``,
     ``clock_time_words_after``, ``clock_hour_words``, ``clock_hour_numbers``,
     ``clock_named_hours``,
     ``clock_full_hour_words``, ``clock_minutes_after_hour``,
@@ -158,6 +177,9 @@ class ConvertClockTimesStep(TextStep):
       ("um 8.00"), alone after a full-hour cue ("a las ocho", "klokken otte"), or
       named ("à midi" -> "12:00", "by midnight" -> "0:00").
 
+    - both ends of a range of hours, between ``clock_range_starts`` and
+      ``clock_range_ends`` ("de 9h à 17h" -> "de 9:00 à 17:00", "from 9 to 5").
+
     A word written after a time goes ("12:30 Uhr" -> "12:30"), so every written
     form of one time meets.
 
@@ -181,6 +203,7 @@ class ConvertClockTimesStep(TextStep):
         patterns = self._cache[key]
         reader = _Reader(operators)
         steps = (
+            (patterns.hour_range, reader.hour_range),
             (patterns.minutes_before_hour, reader.minutes_before_hour),
             (patterns.minutes_after_hour, reader.minutes_after_hour),
             (patterns.dotted_after_cue, reader.dotted),
@@ -206,23 +229,32 @@ class _Reader:
         self._operators = operators
         self._config = operators.config
 
+    def _hour(self, said: str, after_cue: bool = False) -> int | None:
+        """An hour: a number or a named hour ("midi"). A word read as an hour in a
+        clock time only ("una", "uma", "une") counts only right after a cue
+        ("a la una"): elsewhere it is an article ("às 3 uma pessoa")."""
+        key = " ".join(said.lower().split())
+        named = {
+            k.lower(): v for k, v in (self._config.clock_named_hours or {}).items()
+        }
+        if key in named:
+            return named[key]
+        numbers = {
+            k.lower(): v for k, v in (self._config.clock_hour_numbers or {}).items()
+        }
+        if after_cue and key in numbers:
+            return numbers[key]
+        return self._number(said)
+
     def _number(self, said: str) -> int | None:
         if said.isdigit():
             return int(said)
-        named = self._hour_names().get(" ".join(said.lower().split()))
-        if named is not None:
-            return named
         read = self._operators.expand_written_numbers(said).strip()
         if read.isdigit():
             return int(read)
         # A digit word the expansion keeps as a word ("one", "deux", "eins").
         digit = (self._config.digit_words or {}).get(said.lower())
         return int(digit) if digit is not None else None
-
-    def _hour_names(self) -> dict[str, int]:
-        names = {**(self._config.clock_hour_numbers or {})}
-        names.update(self._config.clock_named_hours or {})
-        return {k.lower(): v for k, v in names.items()}
 
     def _is_named_hour(self, said: str) -> bool:
         named = {k.lower() for k in self._config.clock_named_hours or {}}
@@ -241,10 +273,43 @@ class _Reader:
             self._is_full_hour_cue(match["cue"]) or self._is_named_hour(match["h"])
         ):
             return match.group(0)
-        hour = self._number(match["h"])
+        hour = self._hour(match["h"], after_cue=True)
         if hour is None or hour > _MAX_HOUR or self._amount_follows(match):
             return match.group(0)
         return self._cue(match) + _time(hour, 0)
+
+    def _range_end(self, match: re.Match[str], n: int) -> str | None:
+        hour = self._hour(match[f"h{n}"], after_cue=True)
+        minutes = match[f"m{n}"]
+        minute = int(minutes) if minutes else 0
+        if hour is None or hour > _MAX_HOUR or minute > _MAX_MINUTE:
+            return None
+        return _time(hour, minute)
+
+    def _reads_as_hours(self, match: re.Match[str]) -> bool:
+        """A range with no hour word, minutes or word after it: at the end of a
+        sentence, and only when it wraps round the clock ("from 9 to 5") or ends on
+        an afternoon hour ("fra 9 til 17"). "from 3 to 4 years" and "from 1 to 10"
+        are ranges of numbers."""
+        rest = match.string[match.end() :].lstrip()
+        if rest and rest[0].isalnum():
+            return False
+        first = self._hour(match["h1"], after_cue=True) or 0
+        second = self._hour(match["h2"], after_cue=True) or 0
+        return first > second or second > _MAX_SPOKEN_HOUR
+
+    def hour_range(self, match: re.Match[str]) -> str:
+        # Both ends of a range of hours ("de 9h à 17h", "von 9 bis 17 Uhr"). With
+        # no hour word, minutes or word after it ("from 9 to 5"), only at the end of
+        # a sentence: "from 3 to 4 years" is a range of numbers.
+        first, second = self._range_end(match, 1), self._range_end(match, 2)
+        if first is None or second is None or self._amount_follows(match):
+            return match.group(0)
+        marked = any(match[g] for g in ("m1", "m2", "hw1", "hw2", "after"))
+        if not marked and not self._reads_as_hours(match):
+            return match.group(0)
+        sep = match["sep"].strip()
+        return f"{match['start']} {first} {sep} {second}"
 
     def _is_dedicated(self, cue: str) -> bool:
         said = " ".join(cue.lower().split())
@@ -278,7 +343,7 @@ class _Reader:
         return self._cue(match) + _time(hour, minute)
 
     def hour_word(self, match: re.Match[str]) -> str:
-        hour = self._number(match["h"])
+        hour = self._hour(match["h"])
         if hour is None or hour > _MAX_HOUR:
             return match.group(0)
         said = match["m"].split()
@@ -295,15 +360,16 @@ class _Reader:
         return match.group(0)
 
     def full_hour(self, match: re.Match[str]) -> str:
-        hour = self._number(match["h"])
+        hour = self._hour(match["h"])
         if hour is None or hour > _MAX_HOUR:
             return match.group(0)
         return _time(hour, 0)
 
     def minutes_after_hour(self, match: re.Match[str]) -> str:
-        if not match.groupdict().get("cue") and not match["hw"]:
+        cue = match.groupdict().get("cue")
+        if not cue and not match["hw"]:
             return match.group(0)
-        hour = self._number(match["h"])
+        hour = self._hour(match["h"], after_cue=bool(cue))
         if hour is None or hour > _MAX_HOUR:
             return match.group(0)
         table = self._config.clock_minutes_after_hour or {}
@@ -314,7 +380,7 @@ class _Reader:
         phrase = match["phrase"]
         if not match.groupdict().get("cue") and len(phrase.split()) == 1:
             return match.group(0)
-        hour = self._number(match["h"])
+        hour = self._hour(match["h"])
         if hour is None or not 1 <= hour <= _MAX_SPOKEN_HOUR:
             return match.group(0)
         if self._amount_follows(match):
@@ -332,7 +398,7 @@ class _Reader:
         return shifted, minute
 
     def spoken_after_cue(self, match: re.Match[str]) -> str:
-        hour = self._number(match["h"])
+        hour = self._hour(match["h"], after_cue=True)
         # After a preposition ("at", "ab"), a clock hour of 1 to 12 only: "ab
         # zwanzig fünfundzwanzig" is a year said in two pairs.
         highest = _MAX_HOUR if self._is_dedicated(match["cue"]) else _MAX_SPOKEN_HOUR

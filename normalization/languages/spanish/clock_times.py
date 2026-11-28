@@ -20,3 +20,7 @@ CLOCK_MINUTES_AFTER_HOUR: dict[str, int] = {
     "y cuarto": 15,
     "menos cuarto": -15,
 }
+# Words that open a range of hours, as typed.
+CLOCK_RANGE_STARTS: list[str] = ["de las", "de la", "de", "entre las", "entre"]
+# Words between the two hours of a range, as typed.
+CLOCK_RANGE_ENDS: list[str] = ["a las", "a la", "a", "y las", "y"]

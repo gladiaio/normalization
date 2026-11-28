@@ -4,6 +4,8 @@ from normalization.languages.italian.clock_times import (
     CLOCK_HOUR_NUMBERS,
     CLOCK_MINUTES_AFTER_HOUR,
     CLOCK_NAMED_HOURS,
+    CLOCK_RANGE_ENDS,
+    CLOCK_RANGE_STARTS,
     CLOCK_TIME_PREPOSITIONS,
     CLOCK_TIME_WORDS_BEFORE,
 )
@@ -34,6 +36,8 @@ _ONE_TO_NINE: dict[str, str] = {
 
 ITALIAN_CONFIG = LanguageConfig(
     code="it",
+    clock_range_starts=CLOCK_RANGE_STARTS,
+    clock_range_ends=CLOCK_RANGE_ENDS,
     clock_time_words_before=CLOCK_TIME_WORDS_BEFORE,
     clock_time_prepositions=CLOCK_TIME_PREPOSITIONS,
     clock_full_hour_cues=CLOCK_FULL_HOUR_CUES,

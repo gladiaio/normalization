@@ -8,6 +8,8 @@ from normalization.languages.portuguese.clock_times import (
     CLOCK_HOUR_WORDS,
     CLOCK_MINUTES_AFTER_HOUR,
     CLOCK_NAMED_HOURS,
+    CLOCK_RANGE_ENDS,
+    CLOCK_RANGE_STARTS,
     CLOCK_TIME_PREPOSITIONS,
     CLOCK_TIME_WORDS_AFTER,
     CLOCK_TIME_WORDS_BEFORE,
@@ -41,6 +43,8 @@ _PORTUGUESE_DIGIT_WORDS: dict[str, str] = {
 
 PORTUGUESE_CONFIG = LanguageConfig(
     code="pt",
+    clock_range_starts=CLOCK_RANGE_STARTS,
+    clock_range_ends=CLOCK_RANGE_ENDS,
     clock_time_words_before=CLOCK_TIME_WORDS_BEFORE,
     clock_time_prepositions=CLOCK_TIME_PREPOSITIONS,
     clock_full_hour_cues=CLOCK_FULL_HOUR_CUES,
