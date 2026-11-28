@@ -33,6 +33,7 @@ GERMAN_CONFIG = LanguageConfig(
     decimal_separator=",",
     decimal_word="komma",
     thousand_separator=".",
+    reads_years_said_in_pairs=True,
     symbols_to_words={
         "@": "at",
         ".": "punkt",
@@ -119,6 +120,7 @@ class GermanOperators(LanguageOperators):
         ordinal; the marks are put back as periods afterwards, apart from a number before
         them.
         """
+        text = self.join_years_said_in_pairs(text)
         text = _RE_SENTENCE_PERIOD.sub(_HIDDEN_PERIOD, text)
         text = self._number_normalizer(text)
         text = _RE_WRITTEN_ORDINAL.sub(lambda m: ordinal_placeholder(m.group(1)), text)

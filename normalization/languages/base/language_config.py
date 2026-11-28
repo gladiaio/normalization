@@ -121,6 +121,13 @@ class LanguageConfig:
 
     Nordic STT hypotheses often keep acronyms as one word; default True preserves
     English-style letter-by-letter expansion for CAPS-only tokens."""
+    reads_years_said_in_pairs: bool = False
+    """When True, a year said as two numbers, a word of 10 to 20 then a compound
+    word of 21 to 99, is read as one year (de "neunzehn vierundachtzig" -> "1984"),
+    where the number expansion alone gives two numbers ("19 84"). A round second
+    number stays apart ("zwanzig dreißig" -> "20 30"). Read only by
+    expand_written_numbers_protecting_ordinals (gladia-4); earlier presets keep the
+    expansion as it is."""
     am_word: str | None = None
     """Canonical AM time designator (e.g. "am" for English).
     Used by am/pm time formatting steps. None = am/pm steps are skipped."""

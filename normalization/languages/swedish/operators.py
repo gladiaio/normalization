@@ -27,6 +27,7 @@ SWEDISH_CONFIG = LanguageConfig(
     decimal_separator=",",
     decimal_word="komma",
     thousand_separator=" ",
+    reads_years_said_in_pairs=True,
     symbols_to_words={
         "@": "snabel a",
         ".": "punkt",

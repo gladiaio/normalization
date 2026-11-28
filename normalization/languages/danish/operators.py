@@ -25,6 +25,7 @@ DANISH_CONFIG = LanguageConfig(
     decimal_separator=",",
     decimal_word="komma",
     thousand_separator=".",
+    reads_years_said_in_pairs=True,
     symbols_to_words={
         "@": "snabel a",
         ".": "punktum",
@@ -117,7 +118,9 @@ class DanishOperators(LanguageOperators):
     def expand_written_numbers_protecting_ordinals(self, text: str) -> str:
         """Like expand_written_numbers, with each ordinal as an ordinal placeholder
         ("første" → the placeholder of 1, which restore_ordinals writes "1.")."""
-        return self._protecting_ordinals_number_normalizer(text)
+        return self._protecting_ordinals_number_normalizer(
+            self.join_years_said_in_pairs(text)
+        )
 
     def get_word_replacements(self) -> dict[str, str]:
         from normalization.languages.danish.replacements import DANISH_REPLACEMENTS
