@@ -10,6 +10,11 @@ from normalization.languages.dutch.ordinals import (
     ORDINAL_SUFFIXES,
     SPELLED_ORDINALS,
 )
+from normalization.languages.dutch.roman_numerals import (
+    NUMERAL_NOUNS,
+    REGNAL_NAMES,
+    ROMAN_SHAPED_WORDS,
+)
 from normalization.languages.dutch.sentence_replacements import (
     DUTCH_SENTENCE_REPLACEMENTS,
 )
@@ -51,6 +56,9 @@ _DUTCH_DIGIT_WORDS: dict[str, str] = {
 }
 
 DUTCH_CONFIG = LanguageConfig(
+    numeral_nouns=NUMERAL_NOUNS,
+    regnal_names=REGNAL_NAMES,
+    roman_shaped_words=ROMAN_SHAPED_WORDS,
     code="nl",
     decimal_separator=",",
     decimal_word="komma",

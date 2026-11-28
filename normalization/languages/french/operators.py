@@ -12,6 +12,11 @@ from normalization.languages.french.ordinals import (
     SPELLED_ORDINALS,
 )
 from normalization.languages.french.replacements import FRENCH_REPLACEMENTS
+from normalization.languages.french.roman_numerals import (
+    NUMERAL_NOUNS,
+    REGNAL_NAMES,
+    ROMAN_SHAPED_WORDS,
+)
 from normalization.languages.french.sentence_replacements import (
     FRENCH_SENTENCE_REPLACEMENTS,
 )
@@ -32,6 +37,9 @@ _FRENCH_DIGIT_WORDS: dict[str, str] = {
 }
 
 FRENCH_CONFIG = LanguageConfig(
+    numeral_nouns=NUMERAL_NOUNS,
+    regnal_names=REGNAL_NAMES,
+    roman_shaped_words=ROMAN_SHAPED_WORDS,
     code="fr",
     decimal_separator=",",
     decimal_word="virgule",

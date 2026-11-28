@@ -9,6 +9,11 @@ from normalization.languages.german.ordinals import (
     SPELLED_ORDINALS,
 )
 from normalization.languages.german.replacements import GERMAN_REPLACEMENTS
+from normalization.languages.german.roman_numerals import (
+    NUMERAL_NOUNS,
+    REGNAL_NAMES,
+    ROMAN_SHAPED_WORDS,
+)
 from normalization.languages.german.sentence_replacements import (
     GERMAN_SENTENCE_REPLACEMENTS,
 )
@@ -29,6 +34,9 @@ _GERMAN_DIGIT_WORDS: dict[str, str] = {
 }
 
 GERMAN_CONFIG = LanguageConfig(
+    numeral_nouns=NUMERAL_NOUNS,
+    regnal_names=REGNAL_NAMES,
+    roman_shaped_words=ROMAN_SHAPED_WORDS,
     code="de",
     decimal_separator=",",
     decimal_word="komma",

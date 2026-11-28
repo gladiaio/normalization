@@ -111,6 +111,23 @@ class LanguageConfig:
     (both end as digits plus ``canonical_ordinal_suffix``).
     Words that also mean something else (sv 'andra' = other, fr 'seconde' = the time unit)
     are left out. None = step is skipped."""
+    numeral_nouns: list[str] | None = None
+    """Words after which a Roman numeral is read, one letter long too, in small letters
+    and with their plurals (en 'chapter', 'chapters', 'world war'; fr 'chapitre',
+    'tome'). Matched whatever their case. Read by
+    convert_uppercase_roman_numerals_to_digits (gladia-4).
+    None = a one-letter numeral is read only after a regnal name or with a suffix."""
+    regnal_names: list[str] | None = None
+    """First names of monarchs and popes, after which a Roman numeral is read, one
+    letter long too (en 'Henry', 'John Paul'; fr 'Henri', 'Jean-Paul'). Matched
+    whatever their case. Read by convert_uppercase_roman_numerals_to_digits (gladia-4).
+    None = a one-letter numeral is read only after a numeral noun or with a suffix."""
+    roman_shaped_words: list[str] | None = None
+    """Words of the language written with Roman numeral letters only, in small letters
+    (es 'vi', 'mi'; it 'vi', 'di'). In capitals they stay words ('VI A TU HERMANO')
+    unless a numeral noun or a regnal name comes before them ('Fernando VI'). Read by
+    convert_uppercase_roman_numerals_to_digits (gladia-4).
+    None = a two-letter numeral next to a word in capitals stays a word."""
     roman_numerals_uppercase_only: bool = False
     """When True, only treat Roman numerals as digits if they appear in ALL CAPS (e.g. VI, VIII).
 

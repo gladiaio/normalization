@@ -9,6 +9,11 @@ from normalization.languages.spanish.ordinals import (
     SPELLED_ORDINALS,
 )
 from normalization.languages.spanish.replacements import SPANISH_REPLACEMENTS
+from normalization.languages.spanish.roman_numerals import (
+    NUMERAL_NOUNS,
+    REGNAL_NAMES,
+    ROMAN_SHAPED_WORDS,
+)
 
 _ONE_TO_NINE: dict[str, str] = {
     "uno": "1",
@@ -23,6 +28,9 @@ _ONE_TO_NINE: dict[str, str] = {
 }
 
 SPANISH_CONFIG = LanguageConfig(
+    numeral_nouns=NUMERAL_NOUNS,
+    regnal_names=REGNAL_NAMES,
+    roman_shaped_words=ROMAN_SHAPED_WORDS,
     code="es",
     decimal_separator=",",
     decimal_word="coma",

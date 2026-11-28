@@ -4,6 +4,11 @@ from normalization.languages.romanian.number_normalizer import (
     NUMBER_WORDS,
     RomanianNumberNormalizer,
 )
+from normalization.languages.romanian.roman_numerals import (
+    NUMERAL_NOUNS,
+    REGNAL_NAMES,
+    ROMAN_SHAPED_WORDS,
+)
 from normalization.languages.romanian.time_normalizer import RomanianTimeNormalizer
 
 _ROMANIAN_DIGIT_WORDS: dict[str, str] = {
@@ -25,6 +30,9 @@ _ROMANIAN_DIGIT_WORDS: dict[str, str] = {
 }
 
 ROMANIAN_CONFIG = LanguageConfig(
+    numeral_nouns=NUMERAL_NOUNS,
+    regnal_names=REGNAL_NAMES,
+    roman_shaped_words=ROMAN_SHAPED_WORDS,
     code="ro",
     decimal_separator=",",
     # Folded form: the steps that write and match the decimal word run after

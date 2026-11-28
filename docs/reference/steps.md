@@ -112,21 +112,24 @@ Convert Roman numerals written in capitals to digits, up to MMMCMXCIX.
 
 Same as convert_roman_numerals_to_digits, but reads any well-formed numeral
 ('Louis XIV' -> 'Louis 14', 'siglo XXI' -> 'siglo 21', 'Super Bowl LVIII' ->
-'Super Bowl 58') and only one written in capitals, so a word is never read as a
-numeral (da 'vi', cs 'v', tr 'ııı'). A numeral is converted when it has:
+'Super Bowl 58') and only one written in capitals, so a word in small letters is
+never read as a numeral (da 'vi', cs 'v', tr 'ııı').
 
-- two letters or more, made of I, V and X ('II', 'XIV', 'XXI');
-- four letters or more when it holds L, C, D or M ('LVIII', 'MCMLXXXIV'): the
-  shorter ones are acronyms or words ('CD', 'DC', 'CV', 'XL', 'MIX', 'DIX');
-- one letter, V or X, right after a name ('Charles V', 'Karl X'), or I with an
-  ordinal suffix (fr 'François Ier'). 'I' is never converted on its own. A word
-  in capitals that starts a sentence is not a name ('The V sign', 'Das V'), so a
-  numeral of one letter after the first word of a sentence stays a letter
-  ('Louis V' alone too), and so does a letter after a small word ('la lettre
-  V') or before a hyphen ('X-ray', ro 'V-am').
+A numeral right after a numeral noun (``operators.config.numeral_nouns``: en
+'chapter', 'world war'; fr 'tome') or a regnal name (``operators.config.
+regnal_names``: 'Henri', 'John Paul') is always read ('chapitre V', 'Henry V',
+'WORLD WAR II'). Elsewhere:
 
-A two-letter numeral next to a word in capitals, one letter long too, is left
-alone (da 'VI GÅR HJEM', es 'VI A TU HERMANO').
+- a numeral of two letters or more made of I, V and X is read ('XIV', 'XXI'),
+  unless it is a word of the language (``operators.config.roman_shaped_words``:
+  es 'VI A TU HERMANO'); a language with no such list leaves a two-letter numeral
+  next to a word in capitals alone (da 'VI GÅR HJEM');
+- one holding L, C, D or M is read from four letters ('LVIII', 'MCMLXXXIV'); the
+  shorter ones are acronyms ('CD', 'DC', 'CV', 'XL', 'MIX');
+- one letter, I, V or X, is read only with an ordinal suffix and not at the start
+  of a sentence ('le Ve siècle' -> 'le 5e siècle'); otherwise it stays a letter
+  ('Malcolm X', 'the letter V', 'vitamin C', 'V-am').
+
 A numeral glued to a letter suffix of ``operators.config.digit_ordinal_suffixes``
 is written as a digit ordinal (fr 'XXe' -> '20e'), which protect_digit_ordinals
 then holds. Runs before expand_alphanumeric_codes_keeping_digit_runs.

@@ -8,6 +8,11 @@ import contractions
 from normalization.languages.base import LanguageConfig, LanguageOperators
 from normalization.languages.english.number_normalizer import EnglishNumberNormalizer
 from normalization.languages.english.replacements import ENGLISH_REPLACEMENTS
+from normalization.languages.english.roman_numerals import (
+    NUMERAL_NOUNS,
+    REGNAL_NAMES,
+    ROMAN_SHAPED_WORDS,
+)
 from normalization.languages.english.sentence_replacements import (
     ENGLISH_SENTENCE_REPLACEMENTS,
 )
@@ -51,6 +56,9 @@ _TIME_WORDS: dict[str, str] = {
 }
 
 ENGLISH_CONFIG = LanguageConfig(
+    numeral_nouns=NUMERAL_NOUNS,
+    regnal_names=REGNAL_NAMES,
+    roman_shaped_words=ROMAN_SHAPED_WORDS,
     code="en",
     decimal_separator=".",
     decimal_word="point",

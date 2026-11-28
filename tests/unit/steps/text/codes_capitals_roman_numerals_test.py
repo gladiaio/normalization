@@ -9,6 +9,8 @@ from normalization.constants.protectors import ProtectPlaceholder
 from normalization.languages.base import LanguageOperators
 from normalization.languages.english import EnglishOperators
 from normalization.languages.french import FrenchOperators
+from normalization.languages.italian import ItalianOperators
+from normalization.languages.spanish import SpanishOperators
 from normalization.steps.text.convert_roman_numerals_to_digits import (
     ConvertRomanNumeralsToDigitsStep,
     ConvertUppercaseRomanNumeralsToDigitsStep,
@@ -60,14 +62,11 @@ def test_steps_are_registered(step_cls) -> None:
         ("Bydlím v Praze", "Bydlím v Praze", "Bydlím 5 Praze"),
         ("şey ııı", "şey ııı", "şey 3"),
         ("chapitre ii", "chapitre ii", "chapitre 2"),
-        # One letter: V or X after a name only; I never.
-        ("under Louis V", "under Louis 5", "under Louis 5"),
-        ("roi Charles X", "roi Charles 10", "roi Charles X"),
+        # One letter: after a numeral noun or a regnal name of the language, or with
+        # an ordinal suffix; LanguageOperators has no list, so it stays a letter.
+        ("under Louis V", "under Louis V", "under Louis 5"),
+        ("Malcolm X", "Malcolm X", "Malcolm X"),
         ("the V sign", "the V sign", "the 5 sign"),
-        # The first word of a sentence is not a name.
-        ("The V sign", "The V sign", "The 5 sign"),
-        ("Louis V", "Louis V", "Louis 5"),
-        ("An X-ray", "An X-ray", "An X-ray"),
         ("V-am spus", "V-am spus", "5-am spus"),
         ("Then I went", "Then I went", "Then I went"),
         ("Marco. I ragazzi", "Marco. I ragazzi", "Marco. I ragazzi"),
@@ -79,6 +78,7 @@ def test_steps_are_registered(step_cls) -> None:
         ("VI GÅR HJEM", "VI GÅR HJEM", "6 GÅR HJEM"),
         ("VI A TU HERMANO", "VI A TU HERMANO", "6 A TU HERMANO"),
         ("LOUIS XIV", "LOUIS 14", "LOUIS XIV"),
+        ("WORLD WAR XII", "WORLD WAR 12", "WORLD WAR XII"),
         # Placeholders in capitals are not numerals.
         (f"2{DECIMAL}5", f"2{DECIMAL}5", f"2{DECIMAL}5"),
     ],
@@ -92,10 +92,41 @@ def test_convert_uppercase_roman_numerals_to_digits(
 
 
 @pytest.mark.parametrize(
+    ("operators_cls", "text", "expected"),
+    [
+        # After a numeral noun or a regnal name of the language, one letter too.
+        (FrenchOperators, "chapitre V", "chapitre 5"),
+        (FrenchOperators, "CHAPITRE V", "CHAPITRE 5"),
+        (FrenchOperators, "Henri V", "Henri 5"),
+        (FrenchOperators, "Jean-Paul II", "Jean-Paul 2"),
+        (FrenchOperators, "Jean Paul II", "Jean Paul 2"),
+        (EnglishOperators, "World War I", "World War 1"),
+        (EnglishOperators, "WORLD WAR II", "WORLD WAR 2"),
+        (SpanishOperators, "Fernando VI", "Fernando 6"),
+        # Anything else stays a letter.
+        (FrenchOperators, "Malcolm X", "Malcolm X"),
+        (EnglishOperators, "vitamin C", "vitamin C"),
+        (EnglishOperators, "plan B", "plan B"),
+        (EnglishOperators, "An X-ray", "An X-ray"),
+        # A word of the language stays a word in capitals.
+        (SpanishOperators, "VI A TU HERMANO", "VI A TU HERMANO"),
+        (ItalianOperators, "VI HO VISTO", "VI HO VISTO"),
+        (EnglishOperators, "the XX century", "the 20 century"),
+    ],
+)
+def test_convert_uppercase_roman_numerals_reads_language_words(
+    operators_cls, text: str, expected: str
+) -> None:
+    step = ConvertUppercaseRomanNumeralsToDigitsStep()
+    assert step(text, operators_cls()) == expected
+
+
+@pytest.mark.parametrize(
     ("text", "expected"),
     [
         ("au XXe siècle", "au 20e siècle"),
         ("le roi François Ier", "le roi François 1er"),
+        ("le Ve siècle", "le 5e siècle"),
         # A letter suffix after one letter counts after a name only.
         ("Ver de terre", "Ver de terre"),
         ("Marine Le Pen", "Marine Le Pen"),
