@@ -318,11 +318,15 @@ No-op when either is None.
 
 **Base class:** `TextStep`
 
-Remove an apostrophe between two letters without a space, so the word stays whole.
+Remove an apostrophe between two letters without a space, so the word stays whole,
+except after an elided word of the language, which is a word of its own.
 
 tr "Ankara'da" -> "Ankarada", uk "п'ять" -> "пять", de "geht's" -> "gehts",
-en "John's" -> "Johns", fr "p'tit" -> "ptit", "l'avion" -> "lavion".
-remove_symbols replaces it with a space and cuts the word in two. The apostrophes
+en "John's" -> "Johns", fr "p'tit" -> "ptit": remove_symbols replaces it with a
+space and cuts the word in two. After a word of
+``operators.config.elision_prefixes`` at the start of a word, the apostrophe is a
+space: fr "l'avion" -> "l avion", "jusqu'à" -> "jusqu à", it "dell'anno" ->
+"dell anno". The apostrophes
 "'", "’", "‘", "ʼ" and "`" are the same character: any other one becomes "'",
 which remove_symbols turns into a space (quotes around a word, "5'10").
 Runs after expand_contractions, which reads the contractions of the language

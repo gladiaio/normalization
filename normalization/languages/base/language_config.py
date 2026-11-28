@@ -162,3 +162,8 @@ class LanguageConfig:
     ``str.casefold()`` (tr {'I': 'ı', 'İ': 'i'}). Read by
     casefold_text_with_language_letters (gladia-4) before it lowers the rest.
     None = ``str.casefold()`` alone."""
+    elision_prefixes: list[str] | None = None
+    """Elided words written with an apostrophe before the next word (fr 'l', 'qu',
+    'jusqu'; it 'dell', 'quest'): an apostrophe after one of them, at the start of a
+    word, is a space ('l'ordinateur' -> 'l ordinateur'), where join_words_at_apostrophes
+    (gladia-4) removes any other apostrophe between two letters. None = no elision."""

@@ -116,6 +116,23 @@ FRENCH_CONFIG = LanguageConfig(
         "~": "environ",
         "&": "et",
     },
+    # Elided articles, pronouns and conjunctions: words of their own.
+    elision_prefixes=[
+        "l",
+        "d",
+        "j",
+        "m",
+        "n",
+        "s",
+        "t",
+        "c",
+        "qu",
+        "jusqu",
+        "lorsqu",
+        "puisqu",
+        "quoiqu",
+        "presqu",
+    ],
 )
 
 

@@ -124,6 +124,8 @@ PORTUGUESE_CONFIG = LanguageConfig(
         "~": "cerca de",
         "&": "e",
     },
+    # Elided preposition ('copo d'água'): a word of its own.
+    elision_prefixes=["d"],
 )
 
 
