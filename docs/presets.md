@@ -35,7 +35,7 @@ An ordinal is never a bare number, so it is not glued to a number next to it: da
 | fr | `au 3e étage` | `au 3 e etage` | `au 3e etage` |
 | da | `den første 2 maj` | `den 12 maj` | `den 1. 2 maj` |
 | de | `am 1ten Mai` | `am 1 t e n mai` | `am 1. mai` |
-| sv | `på 3:a våningen` | `pa 3 a vaningen` | `pa 3:e vaningen` |
+| sv | `på 3:a våningen` | `pa 3 a vaningen` | `på 3:e våningen` |
 | en | `the first 2 May` | `the 12 may` | `the 1st 2 may` |
 | nl | `de 1ste mei` | `de 1 is het e mei` | `de 1e mei` |
 | es | `el 1.º de mayo` | `el 1 o de mayo` | `el 1º de mayo` |
@@ -89,8 +89,8 @@ Every other output is the same as `gladia-3`, except where a digit collapse glue
 
 | Language | Input | `gladia-3` | `gladia-4` |
 | --- | --- | --- | --- |
-| de | `gemäß § 5 Abs. 2 BGB` | `gemass : 5 abs 2 b g b` | `gemass 5 abs 2 b g b` |
-| tr | `Türkiye'nin 81 ili` | `turkiye nin 81 ili` | `turkiyenin 81 ili` |
+| de | `gemäß § 5 Abs. 2 BGB` | `gemass : 5 abs 2 b g b` | `gemäss 5 abs 2 b g b` |
+| tr | `Türkiye'nin 81 ili` | `turkiye nin 81 ili` | `türkiyenin 81 ili` |
 | uk | `обʼєкт` / `об'єкт` | `обʼєкт` / `об єкт` | `обєкт` |
 | tr | `Irak ve ırak` | `irak ve ırak` | `ırak ve ırak` |
 | fr | `il fait 20 °C` | `il fait 20 c` | `il fait 20 degres celsius` |
