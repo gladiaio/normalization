@@ -117,8 +117,22 @@ class NormalizationPipeline:
             },
         }
 
+        # A restore step that a later preset replaces with a step of a new name
+        # (gladia-5): the new step restores the same placeholder.
+        _RESTORE_SUCCESSORS: dict[str, str] = {
+            "restore_unit_decimal_with_word_or_separator": "restore_unit_decimal_as_word",
+            "restore_decimal_separator_with_word_or_separator": (
+                "restore_decimal_separator_with_word"
+            ),
+        }
+
         pre_step_names = {s.name for s in self.text_pre_steps}
         post_step_names = {s.name for s in self.text_post_steps}
+        post_step_names |= {
+            _RESTORE_SUCCESSORS[name]
+            for name in post_step_names
+            if name in _RESTORE_SUCCESSORS
+        }
 
         errors: list[str] = []
         for protect_name, required_restores in _PROTECT_REQUIRES.items():

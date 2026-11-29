@@ -1324,6 +1324,17 @@ A symbol without a singular keeps the word of ``currency_symbol_to_word``.
 
 Restore XDECIMALX placeholder with the language-specific decimal word.
 
+### `restore_decimal_separator_with_word_or_separator`
+
+**Base class:** `RestoreStep`
+
+Restore XDECIMALX placeholder with the decimal word, or with the separator.
+
+A language with no decimal word gets its own decimal separator back ("6.5"
+and "6,5" both give "6.5" in a language that writes "."), where
+restore_decimal_separator_with_word writes a space and the decimal reads as
+two numbers ("6 5").
+
 ### `restore_email_at_symbol_with_word`
 
 **Base class:** `TextStep`
@@ -1386,6 +1397,16 @@ Restore § placeholder back to colon.
 **Base class:** `RestoreStep`
 
 Restore ‡ placeholder with the language-specific decimal word.
+
+### `restore_unit_decimal_with_word_or_separator`
+
+**Base class:** `RestoreStep`
+
+Restore ‡ placeholder with the decimal word, or with the separator.
+
+A language with no decimal word gets its own decimal separator back
+("9.8 m/s" stays "9.8 m/s"), as restore_decimal_separator_with_word_or_separator
+does for the other decimals, where restore_unit_decimal_as_word writes "9 8".
 
 ### `restore_unit_slash`
 

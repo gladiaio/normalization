@@ -243,7 +243,8 @@ stages:
     # amount ("1 euro", "5 euros") and the subunits after it ("5,50 €", "5 euros 50"
     # and "5 euros et 50 centimes" -> "5 euros 50").
     - agree_currency_words_with_amounts
-    - restore_unit_decimal_as_word
+    # gladia-5: the decimal of a unit keeps its separator too ("9.8 m/s" -> "9.8 m/s").
+    - restore_unit_decimal_with_word_or_separator
     # fix_dot_adjacent_number_words must run before restore_decimal_separator
     # so that "zero dot one" → "0 dot 1" is done while "dot" is still a word.
     # digit_words and the dot word folded like the text (fr "zéro" matches "zero").
@@ -251,7 +252,9 @@ stages:
     # Glues "v" to a dotted number only ("v 2.0" -> "v2.0"), where gladia-3's
     # fix_version_number_v_prefix also glues the word "v" (cs "v 5 hodin").
     - fix_version_number_v_prefix_before_dotted_numbers
-    - restore_decimal_separator_with_word
+    # gladia-5: a language with no decimal word keeps its separator ("6,5" and "6.5" ->
+    # "6.5"), where restore_decimal_separator_with_word writes "6 5".
+    - restore_decimal_separator_with_word_or_separator
     - convert_decimal_periods_to_decimal_word
     - remove_trailing_apostrophe_space
     - remove_non_numeric_trailing_dots
