@@ -269,6 +269,23 @@ class RestoreUnitDecimalAsWordStep(RestoreStep):
         return f" {operators.config.decimal_word} "
 
 
+@register_step
+class RestoreUnitDecimalWithWordOrSeparatorStep(RestoreUnitDecimalAsWordStep):
+    """Restore ‡ placeholder with the decimal word, or with the separator.
+
+    A language with no decimal word gets its own decimal separator back
+    ("9.8 m/s" stays "9.8 m/s"), as restore_decimal_separator_with_word_or_separator
+    does for the other decimals, where restore_unit_decimal_as_word writes "9 8".
+    """
+
+    name = "restore_unit_decimal_with_word_or_separator"
+
+    def _replacement(self, operators: LanguageOperators) -> str:
+        if operators.config.decimal_word is None:
+            return operators.config.decimal_separator
+        return super()._replacement(operators)
+
+
 # ---------------------------------------------------------------------------
 # Number separator commas  (1, 2, 3 -> 1 ¤ 2 ¤ 3)
 # ---------------------------------------------------------------------------
@@ -474,6 +491,66 @@ class ProtectDecimalSeparatorInEitherConventionStep(ProtectDecimalSeparatorStep)
         return other_decimal.sub(rf"\1{self.placeholder.value}\2", text)
 
 
+# A day and a month written with dots ("3.5." in "dne 3.5. přijde") that a decimal
+# protect step read as a decimal, the language's own separator being ".": the last
+# dot is followed by a word that starts with a small letter or a digit (not a sentence
+# end), or protect_number_separators_keeping_numbers_apart already made it a separator
+# before a year ("3.5. 2020" -> "3.5 ¶ 2020").
+_RE_DOTTED_DAY_MONTH = re.compile(
+    rf"(?<![\d.,])(\d{{1,2}}){ProtectPlaceholder.DECIMAL_SEPARATOR.value}(\d{{1,2}})"
+    rf"(?=\.\s+(?:\d|[^\W\d_])|(\s*{ProtectPlaceholder.NUMBER_LIST_COMMA.value}\s*\d{{4}}(?!\d)))"
+)
+
+
+_LAST_DAY = 31
+_LAST_MONTH = 12
+
+
+def _keep_dotted_day_month(text: str) -> str:
+    """Give back the dot of a day and a month a decimal protect step held."""
+
+    def keep(match: re.Match[str]) -> str:
+        day, month = int(match.group(1)), int(match.group(2))
+        if not (1 <= day <= _LAST_DAY and 1 <= month <= _LAST_MONTH):
+            return match.group(0)
+        after = text[match.end() + 1 :].lstrip()
+        if match.group(3) or after[:1].isdigit() or after[:1].islower():
+            return f"{match.group(1)}.{match.group(2)}"
+        return match.group(0)
+
+    return _RE_DOTTED_DAY_MONTH.sub(keep, text)
+
+
+@register_step
+class ProtectDecimalSeparatorKeepingDottedDatesStep(ProtectDecimalSeparatorStep):
+    """protect_decimal_separator, leaving a day and a month written with dots alone.
+
+    In a language whose decimal separator is ".", a day and a month written with a
+    dot after each (cs "dne 3.5. přijde", pl "3.5. rano") are a date when the next
+    word starts with a small letter or a digit: they keep their dots, and read as
+    two numbers like "3. 5.". A decimal before a sentence end ("6.5. Then") is still
+    a decimal.
+    """
+
+    name = "protect_decimal_separator_keeping_dotted_dates"
+
+    def __call__(self, text: str, operators: LanguageOperators) -> str:
+        return _keep_dotted_day_month(super().__call__(text, operators))
+
+
+@register_step
+class ProtectDecimalSeparatorInEitherConventionKeepingDottedDatesStep(
+    ProtectDecimalSeparatorInEitherConventionStep
+):
+    """protect_decimal_separator_in_either_convention, leaving a day and a month
+    written with dots alone, as protect_decimal_separator_keeping_dotted_dates does."""
+
+    name = "protect_decimal_separator_in_either_convention_keeping_dotted_dates"
+
+    def __call__(self, text: str, operators: LanguageOperators) -> str:
+        return _keep_dotted_day_month(super().__call__(text, operators))
+
+
 @register_step
 class RestoreDecimalSeparatorWithWordStep(RestoreStep):
     """Restore XDECIMALX placeholder with the language-specific decimal word."""
@@ -485,6 +562,26 @@ class RestoreDecimalSeparatorWithWordStep(RestoreStep):
         if operators.config.decimal_word is None:
             return " "
         return f" {operators.config.decimal_word} "
+
+
+@register_step
+class RestoreDecimalSeparatorWithWordOrSeparatorStep(
+    RestoreDecimalSeparatorWithWordStep
+):
+    """Restore XDECIMALX placeholder with the decimal word, or with the separator.
+
+    A language with no decimal word gets its own decimal separator back ("6.5"
+    and "6,5" both give "6.5" in a language that writes "."), where
+    restore_decimal_separator_with_word writes a space and the decimal reads as
+    two numbers ("6 5").
+    """
+
+    name = "restore_decimal_separator_with_word_or_separator"
+
+    def _replacement(self, operators: LanguageOperators) -> str:
+        if operators.config.decimal_word is None:
+            return operators.config.decimal_separator
+        return super()._replacement(operators)
 
 
 # ---------------------------------------------------------------------------

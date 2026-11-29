@@ -42,6 +42,15 @@ class LanguageOperators:
     def __init__(self, config: LanguageConfig | None = None):
         self.config = config if config is not None else _DEFAULT_CONFIG
 
+    def fold_spelling_variants(self, text: str) -> str:
+        """Write the spellings of one word that differ by convention one way, where a
+        letter is read with its neighbours (Arabic: a hamza before "و" on its waw seat,
+        "مسئول" -> "مسؤول"; Hindi: a nasal consonant before a consonant of its class
+        as anusvara, "केन्द्रीय" -> "केंद्रीय"). Single-character folds belong in
+        ``LanguageConfig.character_replacements``. Read by fold_spelling_variants
+        (gladia-5). No-op by default."""
+        return text
+
     def expand_contractions(self, text: str) -> str:
         """Expand contractions (e.g. it's -> it is). No-op by default."""
         return text

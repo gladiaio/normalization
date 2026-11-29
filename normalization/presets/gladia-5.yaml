@@ -4,9 +4,22 @@ name: gladia-5
 # "FR" and "nb" read as "en", "pt", "fr" and "no" (gladia-3 loads the default pipeline).
 resolve_language_code: true
 
+# The language modules added after gladia-4 was published. gladia-3 and gladia-4 do not
+# list them, so they keep reading these languages with the default pipeline.
+opt_in_language_modules:
+  - bn
+  - he
+  - hi
+  - ja
+  - ru
+
 stages:
   text_pre:
     # --- Phase 0: Script-level character unification ---
+    # gladia-5: the invisible format characters (direction marks, zero-width space and
+    # joiners, byte order mark, soft hyphen) go first, so no later step sees them inside
+    # a word (ar "\u200fمرحبا" -> "مرحبا").
+    - remove_format_characters
     # gladia-5: "29¾", "29 ¾" and "29 3/4" are written "29 3/4", before NFKC folds
     # "29¾" into "293⁄4".
     - split_vulgar_fractions_from_whole_numbers
@@ -14,6 +27,10 @@ stages:
     # (NFKC, except "º" and "ª") before any step reads them: gladia-3 folds them
     # in remove_symbols, after the time, number and casefold steps ran.
     - fold_compatibility_characters
+    # gladia-5: the spellings of one word that differ by convention, read with the
+    # letters around them, are written one way (ar "مسئول" and "رءوس" as "مسؤول",
+    # "رؤوس"). Before apply_character_replacements, which folds each seat to its letter.
+    - fold_spelling_variants
     # gladia-5: a number typed with a thousands space is one number in every language
     # ("40 000" -> "40000", like "40.000"); a year and a number stay apart ("in 2020 50").
     # gladia-5: a typed fraction ("3/4", "3 / 4", and "¾" written "3/4" above) is held
@@ -130,7 +147,8 @@ stages:
     # any new separated digit groups exposed by the numeric transforms above.
     # Also reads the other separator before one or two digits as a decimal
     # ("3.5 Prozent" in German), the rule of the open fix for #53.
-    - protect_decimal_separator_in_either_convention
+    # gladia-5: a day and a month written with dots stay a date (cs "dne 3.5. přijde").
+    - protect_decimal_separator_in_either_convention_keeping_dotted_dates
     - protect_number_separators_keeping_numbers_apart # 2nd run
     # Keeps a comma between digit words: "one, two, three" is a list ("1 2 3"),
     # like "1, 2, 3".
@@ -175,7 +193,7 @@ stages:
     # protected before remove_symbols erases the separators.
     # 2nd run: the language's own separator only, which the expansion writes;
     # the expansion splits a final dot off ("am 3.5." -> "3.5 .", a date).
-    - protect_decimal_separator # 2nd run
+    - protect_decimal_separator_keeping_dotted_dates # 2nd run
     - protect_phone_plus_symbol # 2nd run
     - protect_email_symbols_keeping_sentence_end # 2nd run
     - protect_number_separators_keeping_numbers_apart # 3rd run
@@ -209,7 +227,8 @@ stages:
     - casefold_text_with_language_letters
     # Keeps combining marks for remove_diacritics_keeping_letters ("İstanbul" is not
     # cut at the dot of its "İ").
-    - remove_symbols_keeping_combining_marks
+    # gladia-5: the percent word keeps its marks too (hi "50%" -> "50 प्रतिशत").
+    - remove_symbols_keeping_combining_marks_in_symbol_words
     # remove_hesitation_sounds runs after casefold, so "Um" and "UH" match the
     # lowercase list, and before remove_diacritics, so it reads the speaker's spelling
     # (da "øh" is not "oh", es "está" is not "este").
@@ -243,7 +262,8 @@ stages:
     # amount ("1 euro", "5 euros") and the subunits after it ("5,50 €", "5 euros 50"
     # and "5 euros et 50 centimes" -> "5 euros 50").
     - agree_currency_words_with_amounts
-    - restore_unit_decimal_as_word
+    # gladia-5: the decimal of a unit keeps its separator too ("9.8 m/s" -> "9.8 m/s").
+    - restore_unit_decimal_with_word_or_separator
     # fix_dot_adjacent_number_words must run before restore_decimal_separator
     # so that "zero dot one" → "0 dot 1" is done while "dot" is still a word.
     # digit_words and the dot word folded like the text (fr "zéro" matches "zero").
@@ -251,7 +271,9 @@ stages:
     # Glues "v" to a dotted number only ("v 2.0" -> "v2.0"), where gladia-3's
     # fix_version_number_v_prefix also glues the word "v" (cs "v 5 hodin").
     - fix_version_number_v_prefix_before_dotted_numbers
-    - restore_decimal_separator_with_word
+    # gladia-5: a language with no decimal word keeps its separator ("6,5" and "6.5" ->
+    # "6.5"), where restore_decimal_separator_with_word writes "6 5".
+    - restore_decimal_separator_with_word_or_separator
     - convert_decimal_periods_to_decimal_word
     - remove_trailing_apostrophe_space
     - remove_non_numeric_trailing_dots
