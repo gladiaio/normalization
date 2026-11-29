@@ -59,9 +59,8 @@ def test_step_is_registered():
         ("de", "von 9 bis 17 Uhr", "von 9:00 bis 17:00"),
         ("es", "de 9 a 17 h", "de 9:00 a 17:00"),
         ("en", "from 9 to 5", "from 9:00 to 5:00"),
-        # Romanian: a whole hour after "la" or "ora", minutes joined with "și",
+        # Romanian: a whole hour after "ora" or written ".00", minutes joined with "și",
         # digits around the joiner, ranges, minutes of 1-9 after "ora" only.
-        ("ro", "la opt", "la 8:00"),
         ("ro", "la ora 8", "la ora 8:00"),
         ("ro", "la 8.00", "la 8:00"),
         ("ro", "la 8.30", "la 8:30"),
@@ -75,8 +74,8 @@ def test_step_is_registered():
         # A range said with a word that only marks a clock time is one of hours.
         ("ro", "de la ora 9 la ora 12", "de la ora 9:00 la ora 12:00"),
         # A word ending like a plural that is no noun.
-        ("ro", "la opt și plecăm", "la 8:00 și plecăm"),
-        ("ro", "la 8 vii", "la 8:00 vii"),
+        ("ro", "la ora opt și plecăm", "la ora 8:00 și plecăm"),
+        ("ro", "la ora 8 vii", "la ora 8:00 vii"),
         # Minutes of up to three words.
         ("es", "las nueve cuarenta y cinco", "las 9:45"),
     ],
@@ -143,6 +142,10 @@ def test_clock_times_are_read(language: str, text: str, expected: str):
         ("ro", "plătim la 1 decembrie"),
         ("ro", "scorul e unu la cinci"),
         ("ro", "la doi, trei oameni"),
+        # A bare hour after "la", a preposition, is no time (fr "à huit").
+        ("ro", "la opt"),
+        ("ro", "am ajuns la 3"),
+        ("ro", "locuiesc la 8"),
         ("ro", "s-a terminat la 3-0"),
         ("ro", "la 1/2 din preț"),
         # A range of numbers: neither end is read on its own.

@@ -17,9 +17,10 @@ CLOCK_TIME_WORDS_BEFORE: list[str] = [
 ]  # fmt: skip
 # Prepositions and verbs often written before a clock time, as typed.
 CLOCK_TIME_PREPOSITIONS: list[str] = ["la", "după", "dupa", "e", "este"]
-# Words after which a bare hour is a whole hour, as typed: "la opt" says the hour as
-# es "a las ocho" does ("la opt zece oameni", "la 8 la sută" are quantities).
-CLOCK_FULL_HOUR_CUES: list[str] = CLOCK_TIME_WORDS_BEFORE
+# Words after which a bare hour is a whole hour, as typed: "ora" ("la ora opt"). Not
+# "la", which comes before counts, scores and house numbers as often ("am ajuns la 3",
+# "locuiesc la 8"): "la opt" stays a number, as fr "à huit" does.
+CLOCK_FULL_HOUR_CUES: list[str] = [w for w in CLOCK_TIME_WORDS_BEFORE if w != "la"]
 # Words said between the hour and its minutes, as typed ("la opt și treizeci").
 CLOCK_MINUTES_JOINERS: list[str] = list(_AND)
 # Words read as an hour in a clock time only ("la ora una").
