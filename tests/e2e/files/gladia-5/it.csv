@@ -1,0 +1,155 @@
+input,expected
+#1 posto,1 posto
+Costa €50,costa 50 euro
+"3,14",3 virgola 14
+"1.234,56",1234 virgola 56
+2 < 5,2 minore di 5
+5 > 3,5 maggiore di 3
+50°C,50 gradi celsius
+dieci per cento,10 percento
+vs milan,contro milan
+dott rossi,dottor rossi
+dr rossi,dottor rossi
+ehm tipo insomma ciao,tipo insomma ciao
+admin+tag@example.com,admin tag chiocciola example punto com
+test@example.com,test chiocciola example punto com
+uno mela,1 mela
+x = 5,x uguale a 5
+"Il prezzo è 99,99",il prezzo e 99 virgola 99
+francois.dupont@gladia.io,francois punto dupont chiocciola gladia punto io
+www.example.com,w w w punto example punto com
+Versione 1.0.0 rilasciata,versione 1 punto 0 punto 0 rilasciata
+api.endpoint.v2,api punto endpoint punto v 2
+prof bianchi,professore bianchi
+avv verdi,avvocato verdi
+versus inter,contro inter
+tel 123,telefono 123
+ecc.,eccetera
+etc subito,eccetera subito
+Contattami a john@example.com per favore,contattami a john chiocciola example punto com per favore
+"La temperatura è di 98,6 gradi",la temperatura e di 98 virgola 6 gradi
+La parola [inaudible] è qui,la parola inaudible e qui
+$5 e $10,5 dollari e 10 dollari
+mi  chiamo bob,mi chiamo bob
+sei sette otto,678
+due tre quattro cinque,2345
+venti,20
+trenta,30
+tredici,13
+cento,100
+mille,1000
+venti euro,20 euro
+trenta mele,30 mele
+novanta nove,99
+tre mele,3 mele
+cinque euro,5 euro
+sette persone,7 persone
+dodici,12
+quattro,4
+uno,1
+due,2
+due mele,2 mele
+ventuno,21
+quarantasei,46
+cinquanta e tre,53
+duecento,200
+duecentocinquanta,250
+due cento,200
+tre cento sessanta cinque,365
+duemila,2000
+millecinquecento,1500
+milleduecento,1200
+duemila e cinquecento,2500
+mille e duecento,1200
+novantanove mila,99000
+due milioni,2000000
+tre miliardi,3000000000
+2 miliardi,2000000000
+2 milioni,2000000
+3 milioni e duecento mila,3200000
+due cento persone,200 persone
+milleduecento euro,1200 euro
+novantanove mila persone,99000 persone
+il primo maggio,il 1º maggio
+il 1º maggio,il 1º maggio
+al terzo piano,al 3º piano
+al 3º piano,al 3º piano
+il primo maggio 2024,il 1º maggio 2024
+il 1º maggio 2024,il 1º maggio 2024
+per la prima volta,per la prima volta
+prima di tutto,prima di tutto
+secondo me,secondo me
+1 2 3,123
+la terza volta,la 3º volta
+la 3ª volta,la 3º volta
+il primo 2 maggio,il 1º 2 maggio
+il 2 maggio,il 2 maggio
+192.168.1.1,192 punto 168 punto 1 punto 1
+ieri vi ho visto,ieri vi ho visto
+Marco. I ragazzi sono qui.,marco i ragazzi sono qui
+Luigi XIV,luigi 14
+la RAI,la rai
+10km,10 km
+capitolo V,capitolo 5
+Carlo V,carlo 5º
+atto III,atto 3
+VI HO VISTO,vi ho visto
+vitamina C,vitamina c
+Vittorio Emanuele III,vittorio emanuele 3º
+Vittorio Emanuele terzo,vittorio emanuele 3º
+Elisabetta II,elisabetta 2º
+Elisabetta seconda,elisabetta 2º
+25 °C,25 gradi celsius
+il 1° maggio,il 1º maggio
+-5 gradi,meno 5 gradi
+uno più uno fa due,1 piu 1 fa 2
+Dolce & Gabbana,dolce e gabbana
+dell'anno,dell anno
+quest'anno,quest anno
+l'otto marzo,l 8 marzo
+un'altra volta,un altra volta
+50 €,50 euro
+$1,1 dollaro
+cinque euro e cinquanta,5 euro 50
+a questo punto,a questo punto
+alle 15.45,alle 15:45
+alle tre e mezza,alle 3:30
+24.12.2023,24 12 2023
+p.es.,p es
+Arrivo alle otto.,arrivo alle 8:00
+Arrivo alle 8.,arrivo alle 8:00
+Arrivo alle 8:00.,arrivo alle 8:00
+Arrivo alle 8.00.,arrivo alle 8:00
+Pranzo a mezzogiorno.,pranzo a 12:00
+Pranzo a 12:00.,pranzo a 12:00
+all'una,all 1:00
+all'1:00,all 1:00
+aperto dalle 9 alle 17,aperto dalle 9:00 alle 17:00
+aperto dalle 9:00 alle 17:00,aperto dalle 9:00 alle 17:00
+da allora non l'ho più visto,da allora non l ho piu visto
+e allora?,e allora
+magari fosse vero,magari fosse vero
+che tipo di pasta,che tipo di pasta
+è un tipo strano,e un tipo strano
+è praticamente finito,e praticamente finito
+dunque è vero,dunque e vero
+cioè no,cioe no
+"insomma, non lo so",insomma non lo so
+l'8 marzo,l 8 marzo
+l'undici settembre,l 11 settembre
+nell'ottantadue,nell 82
+all'otto,all 8:00
+vent'anni fa,20 anni fa
+20 anni fa,20 anni fa
+trent'anni,30 anni
+quarant'anni,40 anni
+cent'anni,100 anni
+a quattr'occhi,a quattr occhi
+nell'ottobre del 1917,nell ottobre del 1917
+un'ora,un ora
+25 mila euro,25000 euro
+150 mila,150000
+La città ha 40 000 abitanti.,la citta ha 40000 abitanti
+La città ha 40.000 abitanti.,la citta ha 40000 abitanti
+Arrivò verso le 8.,arrivo verso le 8:00
+Arrivò alle 8.,arrivo alle 8:00

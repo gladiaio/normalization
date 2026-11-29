@@ -1,0 +1,241 @@
+input,expected
+j'ai dit c'est bien,j ai dit c est bien
+vingt trois pommes,23 pommes
+3 milliards d euros,3000000000 euros
+euh alors hein bah oui,alors hein bah oui
+"12,5 degrés",12 virgule 5 degres
+pour 100 de réduction,pour 100 de reduction
+pour cent de réduction,pour 100 de reduction
+d'accord,d accord
+qu'il vient,qu il vient
+n'est pas,n est pas
+l'ordinateur,l ordinateur
+m'appelle,m appelle
+s'il vous plait,s il vous plait
+t'as vu,t as vu
+cent euros,100 euros
+mille deux cents,1200
+cinquante trois,53
+contact@exemple.fr,contact arobase exemple point fr
+"2 < 5",2 plus petit que 5
+50°C,50 degres celsius
+ca coute €50,ca coute 50 euros
+euh bonjour hein,bonjour hein
+mme dupont,madame dupont
+mlle dubois,mademoiselle dubois
+dr martin,docteur martin
+prof dupont,professeur dupont
+st jean,saint jean
+ping pong,pingpong
+volley ball,volleyball
+basket ball,basketball
+hand ball,handball
+water polo,waterpolo
+t shirt,tshirt
+cd rom,cdrom
+super predateur,superpredateur
+"3,14 pi",3 virgule 14 pi
+soixante-dix,70
+quatre-vingts,80
+quatre-vingt-un,81
+nonante-neuf,99
+septante et un,71
+x = 5,x egal a 5
+test@example.com,test arobase example point com
+bonjour (euh) ami,bonjour ami
+ça date d'hier,ca date d hier
+seize,16
+douze pommes,12 pommes
+quarante,40
+deux cents,200
+trois mille,3000
+dix-neuf,19
+quatre-vingt-dix,90
+soixante quinze,75
+metres carres,m 2
+mètres carrés,m 2
+metre carre,m 2
+10 metres,10 metres
+le premier mai,le 1er mai
+le 1er mai,le 1er mai
+la première fois,la 1er fois
+la 1re fois,la 1er fois
+la 1ère fois,la 1er fois
+les premiers jours,les 1er jours
+au troisième étage,au 3e etage
+au 3e étage,au 3e etage
+au 3ème étage,au 3e etage
+le deuxième jour,le 2e jour
+le 2nd jour,le 2e jour
+la 2nde fois,la 2e fois
+le vingt-deuxième étage,le 22e etage
+le 22e étage,le 22e etage
+le vingt et unième siècle,le 21e siecle
+le 21e siècle,le 21e siecle
+le 1er mai 2024,le 1er mai 2024
+le premier mai 2024,le 1er mai 2024
+au 1er trimestre 2024,au 1er trimestre 2024
+au premier trimestre 2024,au 1er trimestre 2024
+le premier 2 mai,le 1er 2 mai
+attendez une seconde,attendez une seconde
+premièrement,premierement
+1 2 3,123
+06 12 34 56 78,0612345678
+le vingtième siècle,le 20e siecle
+le code A1B2,le code a 1 b 2
+zéro six douze trente-quatre,061234
+le 1er 2 mai,le 1er 2 mai
+les 10 premiers jours,les 10 1er jours
+le un mai,le un mai
+le deux mai,le deux mai
+le 2 mai,le 2 mai
+chapitre un,chapitre un
+page 3,page 3
+"en 2020, 3 personnes sont mortes",en 2020 3 personnes sont mortes
+cinquante-trois zéro zéro,5300
+vingt-trois zéro deux,2302
+"10,000 personnes",10000 personnes
+10 000 personnes,10000 personnes
+"1, 2, 3",1 2 3
+"un, deux, trois",1 2 3
+la lettre V,la lettre v
+Louis XIV,louis 14
+Henri IV et Louis XIV,henri 4 et louis 14
+le XXe siècle,le 20e siecle
+TV5 Monde,tv 5 monde
+le RAV4,le rav 4
+la NASA,la nasa
+la Nasa,la nasa
+la S.N.C.F.,la sncf
+LE MIX,le mix
+5km,5 km
+5 km,5 km
+1min30,1 min 30
+chapitre V,chapitre 5
+CHAPITRE V,chapitre 5
+tome V,tome 5
+partie II,partie 2
+"acte III, scène I",acte 3 scene 1
+livre IV,livre 4
+article X,article 10
+le Ve siècle,le 5e siecle
+Henri V,henri 5
+Charles X,charles 10
+Jean-Paul II,jean paul 2
+Malcolm X,malcolm x
+la vitamine C,la vitamine c
+le plan B,le plan b
+Louis quatorze,louis 14
+François Ier,francois 1er
+François premier,francois 1er
+voir § 3 du contrat,voir 3 du contrat
+3 ‡ 4,3 4
+un p'tit café,un ptit cafe
+il fait 20 °C,il fait 20 degres celsius
+il fait 20°C,il fait 20 degres celsius
+il fait 20 degrés Celsius,il fait 20 degres celsius
+il fait 20°,il fait 20 degres
+il fait 1 °C,il fait 1 degre celsius
+il fait -5 degrés,il fait moins 5 degres
+il fait −5 °C,il fait moins 5 degres celsius
+2 + 2,2 plus 2
+en plus cinq personnes sont venues,en plus 5 personnes sont venues
+Canal+,canal plus
+Disney+,disney plus
+50 m²,50 m 2
+il a mangé,il a mange
+micro-ondes,microondes
+une start-up,une startup
+le week-end,le weekend
+peut-être,peut etre
+jusqu'à demain,jusqu a demain
+lorsqu'il pleut,lorsqu il pleut
+aujourd'hui,aujourdhui
+ça coûte 15 €,ca coute 15 euros
+5 000 € par mois,5000 euros par mois
+1€,1 euro
+50 EUR,50 euros
+15€50,15 euros 50
+quinze euros cinquante,15 euros 50
+5 euros et 50 centimes,5 euros 50
+"5,50 €",5 euros 50
+"0,50 €",50 centimes
+un million d'euros,1000000 euros
+j'ai lu un livre,j ai lu un livre
+il fait le point,il fait le point
+au rond-point,au rond point
+il est 14h30,il est 14:30
+à huit heures et quart,a 8:15
+à quatorze heures trente,a 14:30
+02.05.2024,02 05 2024
+06.12.34.56.78,0612345678
+M.Dupont est là.,m dupont est la
+C'est fini.Ensuite on part.,c est fini ensuite on part
+écris à jean@example.com. Merci,ecris a jean arobase example point com merci
+à quatre vingt pour cent,a 80 pourcent
+Je viens à 8 heures.,je viens a 8:00
+Je viens à 8h.,je viens a 8:00
+Je viens à huit heures.,je viens a 8:00
+Je viens à 8:00.,je viens a 8:00
+Je viens à 8.00.,je viens a 8:00
+Je viens à 8h00.,je viens a 8:00
+On mange à midi.,on mange a 12:00
+On mange à 12:00.,on mange a 12:00
+On mange à 12h.,on mange a 12:00
+Il part à minuit.,il part a 0:00
+Il part à 0:00.,il part a 0:00
+Il part à 00h00.,il part a 0:00
+à midi et demi,a 12:30
+à 12h30,a 12:30
+à 12:30,a 12:30
+à une heure,a 1:00
+à 1h,a 1:00
+à 1:00,a 1:00
+Il a travaillé pendant 8 heures.,il a travaille pendant 8 heures
+Le Midi est ensoleillé.,le midi est ensoleille
+Ouvert de 9h à 17h.,ouvert de 9:00 a 17:00
+Ouvert de 9:00 à 17:00.,ouvert de 9:00 a 17:00
+entre 14h et 16h,entre 14:00 et 16:00
+de 3 à 4 ans,de 3 a 4 ans
+de 9 heures à 17 heures,de 9:00 a 17:00
+Ben Affleck,ben affleck
+le Big Ben,le big ben
+heu je sais pas,je sais pas
+"euhhh, je sais pas",je sais pas
+Mr Dupont,monsieur dupont
+Mr. Dupont,monsieur dupont
+M. Dupont,monsieur dupont
+Monsieur Dupont,monsieur dupont
+c'est un monsieur très bien,c est un monsieur tres bien
+deux monsieur,deux monsieur
+MM. Dupont et Durand,messieurs dupont et durand
+Messieurs Dupont et Durand,messieurs dupont et durand
+Mme Durand,madame durand
+Madame Durand,madame durand
+Mlle Durand,mademoiselle durand
+Mademoiselle Durand,mademoiselle durand
+Dr Martin,docteur martin
+le docteur Martin,le docteur martin
+la lettre M,la lettre m
+la demande a été traitée,la demande a ete traitee
+des kilowattheures,des kilowattheures
+il y a de la place pour 100 personnes,il y a de la place pour 100 personnes
+il y a de la place pour cent personnes,il y a de la place pour 100 personnes
+20 pour 100 des gens,20 pourcent des gens
+vingt pour cent des gens,20 pourcent des gens
+20 % des gens,20 pourcent des gens
+ce week-end,ce weekend
+j'ai reçu un e-mail,j ai recu un email
+version deux point zéro,version 2 point 0
+un super prédateur,un superpredateur
+"La norme 802.11n fonctionne sur 2,4 GHz.",la norme 802 11 n fonctionne sur 2 virgule 4 ghz
+"La norme 802 11n fonctionne sur 2,4 GHz.",la norme 802 11 n fonctionne sur 2 virgule 4 ghz
+"Avec les itérations 802.11a, b et g.",avec les iterations 802 11 a b et g
+Il mesure vingt-neuf trois quarts.,il mesure 29 3/4
+Il mesure 29 ¾.,il mesure 29 3/4
+trois quarts des votes,3/4 des votes
+Attendez un quart d'heure.,attendez un quart d heure
+le 02/05,le 02 05
+le 02-05,le 02 05
+il a eu 18/20,il a eu 18/20
+3.5 euros,3 virgule 5 euros

@@ -187,11 +187,62 @@ def _hundred_multiplier(word: str) -> int | None:
     return _get(_ONES_2_9, word)
 
 
-class SwedishNumberNormalizer:
-    """Convert Swedish spelled-out numbers to digits."""
+# Read with read_compound_numbers only (gladia-4): the parts a number written as one
+# word is made of ("tvåhundra", "trehundrafemtio", "nittonhundranittio", "tiotusen").
+_GLUED_PARTS: frozenset[str] = frozenset(
+    {*_ONES_2_9, *_TEENS, *_TENS, "hundra", "tusen"}
+)
+# "ett"/"en" only begin a glued number ("etthundra"): inside a word they are endings.
+_GLUED_FIRST_PARTS: frozenset[str] = frozenset({"ett", "en"})
 
-    def __init__(self, currency_symbol_to_word: dict[str, str] | None = None) -> None:
+
+def _split_into_parts(word: str) -> list[str] | None:
+    """Split a lowercase word into the fewest number parts it is made of, or None."""
+    # best[k]: the fewest parts word[:k] splits into.
+    best: list[list[str] | None] = [None] * (len(word) + 1)
+    best[0] = []
+    for end in range(1, len(word) + 1):
+        for start in range(end):
+            head = best[start]
+            if head is None:
+                continue
+            part = word[start:end]
+            allowed = _GLUED_PARTS | _GLUED_FIRST_PARTS if start == 0 else _GLUED_PARTS
+            if part in allowed or (start > 0 and _is_glued_tens(part)):
+                candidate = [*head, part]
+                current = best[end]
+                if current is None or len(candidate) < len(current):
+                    best[end] = candidate
+    return best[len(word)]
+
+
+def _is_glued_tens(part: str) -> bool:
+    """Tens and ones written together ("tjugoen", "femtiofem")."""
+    for prefix, _ in _TENS_PREFIXES:
+        rest = part[len(prefix) :]
+        if part.startswith(prefix) and rest and rest in _ONES_AFTER_TENS:
+            return True
+    return False
+
+
+class SwedishNumberNormalizer:
+    """Convert Swedish spelled-out numbers to digits.
+
+    ``read_compound_numbers`` also reads the numbers gladia-3 leaves as words: hundreds
+    and thousands written as one word ("tvåhundra" → 200, "tiotusen" → 10000), a teen
+    before ``hundra`` (years: "nittonhundranittio" → 1990) and ``och`` after ``hundra``
+    or ``tusen`` when a number follows ("hundra och fem" → 105). Off by default: the
+    gladia-3 preset reads them as words, and a published preset keeps its output.
+    """
+
+    def __init__(
+        self,
+        currency_symbol_to_word: dict[str, str] | None = None,
+        *,
+        read_compound_numbers: bool = False,
+    ) -> None:
         self._currency_symbol_to_word = currency_symbol_to_word
+        self._read_compound_numbers = read_compound_numbers
         self._currency_plural_fixes = _currency_plural_fix_patterns(
             currency_symbol_to_word,
         )
@@ -202,6 +253,8 @@ class SwedishNumberNormalizer:
         text = _normalize_currency_symbols(text, self._currency_symbol_to_word)
         text = _normalize_mixed_numbers(text)
         words = text.split()
+        if self._read_compound_numbers:
+            words = [part for word in words for part in self._split_glued(word)]
         out: list[str] = []
         i = 0
         n = len(words)
@@ -218,6 +271,35 @@ class SwedishNumberNormalizer:
         text = _apply_currency_plural_fixes(text, self._currency_plural_fixes)
         return text
 
+    def _split_glued(self, word: str) -> list[str]:
+        """Split a number written as one word into its parts ("trehundrafemtio" →
+        "tre", "hundra", "femtio"), when the parts make exactly one number. Any other
+        word, "hundratals" or "nittonhundratalet" among them, is returned whole."""
+        fw = _fold(word)
+        parts = _split_into_parts(fw)
+        if parts is None or len(parts) < 2:
+            return [word]
+        parsed = self._parse_number(parts, 0, len(parts))
+        if parsed is None or parsed[0] != len(parts):
+            return [word]
+        return parts
+
+    def _skip_och(self, words: list[str], j: int, n: int, *, max_value: int) -> int:
+        """With read_compound_numbers, step over an "och" followed by a number below
+        max_value that no multiplier follows ("hundra och fem", "två tusen och tjugo";
+        not "två hundra och tre hundra")."""
+        if not self._read_compound_numbers or j >= n or _fold(words[j]) != "och":
+            return j
+        tail = self._parse_0_999(words, j + 1, n)
+        if tail is None or tail[1] >= max_value:
+            return j
+        end = tail[0]
+        if end < n and (
+            _fold(words[end]) == "hundra" or _fold(words[end]) in _BIG_MULT
+        ):
+            return j
+        return j + 1
+
     def _parse_number(self, words: list[str], i: int, n: int) -> tuple[int, int] | None:
         if i >= n:
             return None
@@ -225,14 +307,18 @@ class SwedishNumberNormalizer:
         fw = _fold(words[i])
 
         if fw == "tusen":
-            tail = self._parse_number(words, i + 1, n)
+            tail = self._parse_number(
+                words, self._skip_och(words, i + 1, n, max_value=1000), n
+            )
             if tail is not None:
                 end, v2 = tail
                 return end, 1000 + v2
             return i + 1, 1000
 
         if i + 1 < n and fw in ("en", "ett") and _fold(words[i + 1]) == "tusen":
-            tail = self._parse_number(words, i + 2, n)
+            tail = self._parse_number(
+                words, self._skip_och(words, i + 2, n, max_value=1000), n
+            )
             base = 1000
             if tail is not None:
                 end, v2 = tail
@@ -292,7 +378,9 @@ class SwedishNumberNormalizer:
             prod = v * 1000
             if j >= n:
                 return j, prod
-            tail = self._parse_number(words, j, n)
+            tail = self._parse_number(
+                words, self._skip_och(words, j, n, max_value=1000), n
+            )
             if tail is not None:
                 end, v2 = tail
                 return end, prod + v2
@@ -322,7 +410,9 @@ class SwedishNumberNormalizer:
             return i + 1, 0
 
         if _fold(words[i]) == "hundra":
-            tail = self._parse_0_99(words, i + 1, n)
+            tail = self._parse_0_99(
+                words, self._skip_och(words, i + 1, n, max_value=100), n
+            )
             if tail is not None:
                 je, tv = tail
                 return je, 100 + tv
@@ -330,11 +420,16 @@ class SwedishNumberNormalizer:
 
         if i + 1 < n and _fold(words[i + 1]) == "hundra":
             m = _hundred_multiplier(words[i])
+            if m is None and self._read_compound_numbers:
+                # Years: "nitton hundra nittio" = 1990.
+                m = _get(_TEENS, words[i])
             if m is None:
                 return None
             base = m * 100
             j = i + 2
-            tail = self._parse_0_99(words, j, n)
+            tail = self._parse_0_99(
+                words, self._skip_och(words, j, n, max_value=100), n
+            )
             if tail is not None:
                 je, tv = tail
                 return je, base + tv
