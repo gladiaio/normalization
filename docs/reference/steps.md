@@ -1288,10 +1288,13 @@ convert_oclock_to_numeric_time, which runs next, reads "five oclock" as it reads
 Apply single-word replacements written in natural spelling to the folded words.
 
 Same table as apply_word_replacements_keeping_standard_words, with every key and
-value folded like the text before the word stage (casefold, symbols, diacritics):
-a key written with a capital, an accent or a "²" matches (es "núm", da
-"grøntsager", "dB", "m²"), and a value never brings back an accent the text lost
-(es "etcétera" -> "etcetera", da "og så videre" -> "og sa videre"). A key written
+value folded like the text before the word stage (see ``fold_like_text``): a key
+written with a capital, an accent or a "²" matches (es "núm", da "grøntsager",
+"dB", "m²"), and a value never brings back an accent the text lost (es "etcétera"
+-> "etcetera"), while it keeps the letters of the language (da "og så videre"). In
+a language that keeps letters, a word no key matches as spelled is looked up in its
+fully folded form, as the tables were written for gladia-3 (fi "mä" matches "ma"
+-> "minä"). A key written
 with a dot is an abbreviation read with its dot and is left out, and so is a key
 that folds onto a standard word (sv "sånt" onto "sant"). Keys that fold to
 several words ("week-end") are applied by apply_folded_word_replacements_across_words.

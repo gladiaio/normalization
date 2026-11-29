@@ -3,9 +3,16 @@ import re
 from normalization.languages.base import LanguageOperators
 from normalization.steps.base import TextStep
 from normalization.steps.registry import register_step
-from normalization.steps.text.remove_diacritics import RemoveDiacriticsStep
+from normalization.steps.text.casefold_text_with_language_letters import (
+    CasefoldTextWithLanguageLettersStep,
+)
+from normalization.steps.text.remove_diacritics_keeping_letters import (
+    RemoveDiacriticsKeepingLettersStep,
+)
 
-_REMOVE_DIACRITICS = RemoveDiacriticsStep()
+# The folds of the gladia-4 text: the letters of the language (da "å", es "ñ") are kept.
+_CASEFOLD = CasefoldTextWithLanguageLettersStep()
+_REMOVE_DIACRITICS = RemoveDiacriticsKeepingLettersStep()
 
 # Its own caches: the compiled patterns of one language's phrase table, and the
 # folded form of each character, per language code.
@@ -16,12 +23,13 @@ _CHAR_CACHE: dict[tuple[str, str], str] = {}
 def _fold_char(char: str, operators: LanguageOperators) -> str:
     key = (operators.config.code, char)
     if key not in _CHAR_CACHE:
-        _CHAR_CACHE[key] = _REMOVE_DIACRITICS(char.casefold(), operators)
+        _CHAR_CACHE[key] = _REMOVE_DIACRITICS(_CASEFOLD(char, operators), operators)
     return _CHAR_CACHE[key]
 
 
 def _fold(text: str, operators: LanguageOperators) -> tuple[str, list[int]]:
-    """Casefold and remove the diacritics of ``text``, character by character.
+    """Casefold and remove the diacritics of ``text``, character by character, keeping
+    the letters of the language.
 
     Returns the folded text and, for each folded character, the index of the
     character of ``text`` it comes from.

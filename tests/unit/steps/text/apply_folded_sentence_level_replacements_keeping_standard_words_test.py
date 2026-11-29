@@ -1,6 +1,7 @@
 import pytest
 
 from normalization.languages.base import LanguageConfig, LanguageOperators
+from normalization.languages.danish import DanishOperators
 from normalization.languages.french import FrenchOperators
 from normalization.steps.text.apply_folded_sentence_level_replacements_keeping_standard_words import (
     ApplyFoldedSentenceLevelReplacementsKeepingStandardWordsStep,
@@ -25,13 +26,19 @@ def test_step_is_registered():
         ("un super predateur", "un superprédateur"),
         ("mètres carrés", "m2"),
         ("Metres Carres", "m2"),
-        ("pour 100 de réduction", "pourcent de réduction"),
+        ("un relevé d heure", "un releve d heures"),
         # the text around a match keeps its accents
         ("la pièce fait 20 mètres carrés à côté", "la pièce fait 20 m2 à côté"),
     ],
 )
 def test_phrases_match_whatever_their_case_and_accents(text, expected):
     assert _STEP(text, FrenchOperators()) == expected
+
+
+def test_the_letters_of_the_language_are_kept():
+    # Danish keeps "æ": "immer væk" matches as written, not in its folded form.
+    assert _STEP("han er immer væk", DanishOperators()) == "han er immervæk"
+    assert _STEP("han er immer vaek", DanishOperators()) == "han er immer vaek"
 
 
 def test_decomposed_accents_are_replaced_with_their_letter():

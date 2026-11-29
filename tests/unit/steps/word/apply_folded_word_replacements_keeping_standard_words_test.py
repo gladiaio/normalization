@@ -2,11 +2,14 @@ import pytest
 
 from normalization.languages.base import LanguageOperators
 from normalization.languages.danish import DanishOperators
+from normalization.languages.finnish import FinnishOperators
 from normalization.languages.registry import get_language_registry
 from normalization.languages.spanish import SpanishOperators
 from normalization.languages.swedish import SwedishOperators
 from normalization.steps import get_step_registry
-from normalization.steps.text.remove_diacritics import RemoveDiacriticsStep
+from normalization.steps.text.remove_diacritics_keeping_letters import (
+    RemoveDiacriticsKeepingLettersStep,
+)
 from normalization.steps.word.apply_folded_word_replacements_keeping_standard_words import (
     ApplyFoldedWordReplacementsKeepingStandardWordsStep,
     compile_folded_word_table,
@@ -31,12 +34,15 @@ def test_step_is_registered():
         (SpanishOperators, "num", "numero"),  # key "núm"
         (SpanishOperators, "etc", "etcetera"),  # value "etcétera"
         (SpanishOperators, "pag", "pagina"),  # value "página"
-        (DanishOperators, "grontsager", "gronsager"),  # key "grøntsager"
-        (DanishOperators, "osv", "og sa videre"),  # value "og så videre"
+        (DanishOperators, "grøntsager", "grønsager"),  # da keeps "ø"
+        (DanishOperators, "grontsager", "grønsager"),  # matched fully folded
+        (DanishOperators, "osv", "og så videre"),  # value "og så videre"
         (DanishOperators, "db", "decibel"),  # key "dB"
         (DanishOperators, "m2", "kvadratmeter"),  # key "m²"
-        (SwedishOperators, "nagonting", "nagonting"),  # value "någonting", folded
-        (SwedishOperators, "nanting", "nagonting"),  # key "nånting"
+        (SwedishOperators, "någonting", "någonting"),  # a value, not a key
+        (SwedishOperators, "nånting", "någonting"),  # key "nånting"
+        (SwedishOperators, "nanting", "någonting"),  # matched fully folded
+        (FinnishOperators, "mä", "minä"),  # key "ma", written folded
     ],
 )
 def test_keys_and_values_are_folded_like_the_text(operators_cls, word, expected):
@@ -96,7 +102,7 @@ def test_no_value_brings_back_a_character_the_text_lost(code, operators_cls):
     table = compile_folded_word_table(
         operators.get_word_replacements_keeping_standard_words(), operators
     )
-    remove_diacritics = RemoveDiacriticsStep()
+    remove_diacritics = RemoveDiacriticsKeepingLettersStep()
     values = list(table.single.values()) + [value for _, value in table.multi]
     for value in values:
         assert remove_diacritics(value, operators) == value
