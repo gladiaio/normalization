@@ -7,6 +7,10 @@ resolve_language_code: true
 stages:
   text_pre:
     # --- Phase 0: Script-level character unification ---
+    # gladia-5: the invisible format characters (direction marks, zero-width space and
+    # joiners, byte order mark, soft hyphen) go first, so no later step sees them inside
+    # a word (ar "\u200fمرحبا" -> "مرحبا").
+    - remove_format_characters
     # gladia-5: "29¾", "29 ¾" and "29 3/4" are written "29 3/4", before NFKC folds
     # "29¾" into "293⁄4".
     - split_vulgar_fractions_from_whole_numbers
@@ -14,6 +18,10 @@ stages:
     # (NFKC, except "º" and "ª") before any step reads them: gladia-3 folds them
     # in remove_symbols, after the time, number and casefold steps ran.
     - fold_compatibility_characters
+    # gladia-5: the spellings of one word that differ by convention, read with the
+    # letters around them, are written one way (ar "مسئول" and "رءوس" as "مسؤول",
+    # "رؤوس"). Before apply_character_replacements, which folds each seat to its letter.
+    - fold_spelling_variants
     # gladia-5: a number typed with a thousands space is one number in every language
     # ("40 000" -> "40000", like "40.000"); a year and a number stay apart ("in 2020 50").
     # gladia-5: a typed fraction ("3/4", "3 / 4", and "¾" written "3/4" above) is held

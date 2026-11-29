@@ -629,6 +629,19 @@ expand_written_numbers_to_digits, so a compound the expansion reads
 restore_ordinals writes the placeholder as digits plus the language's canonical
 suffix ('1er'), the same form a digit ordinal ('1re') gets.
 
+### `fold_spelling_variants`
+
+**Base class:** `TextStep`
+
+Write the spellings of one word that differ by convention one way. Delegates to operators.fold_spelling_variants().
+
+For the folds that read a letter with its neighbours, which a table of
+single characters (``character_replacements``) cannot do: Arabic writes a
+hamza before ``و`` on its waw seat (``مسئول`` and ``رءوس`` as ``مسؤول``,
+``رؤوس``). Runs after the compatibility fold and before
+apply_character_replacements, which folds each seat to its letter. A no-op
+for a language that does not override the operator method.
+
 ### `fold_unit_abbreviation_variants`
 
 **Base class:** `TextStep`
@@ -1086,6 +1099,17 @@ filler when its fully folded form is in the list as written, exactly as with
 remove_filler_words after remove_diacritics: da 'øh' is removed, and an entry
 written with a kept letter (no 'nå') still matches nothing. Without kept letters it
 is remove_filler_words.
+
+### `remove_format_characters`
+
+**Base class:** `TextStep`
+
+Remove the invisible format characters (Unicode category Cf).
+
+A direction mark, a zero-width space or joiner, a byte order mark or a soft
+hyphen is a display hint, not a letter, so a word that carries one meets the
+same word without it (``\u200fمرحبا`` -> ``مرحبا``, ``مرحبا\u200bبك`` ->
+``مرحبابك``). Runs first, in every language.
 
 ### `remove_hash_before_numbers`
 
