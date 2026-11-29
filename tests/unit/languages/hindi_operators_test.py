@@ -41,14 +41,14 @@ def test_devanagari_digits_become_ascii(operators: HindiOperators) -> None:
 )
 def test_urdu_nukta_is_folded(with_nukta: str, without: str) -> None:
     """Rule 3.15.1: Urdu words absorbed by Hindi are written without the nukta."""
-    pipeline = load_pipeline("gladia-3", "hi")
+    pipeline = load_pipeline("gladia-5", "hi")
     assert pipeline.normalize(with_nukta) == pipeline.normalize(without) == without
 
 
 @pytest.mark.parametrize("word", ["पढ़ा", "सड़क", "पढ़ा"])
 def test_nukta_of_hindi_letters_is_kept(word: str) -> None:
     """ड़ and ढ़ are letters of the Hindi alphabet, not Urdu sounds."""
-    pipeline = load_pipeline("gladia-3", "hi")
+    pipeline = load_pipeline("gladia-5", "hi")
     assert pipeline.normalize(word) != pipeline.normalize(
         word.replace("़", "").replace("ड़", "ड").replace("ढ़", "ढ")
     )
@@ -69,7 +69,7 @@ def test_nasal_conjunct_of_its_own_class_is_anusvara(
     operators: HindiOperators, conjunct: str, anusvara: str
 ) -> None:
     """Rule 3.6.1.2 and 3.6.2.5 (क)."""
-    assert operators.normalize_spelling_variants(conjunct) == anusvara
+    assert operators.fold_spelling_variants(conjunct) == anusvara
 
 
 @pytest.mark.parametrize("word", ["अन्य", "उन्मुख", "चिन्मय", "अन्न", "सम्मेलन", "सम्मति"])
@@ -77,7 +77,7 @@ def test_nasal_conjunct_of_another_class_or_doubled_is_kept(
     operators: HindiOperators, word: str
 ) -> None:
     """Rules 3.6.1.3 and 3.6.1.4."""
-    assert operators.normalize_spelling_variants(word) == word
+    assert operators.fold_spelling_variants(word) == word
 
 
 @pytest.mark.parametrize(
@@ -88,7 +88,7 @@ def test_chandrabindu_is_folded_into_anusvara(
     operators: HindiOperators, chandrabindu: str, anusvara: str
 ) -> None:
     """Rule 3.6.2.5: anusvara is written for chandrabindu in newspapers and textbooks."""
-    assert operators.normalize_spelling_variants(chandrabindu) == anusvara
+    assert operators.fold_spelling_variants(chandrabindu) == anusvara
 
 
 @pytest.mark.parametrize(
@@ -99,7 +99,7 @@ def test_chandrabindu_minimal_pairs_stay_apart(
     chandrabindu: str, anusvara: str
 ) -> None:
     """Rule 3.6.2.3: हंस "swan" / हँस "laugh" and अंगना / अँगना are different words."""
-    pipeline = load_pipeline("gladia-3", "hi")
+    pipeline = load_pipeline("gladia-5", "hi")
     assert pipeline.normalize(chandrabindu) != pipeline.normalize(anusvara)
 
 
@@ -117,7 +117,7 @@ def test_chandrabindu_minimal_pairs_stay_apart(
 def test_glide_ya_is_folded_to_the_vowel(glide: str, vowel: str) -> None:
     """Rule 3.14.1: गया - गई - गए."""
     assert HINDI_REPLACEMENTS[glide] == vowel
-    pipeline = load_pipeline("gladia-3", "hi")
+    pipeline = load_pipeline("gladia-5", "hi")
     assert pipeline.normalize(glide) == pipeline.normalize(vowel) == vowel
 
 
@@ -130,7 +130,7 @@ def test_glide_ya_is_folded_to_the_vowel(glide: str, vowel: str) -> None:
     ],
 )
 def test_glide_ya_is_not_a_general_rule(a: str, b: str) -> None:
-    pipeline = load_pipeline("gladia-3", "hi")
+    pipeline = load_pipeline("gladia-5", "hi")
     assert pipeline.normalize(a) != pipeline.normalize(b)
 
 
@@ -148,4 +148,4 @@ def test_glide_ya_is_not_a_general_rule(a: str, b: str) -> None:
     ],
 )
 def test_numbers(text: str, expected: str) -> None:
-    assert load_pipeline("gladia-3", "hi").normalize(text) == expected
+    assert load_pipeline("gladia-5", "hi").normalize(text) == expected

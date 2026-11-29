@@ -30,8 +30,8 @@ def test_bengali_digits_become_ascii(operators: BengaliOperators) -> None:
 def test_velar_nasal_conjunct_is_anusvara(
     operators: BengaliOperators, conjunct: str, anusvara: str
 ) -> None:
-    assert operators.normalize_spelling_variants(conjunct) == anusvara
-    pipeline = load_pipeline("gladia-3", "bn")
+    assert operators.fold_spelling_variants(conjunct) == anusvara
+    pipeline = load_pipeline("gladia-5", "bn")
     assert pipeline.normalize(conjunct) == pipeline.normalize(anusvara)
 
 
@@ -40,11 +40,11 @@ def test_other_nasals_and_signs_are_kept(
     operators: BengaliOperators, word: str
 ) -> None:
     """Only ঙ before a velar is folded; chandrabindu and nukta letters are not."""
-    assert operators.normalize_spelling_variants(word) == word
+    assert operators.fold_spelling_variants(word) == word
 
 
 def test_chandrabindu_is_not_folded() -> None:
-    pipeline = load_pipeline("gladia-3", "bn")
+    pipeline = load_pipeline("gladia-5", "bn")
     assert pipeline.normalize("বাঁশ") != pipeline.normalize("বাংশ")
 
 
@@ -65,4 +65,4 @@ def test_chandrabindu_is_not_folded() -> None:
     ],
 )
 def test_numbers(text: str, expected: str) -> None:
-    assert load_pipeline("gladia-3", "bn").normalize(text) == expected
+    assert load_pipeline("gladia-5", "bn").normalize(text) == expected

@@ -10,7 +10,8 @@ class FoldSpellingVariantsStep(TextStep):
     For the folds that read a letter with its neighbours, which a table of
     single characters (``character_replacements``) cannot do: Arabic writes a
     hamza before ``و`` on its waw seat (``مسئول`` and ``رءوس`` as ``مسؤول``,
-    ``رؤوس``). Runs after the compatibility fold and before
+    ``رؤوس``); Hindi and Bengali write a nasal consonant before a consonant of its
+    class as anusvara (``केन्द्रीय`` -> ``केंद्रीय``). Runs after the compatibility fold and before
     apply_character_replacements, which folds each seat to its letter. A no-op
     for a language that does not override the operator method.
     """

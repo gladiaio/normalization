@@ -4,7 +4,7 @@ from words2num2 import words2num_sentence
 
 from normalization.languages.base import LanguageConfig, LanguageOperators
 from normalization.languages.hindi.replacements import HINDI_REPLACEMENTS
-from normalization.languages.registry import register_language
+from normalization.languages.registry import register_opt_in_language
 
 # Devanagari digits ० to ९ (U+0966-U+096F) become ASCII so that every numeric
 # step sees them, and "२५" scores like "25".
@@ -76,13 +76,13 @@ def _fold_chandrabindu(match: re.Match[str]) -> str:
     return word.replace(_CHANDRABINDU, _ANUSVARA)
 
 
-@register_language
+@register_opt_in_language
 class HindiOperators(LanguageOperators):
     def __init__(self) -> None:
         super().__init__(HINDI_CONFIG)
         self._digits = str.maketrans(_DIGITS)
 
-    def normalize_spelling_variants(self, text: str) -> str:
+    def fold_spelling_variants(self, text: str) -> str:
         """Fold nukta, nasal conjuncts and chandrabindu (ज़मीन -> जमीन, केन्द्र -> केंद्र, चाँद -> चांद)."""
         text = _RE_URDU_NUKTA.sub(r"\1", text)
         text = _RE_NASAL_CONJUNCT.sub(_ANUSVARA, text)

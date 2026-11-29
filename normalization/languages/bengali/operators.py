@@ -4,7 +4,7 @@ from words2num2 import words2num_sentence
 
 from normalization.languages.base import LanguageConfig, LanguageOperators
 from normalization.languages.bengali.replacements import BENGALI_REPLACEMENTS
-from normalization.languages.registry import register_language
+from normalization.languages.registry import register_opt_in_language
 
 # Bengali digits ০ to ৯ (U+09E6-U+09EF) become ASCII so that every numeric step
 # sees them, and "২৫" scores like "25".
@@ -59,13 +59,13 @@ BENGALI_CONFIG = LanguageConfig(
 )
 
 
-@register_language
+@register_opt_in_language
 class BengaliOperators(LanguageOperators):
     def __init__(self) -> None:
         super().__init__(BENGALI_CONFIG)
         self._digits = str.maketrans(_DIGITS)
 
-    def normalize_spelling_variants(self, text: str) -> str:
+    def fold_spelling_variants(self, text: str) -> str:
         """Fold ঙ + virama before a velar into anusvara (অহঙ্কার -> অহংকার)."""
         return _RE_NASAL_CONJUNCT.sub(_ANUSVARA, text)
 

@@ -7,7 +7,9 @@ resolve_language_code: true
 # The language modules added after gladia-4 was published. gladia-3 and gladia-4 do not
 # list them, so they keep reading these languages with the default pipeline.
 opt_in_language_modules:
+  - bn
   - he
+  - hi
   - ru
 
 stages:
@@ -223,7 +225,8 @@ stages:
     - casefold_text_with_language_letters
     # Keeps combining marks for remove_diacritics_keeping_letters ("İstanbul" is not
     # cut at the dot of its "İ").
-    - remove_symbols_keeping_combining_marks
+    # gladia-5: the percent word keeps its marks too (hi "50%" -> "50 प्रतिशत").
+    - remove_symbols_keeping_combining_marks_in_symbol_words
     # remove_hesitation_sounds runs after casefold, so "Um" and "UH" match the
     # lowercase list, and before remove_diacritics, so it reads the speaker's spelling
     # (da "øh" is not "oh", es "está" is not "este").

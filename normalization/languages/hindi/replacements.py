@@ -1,6 +1,6 @@
 """Word-level substitutions for Hindi.
 
-Word replacements run after normalize_spelling_variants, so keys and values are
+Word replacements run after fold_spelling_variants, so keys and values are
 written in its output form: anusvara for chandrabindu, no nukta on क ख ग ज फ.
 
 The entries fold the "श्रुतिमूलक य" (glide य) of verb forms to the vowel, as the
