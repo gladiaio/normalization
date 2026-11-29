@@ -639,7 +639,9 @@ For the folds that read a letter with its neighbours, which a table of
 single characters (``character_replacements``) cannot do: Arabic writes a
 hamza before ``و`` on its waw seat (``مسئول`` and ``رءوس`` as ``مسؤول``,
 ``رؤوس``); Hindi and Bengali write a nasal consonant before a consonant of its
-class as anusvara (``केन्द्रीय`` -> ``केंद्रीय``). Runs after the compatibility fold and before
+class as anusvara (``केन्द्रीय`` -> ``केंद्रीय``); Japanese writes katakana as
+hiragana, expands ``々``, drops a word-final ``ー`` and writes the counter ``ヶ``
+as ``か`` (``コンピューター`` and ``コンピュータ`` -> ``こんぴゅーた``). Runs after the compatibility fold and before
 apply_character_replacements, which folds each seat to its letter. A no-op
 for a language that does not override the operator method.
 

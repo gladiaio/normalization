@@ -82,4 +82,4 @@ def test_kanji_and_hiragana_untouched() -> None:
 
 
 def test_operator_delegates() -> None:
-    assert JapaneseOperators().fold_script_variants("コロコロ") == "ころころ"
+    assert JapaneseOperators().fold_spelling_variants("コロコロ") == "ころころ"
