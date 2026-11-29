@@ -629,6 +629,22 @@ expand_written_numbers_to_digits, so a compound the expansion reads
 restore_ordinals writes the placeholder as digits plus the language's canonical
 suffix ('1er'), the same form a digit ordinal ('1re') gets.
 
+### `fold_spelling_variants`
+
+**Base class:** `TextStep`
+
+Write the spellings of one word that differ by convention one way. Delegates to operators.fold_spelling_variants().
+
+For the folds that read a letter with its neighbours, which a table of
+single characters (``character_replacements``) cannot do: Arabic writes a
+hamza before ``و`` on its waw seat (``مسئول`` and ``رءوس`` as ``مسؤول``,
+``رؤوس``); Hindi and Bengali write a nasal consonant before a consonant of its
+class as anusvara (``केन्द्रीय`` -> ``केंद्रीय``); Japanese writes katakana as
+hiragana, expands ``々``, drops a word-final ``ー`` and writes the counter ``ヶ``
+as ``か`` (``コンピューター`` and ``コンピュータ`` -> ``こんぴゅーた``). Runs after the compatibility fold and before
+apply_character_replacements, which folds each seat to its letter. A no-op
+for a language that does not override the operator method.
+
 ### `fold_unit_abbreviation_variants`
 
 **Base class:** `TextStep`
@@ -790,6 +806,25 @@ and a month ("am 3.5." in German). A clock time ("12.30 Uhr") is held
 before this step runs. This is the rule of the open fix for #53 (PR #62),
 which changes protect_decimal_separator itself; gladia-4 takes it under this
 name so that gladia-3 does not change.
+
+### `protect_decimal_separator_in_either_convention_keeping_dotted_dates`
+
+**Base class:** `ProtectStep`
+
+protect_decimal_separator_in_either_convention, leaving a day and a month
+written with dots alone, as protect_decimal_separator_keeping_dotted_dates does.
+
+### `protect_decimal_separator_keeping_dotted_dates`
+
+**Base class:** `ProtectStep`
+
+protect_decimal_separator, leaving a day and a month written with dots alone.
+
+In a language whose decimal separator is ".", a day and a month written with a
+dot after each (cs "dne 3.5. přijde", pl "3.5. rano") are a date when the next
+word starts with a small letter or a digit: they keep their dots, and read as
+two numbers like "3. 5.". A decimal before a sentence end ("6.5. Then") is still
+a decimal.
 
 ### `protect_digit_ordinals`
 
@@ -1087,6 +1122,17 @@ remove_filler_words after remove_diacritics: da 'øh' is removed, and an entry
 written with a kept letter (no 'nå') still matches nothing. Without kept letters it
 is remove_filler_words.
 
+### `remove_format_characters`
+
+**Base class:** `TextStep`
+
+Remove the invisible format characters (Unicode category Cf).
+
+A direction mark, a zero-width space or joiner, a byte order mark or a soft
+hyphen is a display hint, not a letter, so a word that carries one meets the
+same word without it (``\u200fمرحبا`` -> ``مرحبا``, ``مرحبا\u200bبك`` ->
+``مرحبابك``). Runs first, in every language.
+
 ### `remove_hash_before_numbers`
 
 **Base class:** `TextStep`
@@ -1234,6 +1280,17 @@ remove_symbols, except that:
   cuts the word ("İstanbul" -> "i stanbul", Hindi and Bengali words at each vowel
   sign): remove_diacritics_keeping_letters removes or keeps each one with its letter.
 - a geresh or gershayim between two Hebrew letters is removed ('צה"ל' -> 'צהל').
+
+### `remove_symbols_keeping_combining_marks_in_symbol_words`
+
+**Base class:** `TextStep`
+
+remove_symbols_keeping_combining_marks, keeping the marks of the percent word too.
+
+remove_symbols writes ``%`` after a number as the language's word after the marks
+of the text were set aside, so the marks of that word became spaces (hi ``50%`` ->
+``50 प रत शत``). This step writes the word first: hi ``50%`` -> ``50 प्रतिशत``, like
+the spoken ``पचास प्रतिशत``.
 
 ### `remove_thousand_separators`
 
