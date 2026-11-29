@@ -45,7 +45,8 @@ class LanguageOperators:
     def fold_spelling_variants(self, text: str) -> str:
         """Write the spellings of one word that differ by convention one way, where a
         letter is read with its neighbours (Arabic: a hamza before "و" on its waw seat,
-        "مسئول" -> "مسؤول"). Single-character folds belong in
+        "مسئول" -> "مسؤول"; Hindi: a nasal consonant before a consonant of its class
+        as anusvara, "केन्द्रीय" -> "केंद्रीय"). Single-character folds belong in
         ``LanguageConfig.character_replacements``. Read by fold_spelling_variants
         (gladia-5). No-op by default."""
         return text
