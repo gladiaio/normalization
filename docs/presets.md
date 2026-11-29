@@ -402,8 +402,8 @@ Words that are also something else stay words: sv `andra` and no `andre` (also "
 | pt | `pai e mãe e mail` | `pai e mae email` | `pai e mae e mail` |
 | pt | `que tu controles isso` | `que tu controlos isso` | `que tu controles isso` |
 | ro | `cel de-al doilea` | `cel de al doilea` | `cel de al 2` |
-| ro | `am 20 de făcut` | `am 20 facut` | `am 20 de facut` |
-| ro | `după trei și jumătate de ani` | `dupa 3:30 de ani` | `dupa 3 si jumatate de ani` |
+| ro | `am 20 de făcut` | `am 20 facut` | `am 20 de făcut` |
+| ro | `după trei și jumătate de ani` | `dupa 3:30 de ani` | `după 3 și jumătate de ani` |
 | ro | `la opt și treizeci` | `la 8 si 30` | `la 8:30` |
 | ro | `la 8:00` | `la 8:00` | `la 8` |
 
