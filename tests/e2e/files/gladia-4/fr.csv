@@ -1,11 +1,11 @@
 input,expected
 j'ai dit c'est bien,j ai dit c est bien
 vingt trois pommes,23 pommes
-3 milliards d euros,3000000000 d euros
-euh alors hein bah oui,alors oui
+3 milliards d euros,3000000000 euros
+euh alors hein bah oui,alors hein bah oui
 "12,5 degrés",12 virgule 5 degres
-pour 100 de réduction,pourcent de reduction
-pour cent de réduction,pourcent de reduction
+pour 100 de réduction,pour 100 de reduction
+pour cent de réduction,pour 100 de reduction
 d'accord,d accord
 qu'il vient,qu il vient
 n'est pas,n est pas
@@ -20,7 +20,7 @@ contact@exemple.fr,contact arobase exemple point fr
 "2 < 5",2 plus petit que 5
 50°C,50 degres celsius
 ca coute €50,ca coute 50 euros
-euh bonjour hein,bonjour
+euh bonjour hein,bonjour hein
 mme dupont,madame dupont
 mlle dubois,mademoiselle dubois
 dr martin,docteur martin
@@ -143,6 +143,88 @@ en plus cinq personnes sont venues,en plus 5 personnes sont venues
 Canal+,canal plus
 Disney+,disney plus
 50 m²,50 m 2
+il a mangé,il a mange
+micro-ondes,microondes
+une start-up,une startup
+le week-end,le weekend
+peut-être,peut etre
 jusqu'à demain,jusqu a demain
 lorsqu'il pleut,lorsqu il pleut
 aujourd'hui,aujourdhui
+ça coûte 15 €,ca coute 15 euros
+5 000 € par mois,5000 euros par mois
+1€,1 euro
+50 EUR,50 euros
+15€50,15 euros 50
+quinze euros cinquante,15 euros 50
+5 euros et 50 centimes,5 euros 50
+"5,50 €",5 euros 50
+"0,50 €",50 centimes
+un million d'euros,1000000 euros
+j'ai lu un livre,j ai lu un livre
+il fait le point,il fait le point
+au rond-point,au rond point
+il est 14h30,il est 14:30
+à huit heures et quart,a 8:15
+à quatorze heures trente,a 14:30
+02.05.2024,02 05 2024
+06.12.34.56.78,0612345678
+M.Dupont est là.,m dupont est la
+C'est fini.Ensuite on part.,c est fini ensuite on part
+écris à jean@example.com. Merci,ecris a jean arobase example point com merci
+à quatre vingt pour cent,a 80 pourcent
+Je viens à 8 heures.,je viens a 8:00
+Je viens à 8h.,je viens a 8:00
+Je viens à huit heures.,je viens a 8:00
+Je viens à 8:00.,je viens a 8:00
+Je viens à 8.00.,je viens a 8:00
+Je viens à 8h00.,je viens a 8:00
+On mange à midi.,on mange a 12:00
+On mange à 12:00.,on mange a 12:00
+On mange à 12h.,on mange a 12:00
+Il part à minuit.,il part a 0:00
+Il part à 0:00.,il part a 0:00
+Il part à 00h00.,il part a 0:00
+à midi et demi,a 12:30
+à 12h30,a 12:30
+à 12:30,a 12:30
+à une heure,a 1:00
+à 1h,a 1:00
+à 1:00,a 1:00
+Il a travaillé pendant 8 heures.,il a travaille pendant 8 heures
+Le Midi est ensoleillé.,le midi est ensoleille
+Ouvert de 9h à 17h.,ouvert de 9:00 a 17:00
+Ouvert de 9:00 à 17:00.,ouvert de 9:00 a 17:00
+entre 14h et 16h,entre 14:00 et 16:00
+de 3 à 4 ans,de 3 a 4 ans
+de 9 heures à 17 heures,de 9:00 a 17:00
+Ben Affleck,ben affleck
+le Big Ben,le big ben
+heu je sais pas,je sais pas
+"euhhh, je sais pas",je sais pas
+Mr Dupont,monsieur dupont
+Mr. Dupont,monsieur dupont
+M. Dupont,monsieur dupont
+Monsieur Dupont,monsieur dupont
+c'est un monsieur très bien,c est un monsieur tres bien
+deux monsieur,deux monsieur
+MM. Dupont et Durand,messieurs dupont et durand
+Messieurs Dupont et Durand,messieurs dupont et durand
+Mme Durand,madame durand
+Madame Durand,madame durand
+Mlle Durand,mademoiselle durand
+Mademoiselle Durand,mademoiselle durand
+Dr Martin,docteur martin
+le docteur Martin,le docteur martin
+la lettre M,la lettre m
+la demande a été traitée,la demande a ete traitee
+des kilowattheures,des kilowattheures
+il y a de la place pour 100 personnes,il y a de la place pour 100 personnes
+il y a de la place pour cent personnes,il y a de la place pour 100 personnes
+20 pour 100 des gens,20 pourcent des gens
+vingt pour cent des gens,20 pourcent des gens
+20 % des gens,20 pourcent des gens
+ce week-end,ce weekend
+j'ai reçu un e-mail,j ai recu un email
+version deux point zéro,version 2 point 0
+un super prédateur,un superpredateur

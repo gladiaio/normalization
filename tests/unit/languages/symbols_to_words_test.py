@@ -2,10 +2,10 @@ import pytest
 
 from normalization.languages.registry import get_language_registry
 
-# Modules that only carry data read by gladia-4's steps (Turkish letters): their
+# Modules that only carry data read by gladia-4's steps (their letters): their
 # symbols_to_words stays empty like the language-neutral fallback's, which gladia-3
 # used for them before the module existed, so gladia-3's output does not change.
-_GLADIA_4_LETTER_ONLY = {"ca", "tr"}
+_GLADIA_4_LETTER_ONLY = {"ca", "cs", "hu", "pl", "tr", "vi"}
 
 
 @pytest.mark.parametrize(
