@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import re
 
+from normalization.constants.protectors import ordinal_placeholder
+
 
 def _fold(s: str) -> str:
     return s.lower()
@@ -248,11 +250,40 @@ def _hundred_multiplier(word: str) -> int | None:
     return _get(_ONES_2_9, word)
 
 
-class DanishNumberNormalizer:
-    """Convert Danish spelled-out numbers to digits."""
+# Read with read_compound_numbers only (gladia-4).
+# The accented one ("én og tyve", "ét hundrede") is the number, never the article.
+_ACCENTED_ONE: dict[str, str] = {"én": "en", "ét": "et"}
+# Punctuation that ends a number word without ending the text ("tyve, tredive").
+# Not the period, which marks an ordinal ("den 1. maj").
+_RE_TRAILING_PUNCTUATION = re.compile(r"^(.+?)([,;!?]+)$")
 
-    def __init__(self, currency_symbol_to_word: dict[str, str] | None = None) -> None:
+
+class DanishNumberNormalizer:
+    """Convert Danish spelled-out numbers to digits.
+
+    ``protect_ordinals`` writes each ordinal as an ordinal placeholder
+    (``ordinal_placeholder``), which restore_ordinals writes back as "1." once no
+    later step can glue it to a number next to it. It is off by default: the
+    gladia-3 preset writes "1." here ("første 2 maj" → "12 maj"), and a published
+    preset keeps its output.
+
+    ``read_compound_numbers`` also reads the years and compounds gladia-3 splits: a
+    teen before ``hundrede`` ("nitten hundrede og halvfems" → 1990), ``og`` after
+    ``tusind`` ("to tusind og tyve" → 2020), the accented ``én``/``ét``, and a number
+    word with a comma after it ("tyve, tredive" → "20, 30"). Off by default, for the
+    same reason.
+    """
+
+    def __init__(
+        self,
+        currency_symbol_to_word: dict[str, str] | None = None,
+        *,
+        protect_ordinals: bool = False,
+        read_compound_numbers: bool = False,
+    ) -> None:
         self._currency_symbol_to_word = currency_symbol_to_word
+        self._protect_ordinals = protect_ordinals
+        self._read_compound_numbers = read_compound_numbers
         self._currency_plural_fixes = _currency_plural_fix_patterns(
             currency_symbol_to_word
         )
@@ -263,10 +294,18 @@ class DanishNumberNormalizer:
         text = _normalize_currency_symbols(text, self._currency_symbol_to_word)
         text = _normalize_mixed_numbers(text)
         words = text.split()
+        # Indices of the punctuation split off a number word, glued back after it.
+        detached: set[int] = set()
+        if self._read_compound_numbers:
+            words, detached = self._split_compound_tokens(words)
         out: list[str] = []
         i = 0
         n = len(words)
         while i < n:
+            if i in detached and out:
+                out[-1] += words[i]
+                i += 1
+                continue
             parsed = self._parse_number(words, i, n)
             if parsed is not None:
                 end, value = parsed
@@ -278,7 +317,7 @@ class DanishNumberNormalizer:
                         ordinal = _try_parse_og_compound_ordinal(words[end])
                     if ordinal is not None:
                         ord_val, suffix = ordinal
-                        out.append(str(value + ord_val) + suffix)
+                        out.append(self._ordinal(value + ord_val, suffix))
                         i = end + 1
                         continue
                 out.append(str(value))
@@ -291,7 +330,7 @@ class DanishNumberNormalizer:
                     ordinal = _try_parse_og_compound_ordinal(words[i])
                 if ordinal is not None:
                     ord_val, suffix = ordinal
-                    out.append(str(ord_val) + suffix)
+                    out.append(self._ordinal(ord_val, suffix))
                     i += 1
                     continue
                 out.append(words[i])
@@ -300,6 +339,55 @@ class DanishNumberNormalizer:
         text = _apply_currency_plural_fixes(text, self._currency_plural_fixes)
         return text
 
+    def _split_compound_tokens(self, words: list[str]) -> tuple[list[str], set[int]]:
+        """Read "én"/"ét" as "en"/"et", and split "tyve," into "tyve" and "," when a
+        list of numbers of two digits or more goes on ("tyve, tredive" → "20, 30",
+        which the digit collapse keeps apart; "fem, ti" is left as it is)."""
+        words = [_ACCENTED_ONE.get(_fold(word), word) for word in words]
+        out: list[str] = []
+        detached: set[int] = set()
+        for k, word in enumerate(words):
+            m = _RE_TRAILING_PUNCTUATION.match(word)
+            following = words[k + 1].rstrip(",;!?") if k + 1 < len(words) else ""
+            if (
+                m
+                and self._is_list_number(m.group(1))
+                and self._is_list_number(following)
+            ):
+                out.append(m.group(1))
+                detached.add(len(out))
+                out.append(m.group(2))
+                continue
+            out.append(word)
+        return out, detached
+
+    def _is_list_number(self, word: str) -> bool:
+        """Whether word alone is a number of two digits or more ("tyve", "hundrede")."""
+        parsed = self._parse_number([word], 0, 1)
+        return parsed is not None and parsed[1] >= 10
+
+    def _parse_after_thousand(
+        self, words: list[str], j: int, n: int
+    ) -> tuple[int, int] | None:
+        """Parse the number after "tusind". With read_compound_numbers, also after
+        "og" when 2-999 follows and no multiplier ("to tusind og tyve" = 2020;
+        not "fem tusind og seks tusind", nor "to tusind og et par")."""
+        tail = self._parse_number(words, j, n)
+        if tail is not None or not self._read_compound_numbers:
+            return tail
+        if j >= n or _fold(words[j]) != "og":
+            return None
+        # Not "en"/"et" alone: after "og" they are mostly the article ("og et par").
+        after = self._parse_0_999(words, j + 1, n)
+        if after is None or (after[0] < n and _fold(words[after[0]]) in _BIG_MULT):
+            return None
+        return after
+
+    def _ordinal(self, value: int, suffix: str) -> str:
+        if self._protect_ordinals:
+            return ordinal_placeholder(str(value))
+        return str(value) + suffix
+
     def _parse_number(self, words: list[str], i: int, n: int) -> tuple[int, int] | None:
         if i >= n:
             return None
@@ -307,7 +395,7 @@ class DanishNumberNormalizer:
         fw = _fold(words[i])
 
         if fw in ("tusind", "tusinde"):
-            tail = self._parse_number(words, i + 1, n)
+            tail = self._parse_after_thousand(words, i + 1, n)
             if tail is not None:
                 end, v2 = tail
                 return end, 1000 + v2
@@ -318,7 +406,7 @@ class DanishNumberNormalizer:
             and fw in ("en", "et")
             and _fold(words[i + 1]) in ("tusind", "tusinde")
         ):
-            tail = self._parse_number(words, i + 2, n)
+            tail = self._parse_after_thousand(words, i + 2, n)
             base = 1000
             if tail is not None:
                 end, v2 = tail
@@ -386,7 +474,7 @@ class DanishNumberNormalizer:
             prod = v * 1000
             if j >= n:
                 return j, prod
-            tail = self._parse_number(words, j, n)
+            tail = self._parse_after_thousand(words, j, n)
             if tail is not None:
                 end, v2 = tail
                 return end, prod + v2
@@ -429,6 +517,9 @@ class DanishNumberNormalizer:
 
         if i + 1 < n and _fold(words[i + 1]) == "hundrede":
             m = _hundred_multiplier(words[i])
+            if m is None and self._read_compound_numbers:
+                # Years: "nitten hundrede og halvfems" = 1990.
+                m = _get(_TEENS, words[i])
             if m is None:
                 return None
             base = m * 100

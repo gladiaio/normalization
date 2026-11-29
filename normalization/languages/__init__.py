@@ -1,5 +1,7 @@
 from . import (
     arabic,
+    catalan,
+    czech,
     danish,
     dutch,
     english,
@@ -7,12 +9,17 @@ from . import (
     french,
     german,
     hebrew,
+    hungarian,
     italian,
     norwegian,
+    polish,
     portuguese,
     romanian,
+    russian,
     spanish,
     swedish,
+    turkish,
+    vietnamese,
 )
 from .base import LanguageOperators
 from .registry import get_language_registry, register_language
@@ -21,6 +28,8 @@ register_language(LanguageOperators)
 
 __all__ = [
     "arabic",
+    "catalan",
+    "czech",
     "danish",
     "dutch",
     "english",
@@ -28,11 +37,16 @@ __all__ = [
     "french",
     "german",
     "hebrew",
+    "hungarian",
     "italian",
     "norwegian",
+    "polish",
     "portuguese",
     "romanian",
+    "russian",
     "spanish",
     "swedish",
+    "turkish",
+    "vietnamese",
     "get_language_registry",
 ]

@@ -79,6 +79,10 @@ class NormalizationPipeline:
                 "restore_email_at_symbol_with_word",
                 "restore_email_dot_symbol_with_word",
             },
+            "protect_email_symbols_keeping_sentence_end": {
+                "restore_email_at_symbol_with_word",
+                "restore_email_dot_symbol_with_word",
+            },
             "protect_phone_plus_symbol": {"restore_phone_plus_symbol"},
             "protect_time_colon": {"restore_time_colon"},
             "protect_unit_decimal": {"restore_unit_decimal_as_word"},
@@ -87,15 +91,48 @@ class NormalizationPipeline:
                 "remove_number_separator_markers",
                 "restore_number_list_commas",
             },
+            "protect_number_separators_keeping_numbers_apart": {
+                "restore_number_list_commas",
+            },
+            # These write ordinal placeholders (constants.protectors.ordinal_placeholder).
+            "fold_spelled_ordinals": {"restore_ordinals"},
+            "protect_digit_ordinals": {"restore_ordinals"},
+            "protect_digit_ordinals_reading_sentence_ends": {"restore_ordinals"},
+            # These write fraction placeholders (constants.protectors.fraction_placeholder).
+            "protect_fractions": {"restore_fractions"},
+            "read_spoken_fractions": {"restore_fractions"},
+            "expand_written_numbers_to_digits_protecting_ordinals": {
+                "restore_ordinals"
+            },
+            "expand_written_numbers_to_digits_protecting_ordinals_keeping_emails": {
+                "restore_ordinals"
+            },
             "protect_decimal_separator": {"restore_decimal_separator_with_word"},
+            "protect_decimal_separator_in_either_convention": {
+                "restore_decimal_separator_with_word"
+            },
             "protect_hyphenated_letter_spelling": {"remove_letter_spelling_markers"},
             "protect_space_separated_letter_spelling": {
                 "remove_letter_spelling_markers"
             },
         }
 
+        # A restore step that a later preset replaces with a step of a new name
+        # (gladia-5): the new step restores the same placeholder.
+        _RESTORE_SUCCESSORS: dict[str, str] = {
+            "restore_unit_decimal_with_word_or_separator": "restore_unit_decimal_as_word",
+            "restore_decimal_separator_with_word_or_separator": (
+                "restore_decimal_separator_with_word"
+            ),
+        }
+
         pre_step_names = {s.name for s in self.text_pre_steps}
         post_step_names = {s.name for s in self.text_post_steps}
+        post_step_names |= {
+            _RESTORE_SUCCESSORS[name]
+            for name in post_step_names
+            if name in _RESTORE_SUCCESSORS
+        }
 
         errors: list[str] = []
         for protect_name, required_restores in _PROTECT_REQUIRES.items():
