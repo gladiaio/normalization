@@ -1,0 +1,195 @@
+input,expected
+#1 Platz,1 platz
+Es kostet €50,es kostet 50 euro
+"3,14",3 komma 14
+"1.234,56",1234 komma 56
+2 < 5,2 kleiner als 5
+5 > 3,5 grösser als 3
+50°C,50 grad celsius
+admin+tag@example.com,admin tag at example punkt com
+test@example.com,test at example punkt com
+x = 5,x gleich 5
+"Der Preis ist 99,99",der preis ist 99 komma 99
+francois.dupont@gladia.io,francois punkt dupont at gladia punkt io
+www.example.com,w w w punkt example punkt com
+api.endpoint.v2,api punkt endpoint punkt v 2
+Version 1.0.0 veröffentlicht,version 1 punkt 0 punkt 0 veröffentlicht
+Kontaktiere mich bei john@example.com bitte,kontaktiere mich bei john at example punkt com bitte
+"Die Temperatur ist 98,6 Grad",die temperatur ist 98 komma 6 grad
+Das Wort [inaudible] ist hier,das wort inaudible ist hier
+$5 und $10,5 dollar und 10 dollar
+mein  Name ist Bob,mein name ist bob
+kilometer weg,km weg
+internet suche heute,internetsuche heute
+wild card spiel,wildcard spiel
+national parks tour,nationalparks tour
+äh ähm hallo,hallo
+also naja hallo,also naja hallo
+hm okay,okay
+halt mal so,halt mal so
+st. petersburg,st petersburg
+6 tage krieg,sechstagekrieg
+kreuzungs punkt,kreuzungspunkt
+£100,100 pfund
+¥500,500 yen
+$20 und $30,20 dollar und 30 dollar
+zwei,2
+drei,3
+zehn,10
+zwanzig,20
+dreizehn,13
+hundert,100
+tausend,1000
+drei euro,3 euro
+hundert euro,100 euro
+zwanzig apfel,20 apfel
+am ersten Mai,am 1. mai
+am 1. Mai,am 1. mai
+am 1ten Mai,am 1. mai
+zum ersten Mal,zum 1. mal
+zum 1. Mal,zum 1. mal
+im dritten Stock,im 3. stock
+im 3. Stock,im 3. stock
+am ersten Mai 2024,am 1. mai 2024
+am 1. Mai 2024,am 1. mai 2024
+Erstens,erstens
+Ich habe 3.,ich habe 3
+1 2 3,123
+die zweite Frau,die 2. frau
+der 3te Mann,der 3. mann
+am 1. 2 Mai,am 1. 2 mai
+am 1. 2. Mai,am 1. 2. mai
+am dritten.,am 3.
+Ich habe drei. Dann,ich habe 3 dann
+am 1 Mai,am 1 mai
+5-10 Minuten,5 10 minuten
+die IP 192.168.0.1,die ip 192 punkt 168 punkt 0 punkt 1
+"10,000 Menschen",10000 menschen
+neunzehn vierundachtzig,1984
+Er wurde neunzehn vierundachtzig geboren.,er wurde 1984 geboren
+im Jahr zwanzig vierundzwanzig,im jahr 2024
+zwanzig bis dreißig Euro,20 bis 30 euro
+zwanzig dreißig Euro,20 30 euro
+20-30 Euro,20 30 euro
+"1, 2, 3",1 2 3
+"eins, zwei, drei",1 2 3
+Otto v. Bismarck,otto v bismarck
+Ludwig XIV.,ludwig 14.
+Das ist WICHTIG!,das ist wichtig
+NATO,nato
+3mal,3 mal
+3 mal,3 mal
+die 90er Jahre,die 90 er jahre
+Das V steht für Victor,das v steht für victor
+im XX. Jahrhundert,im 20. jahrhundert
+im 20. Jahrhundert,im 20. jahrhundert
+Ludwig XIV. war König,ludwig 14. war könig
+Kapitel V,kapitel 5
+KAPITEL VI,kapitel 6
+Teil II,teil 2
+Karl V,karl 5.
+Malcolm X,malcolm x
+Vitamin C,vitamin c
+den Buchstaben V,den buchstaben v
+Ludwig der Vierzehnte,ludwig 14.
+Karl der Fünfte,karl 5.
+gemäß § 5 Abs. 2 BGB,gemäss 5 abs 2 bgb
+Goethe († 1832) starb in Weimar,goethe 1832 starb in weimar
+Wie geht's?,wie gehts
+Ich hab's gesehen,ich habs gesehen
+20 °C,20 grad celsius
+-5 Grad,minus 5 grad
+2 + 2 = 4,2 plus 2 gleich 4
+zwei plus zwei ist vier,2 plus 2 ist 4
+Müller & Söhne,müller und söhne
+schön und schon,schön und schon
+Mütter und Mutter,mütter und mutter
+Straße,strasse
+Hören Sie mal,hören sie mal
+E-Mail,email
+Make-up,makeup
+Kund*innen,kundinnen
+Kund:innen,kundinnen
+Kund_innen,kundinnen
+Karl-Heinz,karl heinz
+Das sind 100 €.,das sind 100 euro
+5€,5 euro
+£50,50 pfund
+5 EUR,5 euro
+100 CHF,100 franken
+5 Euro 50,5 euro 50
+"2,50 Euro",2 euro 50
+hundert Euro,100 euro
+das ist der Punkt,das ist der punkt
+12.30 Uhr,12:30
+um 9.30 Uhr,um 9:30
+Der Preis stieg um 3.5 Prozent.,der preis stieg um 3 komma 5 prozent
+Das Brot kostet um 3.50 Euro.,das brot kostet um 3 euro 50
+um 09:30 Uhr,um 9:30
+um halb zehn,um 9:30
+um zwölf Uhr dreißig,um 12:30
+am 24.12.2023,am 24 12 2023
+G.m.b.H.,g m b h
+MAX@EXAMPLE.DE,max at example punkt de
+Der Zins sinkt um 0.25 Prozentpunkte.,der zins sinkt um 0 komma 25 prozentpunkte
+Ab zwanzig fünfundzwanzig gilt das Gesetz.,ab 2025 gilt das gesetz
+Wir kommen um 8 Uhr.,wir kommen um 8:00
+Wir kommen um acht Uhr.,wir kommen um 8:00
+Wir kommen um 8:00.,wir kommen um 8:00
+Wir kommen um 8.00.,wir kommen um 8:00
+Wir kommen um 8:00 Uhr.,wir kommen um 8:00
+Wir kommen um 8.00 Uhr.,wir kommen um 8:00
+Er kam um Mitternacht.,er kam um 0:00
+Er kam um 0:00.,er kam um 0:00
+12:30 Uhr,12:30
+12:30,12:30
+zwölf Uhr dreißig,12:30
+Er hat 8 Stunden gearbeitet.,er hat 8 stunden gearbeitet
+Der Laden öffnet 8 Uhr morgens.,der laden öffnet 8 uhr morgens
+Geöffnet von 9 bis 17 Uhr.,geöffnet von 9:00 bis 17:00
+Geöffnet von 9:00 bis 17:00.,geöffnet von 9:00 bis 17:00
+von 3 bis 4 Jahren,von 3 bis 4 jahren
+zwischen 14 und 16 Uhr,zwischen 14:00 und 16:00
+Halt! Bleiben Sie stehen.,halt bleiben sie stehen
+Der Zug macht hier keinen Halt.,der zug macht hier keinen halt
+Halt den Mund.,halt den mund
+Halt dich fest!,halt dich fest
+Er ist also nicht gekommen.,er ist also nicht gekommen
+Also gut.,also gut
+Das ist halt so.,das ist halt so
+Hmm ich weiß nicht,ich weiss nicht
+"Ähhh, ich weiß nicht",ich weiss nicht
+das Haus eines Freundes,das haus eines freundes
+eines Tages kam er,eines tages kam er
+Der Preis eines Autos,der preis eines autos
+auf einmal war er weg,auf einmal war er weg
+Es war einmal ein König.,es war einmal ein könig
+noch einmal bitte,noch einmal bitte
+er konnt nicht kommen,er konnt nicht kommen
+Die Stadt hat 40 000 Einwohner.,die stadt hat 40000 einwohner
+Die Stadt hat 40.000 Einwohner.,die stadt hat 40000 einwohner
+zwanzig dreihundert Euro,20 300 euro
+Es misst 29¾ Zoll x 24½ Zoll.,es misst 29 3/4 zoll x 24 1/2 zoll
+Im Jahr 1976. Dann kam er.,im jahr 1976 dann kam er
+im jahr 1976. dann kam er.,im jahr 1976 dann kam er
+"Im Jahr 1976, dann kam er.",im jahr 1976 dann kam er
+Er wurde 25. Dann zog er weg.,er wurde 25 dann zog er weg
+die 2. Frau,die 2. frau
+der 3. Mann,der 3. mann
+Sie wurde am 3. März geboren.,sie wurde am 3. märz geboren
+Er belegte den 2. Platz.,er belegte den 2. platz
+Die Stadt hat 40 000 Einwohner.,die stadt hat 40000 einwohner
+Er bekam eine 2. Chance.,er bekam eine 2. chance
+Es ist sein 3. Buch.,es ist sein 3. buch
+Das Auto hat 100.000km.,das auto hat 100000 km
+Wir treffen uns um 11.35.,wir treffen uns um 11:35
+Wir treffen uns um 11:35 Uhr.,wir treffen uns um 11:35
+Es wurde um 2.50 Meter länger.,es wurde um 2 komma 50 meter länger
+Der Preis stieg um 3.50 Euro.,der preis stieg um 3 euro 50
+gegen 9.45 kam er,gegen 9:45 kam er
+drei Viertel der Stimmen,3/4 der stimmen
+¾ der Stimmen,3/4 der stimmen
+zwei Drittel,2/3
+1.5 Meter,1 komma 5 meter
+"1,5 Meter",1 komma 5 meter
+Silben­trennung,silbentrennung

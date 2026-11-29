@@ -1,10 +1,13 @@
 # Languages
 
-Pass a language code to `load_pipeline` or `--language`. Unknown codes fall back to a language-agnostic default (independent transforms only).
+Pass a language code to `load_pipeline` or `--language`. Unknown codes fall back to a language-agnostic default (independent transforms only), and the fallback is logged as a warning.
+
+With `gladia-4`, a regional or alternative code loads its language: the code is read case-insensitively, a region after `-` or `_` is dropped, and `nb` and `nn` (Bokmål, Nynorsk) are read as `no` (`en-US`, `en_GB`, `pt-BR`, `FR`, `nb` → `en`, `en`, `pt`, `fr`, `no`). `gladia-3` looks the code up as given, so such a code loads the default pipeline there; the warning names the code to pass.
 
 <div class="gladia-hero-center" markdown="1">
 | Code | Language |
 | --- | --- |
+| `ca` | Catalan (`gladia-4` keeps elided words apart; no number words yet) |
 | `da` | Danish |
 | `de` | German |
 | `en` | English |
@@ -16,6 +19,11 @@ Pass a language code to `load_pipeline` or `--language`. Unknown codes fall back
 | `no` | Norwegian |
 | `ru` | Russian |
 | `sv` | Swedish |
+| `tr` | Turkish (`gladia-4` lowers `I` to `ı` and `İ` to `i`, and keeps its letters; no number words yet) |
+| `vi` | Vietnamese (`gladia-4` keeps tones and letters; no number words yet) |
+| `pl` | Polish (`gladia-4` keeps its letters; no number words yet) |
+| `cs` | Czech (`gladia-4` keeps its letters; no number words yet) |
+| `hu` | Hungarian (`gladia-4` keeps its letters; no number words yet) |
 </div>
 
 ## What "language-aware" means
