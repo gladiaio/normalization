@@ -1,4 +1,14 @@
 from normalization.languages.base import LanguageConfig, LanguageOperators
+from normalization.languages.italian.clock_times import (
+    CLOCK_FULL_HOUR_CUES,
+    CLOCK_HOUR_NUMBERS,
+    CLOCK_MINUTES_AFTER_HOUR,
+    CLOCK_NAMED_HOURS,
+    CLOCK_RANGE_ENDS,
+    CLOCK_RANGE_STARTS,
+    CLOCK_TIME_PREPOSITIONS,
+    CLOCK_TIME_WORDS_BEFORE,
+)
 from normalization.languages.italian.number_normalizer import ItalianNumberNormalizer
 from normalization.languages.italian.ordinals import (
     CANONICAL_SUFFIX,
@@ -40,6 +50,14 @@ ITALIAN_CONFIG = LanguageConfig(
     regnal_articles=REGNAL_ARTICLES,
     regnal_spelled_ordinals=REGNAL_SPELLED_ORDINALS,
     code="it",
+    clock_range_starts=CLOCK_RANGE_STARTS,
+    clock_range_ends=CLOCK_RANGE_ENDS,
+    clock_time_words_before=CLOCK_TIME_WORDS_BEFORE,
+    clock_time_prepositions=CLOCK_TIME_PREPOSITIONS,
+    clock_full_hour_cues=CLOCK_FULL_HOUR_CUES,
+    clock_hour_numbers=CLOCK_HOUR_NUMBERS,
+    clock_named_hours=CLOCK_NAMED_HOURS,
+    clock_minutes_after_hour=CLOCK_MINUTES_AFTER_HOUR,
     decimal_separator=",",
     decimal_word="virgola",
     thousand_separator=".",
@@ -62,6 +80,22 @@ ITALIAN_CONFIG = LanguageConfig(
         "¢": "centesimi",
         "¥": "yen",
     },
+    # gladia-4's currency words: the singular after 1, the plural after any other number.
+    currency_words={
+        "EUR": ("euro", "euro"),
+        "USD": ("dollaro", "dollari"),
+        "GBP": ("sterlina", "sterline"),
+        "JPY": ("yen", "yen"),
+        "CHF": ("franco", "franchi"),
+        "CENT": ("centesimo", "centesimi"),
+    },
+    # Also ordinary words: read as money only when a symbol or code was written.
+    currency_word_homographs=["franco"],
+    currency_word_variants={"euri": "EUR"},
+    currency_amount_linkers=["di"],
+    currency_subunit_words=["centesimo", "centesimi"],
+    currency_and_words=["e"],
+    currency_cents_joiners=["e"],
     filler_words=[
         "eh",
         "ehm",
@@ -78,6 +112,9 @@ ITALIAN_CONFIG = LanguageConfig(
         "magari",
         "praticamente",
     ],
+    # Read by remove_hesitation_sounds (gladia-4): sounds that are never a word.
+    # Not "allora", "tipo", "magari", "cioè" and the other discourse markers.
+    hesitation_sounds=["eh", "ehm", "mm", "mh"],
     sentence_replacements=ITALIAN_SENTENCE_REPLACEMENTS,
     digit_words={"zero": "0", **_ONE_TO_NINE},
     number_words=[
@@ -184,9 +221,18 @@ class ItalianOperators(LanguageOperators):
         self._number_normalizer = ItalianNumberNormalizer(
             ITALIAN_CONFIG.digit_words or {}
         )
+        self._number_normalizer_reading_elisions = ItalianNumberNormalizer(
+            ITALIAN_CONFIG.digit_words or {}, read_elided_numbers=True
+        )
 
     def get_word_replacements(self) -> dict[str, str]:
         return ITALIAN_REPLACEMENTS
 
     def expand_written_numbers(self, text: str) -> str:
         return self._number_normalizer(text)
+
+    def expand_written_numbers_protecting_ordinals(self, text: str) -> str:
+        """expand_written_numbers for gladia-4, which also reads a number after an elided
+        article ("l'otto marzo" -> "l' 8 marzo"), an elided numeral ("vent'anni" -> "20
+        anni") and digits before a scale word ("25 mila" -> "25000")."""
+        return self._number_normalizer_reading_elisions(text)

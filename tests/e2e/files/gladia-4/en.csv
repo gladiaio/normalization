@@ -2,10 +2,10 @@ input,expected
 #1 spot,1 spot
 "$1,000,000",1000000 dollars
 $5 and $10,5 dollars and 10 dollars
-$50.75 total,50 point 75 dollars total
+$50.75 total,50 dollars 75 total
 +1 (619) 981-0181,+16199810181
 05 45 pm,5:45 pm
-05:45pm,05:45 pm
+05:45pm,5:45 pm
 "1,234.56",1234 point 56
 1.1.1.1,1 dot 1 dot 1 dot 1
 10 a m,10 am
@@ -35,7 +35,7 @@ Appointment is at 3 o'clock,appointment is at 3:00
 9.8 m/s,9 point 8 m/s
 About ¢25,about 25 cents
 About ¢25 cents only,about 25 cents only
-About ¥1000 yen total,about 1000 yens total
+About ¥1000 yen total,about 1000 yen total
 admin+tag@example.com,admin tag at example dot com
 api.endpoint.v2,api dot endpoint dot v 2
 at eleven twenty-five a.m,at 11:25 am
@@ -49,11 +49,11 @@ Contact john.doe@company.co.uk now,contact john dot doe at company dot co dot uk
 Contact me at john@example.com please,contact me at john at example dot com please
 example.com,example dot com
 file.txt,file dot txt
-first.last+tag@subdomain.example.com,1st dot last tag at subdomain dot example dot com
+first.last+tag@subdomain.example.com,first dot last tag at subdomain dot example dot com
 francois.dupont@gladia.io,francois dot dupont at gladia dot io
 good bye,goodbye
 he ain't gonna,he is not going to
-hello (yeah) there,hello there
+hello (yeah) there,hello yeah there
 I have $20 dollars here,i have 20 dollars here
 is +16209113040,is +16209113040
 is one 620 911 3040,is 16209113040
@@ -115,8 +115,8 @@ Look at my v12 motor,look at my v 12 motor
 www.example.com,w w w dot example dot com
 x = 5,x equals 5
 "zip code 92103, U.S.",zip code 92103 us
-£5.50,5 point 50 pounds
-¥1000,1000 yens
+£5.50,5 pounds 50
+¥1000,1000 yen
 ø in Danish,o in danish
 €20 or €30,20 euros or 30 euros
 my  name is bob,my name is bob
@@ -368,9 +368,9 @@ $1M,1000000 dollars
 $1 million,1000000 dollars
 "1,000,000 dollars",1000000 dollars
 $20k,20000 dollars
-one dollar and one cent,1 point 01 dollars
-$1.01,1 point 01 dollars
-1 dollar 1 cent,1 point 01 dollars
+one dollar and one cent,1 dollar 1
+$1.01,1 dollar 1
+1 dollar 1 cent,1 dollar 1
 West Point two years ago,west point 2 years ago
 nought point five,0 point 5
 under § 230,under 230
@@ -404,3 +404,70 @@ send me an email,send me an email
 good-bye,goodbye
 a T-shirt,a tshirt
 a well-known fact,a well known fact
+3 $,3 dollars
+$ 5,5 dollars
+10 yen,10 yen
+15 euro,15 euros
+100 USD,100 dollars
+₹500,500 rupees
+it costs five dollars fifty,it costs 5 dollars 50
+twenty pounds fifty,20 pounds 50
+"€5,50",5 euros 50
+$5.50,5 dollars 50
+five dollars and fifty cents,5 dollars 50
+$1.2 billion,1200000000 dollars
+1.2 billion dollars,1200000000 dollars
+$0.99,99 cents
+Rs. 500,500 rupees
+A$50,50 dollars
+one point two billion dollars,1200000000 dollars
+no one won the game,no one won the game
+the 3 real problems,the 3 real problems
+a polka dot,a polka dot
+I went home.Then I slept,i went home then i slept
+a.k.a. Bob,a k a bob
+JOHN.DOE@EXAMPLE.COM,john dot doe at example dot com
+write to john@example.com. Thanks,write to john at example dot com thanks
+john123@example.com,john123 at example dot com
+at eight thirty,at 8:30
+half past three,3:30
+quarter past five,5:15
+quarter to four,3:45
+five o clock,5:00
+the 1950 AM radio,the 1950 am radio
+in 2020 am I right,in 2020 am i right
+Rates are at 5.25 percent.,rates are at 5 point 25 percent
+We meet at half past one.,we meet at 1:30
+Trading at 12.50 a share.,trading at 12 point 50 a share
+See you at 8 o'clock.,see you at 8:00
+See you at eight o'clock.,see you at 8:00
+See you at 8:00.,see you at 8:00
+See you at 8.00.,see you at 8:00
+Lunch at noon.,lunch at 12:00
+Lunch at 12:00.,lunch at 12:00
+Be home by midnight.,be home by 0:00
+Be home by 0:00.,be home by 0:00
+He worked eight hours.,he worked 8 hours
+at noon o'clock,at 12:00
+We work from 9 to 5.,we work from 9:00 to 5:00
+We work from 9:00 to 5:00.,we work from 9:00 to 5:00
+from nine to five,from 9:00 to 5:00
+from 3 to 4 years,from 3 to 4 years
+between 2 and 3 percent,between 2 and 3 percent
+rate it from 1 to 10.,rate it from one to 10
+a 5 mm screw,a 5 mm screw
+35 mm film,35 mm film
+did you go? yeah.,did you go yeah
+yeah,yeah
+yep I did,yep i did
+yup that is right,yup that is right
+huh,huh
+yeah yeah yeah,yeah yeah yeah
+"erm, well",well
+"ummm, I think so",i think so
+"Hmmm, maybe",maybe
+"Uhh, mmm, okay",ok
+it costs 50 uh dollars,it costs 50 dollars
+2.5 mm of rain,2 point 5 mm of rain
+five mm wide,5 mm wide
+"mm, I see",i see

@@ -10,6 +10,14 @@ HUNGARIAN_LETTERS = "áéíóöőúüű"
 HUNGARIAN_CONFIG = LanguageConfig(
     code="hu",
     kept_letters=HUNGARIAN_LETTERS,
+    # gladia-4's currency words: Hungarian says the word in the singular after a number.
+    currency_words={
+        "HUF": ("forint", "forint"),
+        "EUR": ("euró", "euró"),
+        "USD": ("dollár", "dollár"),
+    },
+    currency_word_variants={"euro": "EUR"},
+    currency_symbols={"Ft": "HUF"},
 )
 
 

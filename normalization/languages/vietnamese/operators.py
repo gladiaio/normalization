@@ -17,6 +17,13 @@ VIETNAMESE_LETTERS = "đ" + "".join(
 VIETNAMESE_CONFIG = LanguageConfig(
     code="vi",
     kept_letters=VIETNAMESE_LETTERS,
+    # gladia-4's currency words: Vietnamese words do not change with the number.
+    currency_words={
+        "VND": ("đồng", "đồng"),
+        "USD": ("đô la", "đô la"),
+        "EUR": ("euro", "euro"),
+    },
+    currency_word_variants={"đô": "USD"},
 )
 
 

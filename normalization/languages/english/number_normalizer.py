@@ -4,17 +4,26 @@ from typing import Iterator, Match
 
 from words2num2 import words2num_sentence
 
+from normalization.constants.protectors import ProtectPlaceholder
+
 # A lone 1, which postprocess writes "one" ("1s" -> "ones").
 _RE_LONE_ONE = re.compile(r"\b1(s?)\b")
+# A 1 that is the hour of a clock time held with the time colon ("1§30"): a number.
+_RE_LONE_ONE_NOT_HOUR = re.compile(
+    rf"\b1(s?)\b(?!{re.escape(ProtectPlaceholder.TIME_COLON.value)})"
+)
 # A word that is only a 1, with a separator glued to it ("1,", "¶1").
 _RE_ONE_WORD = re.compile(r"[¶]?1[,;:/\-\u2013]?")
 # What may stand between two numbers of one run: a list, a range, a score, a ratio.
 _RUN_SEPARATORS = frozenset({"¶", ",", "-", "\u2013", "/", ":", "and", "to"})
 _GLUED_SEPARATORS = "¶,;:/-\u2013"
 _RE_NUMBER = re.compile(r"\d+(?:\.\d+)?")
-# A lone 1 that is not part of a decimal ("1.5", "2.1") nor of an amount ("$1", "1%"),
-# which keep_one_in_amounts leaves a digit.
-_RE_LONE_ONE_OUTSIDE_AMOUNTS = re.compile(r"(?<![\d.,€£$¥¢])\b1(s?)\b(?![.,]\d|%)")
+# A lone 1 that is not part of a decimal ("1.5", "2.1"), of an amount ("$1", "1%"),
+# which keep_one_in_amounts leaves a digit, nor the hour of a clock time ("1§30").
+_RE_LONE_ONE_OUTSIDE_AMOUNTS_NOT_HOUR = re.compile(
+    r"(?<![\d.,€£$¥¢])\b1(s?)\b"
+    rf"(?![.,]\d|%|{re.escape(ProtectPlaceholder.TIME_COLON.value)})"
+)
 # Punctuation glued to the end of a word ("five.", "dollar,").
 _RE_TRAILING_PUNCTUATION = re.compile(r"^(.*?[a-z])([.,;:!?]+)$", re.IGNORECASE)
 # Starts the token that holds the punctuation split off a number word: it ends the
@@ -120,7 +129,8 @@ class EnglishNumberNormalizer:
 
         # keep_one_in_number_runs: a 1, typed or spoken, next to another number across
         # a separator stays "1" ("1, 2, 3" and "one, two, three" -> "1, 2, 3"); a lone 1
-        # is written "one" as before ("I have 1 dog" -> "I have one dog"). Off by
+        # is written "one" as before ("I have 1 dog" -> "I have one dog"), but not the
+        # hour of a clock time ("1:30"). Off by
         # default: gladia-3 writes every lone 1 "one".
         self._keep_one_in_number_runs = keep_one_in_number_runs
         # keep_ordinal_before_number: "the first 2 May" -> "the 1st 2 May". Off by
@@ -707,7 +717,9 @@ class EnglishNumberNormalizer:
             return _RE_LONE_ONE.sub(r"one\1", s)
         words = s.split(" ")
         lone_one = (
-            _RE_LONE_ONE_OUTSIDE_AMOUNTS if self._keep_one_in_amounts else _RE_LONE_ONE
+            _RE_LONE_ONE_OUTSIDE_AMOUNTS_NOT_HOUR
+            if self._keep_one_in_amounts
+            else _RE_LONE_ONE_NOT_HOUR
         )
         return " ".join(
             word

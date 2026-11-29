@@ -2,13 +2,25 @@ import re
 
 from normalization.constants.protectors import ordinal_placeholder
 from normalization.languages.base import LanguageConfig, LanguageOperators
+from normalization.languages.german.clock_times import (
+    CLOCK_HOUR_WORDS,
+    CLOCK_MINUTES_BEFORE_HOUR,
+    CLOCK_NAMED_HOURS,
+    CLOCK_RANGE_ENDS,
+    CLOCK_RANGE_STARTS,
+    CLOCK_TIME_PREPOSITIONS,
+    CLOCK_TIME_WORDS_AFTER,
+)
 from normalization.languages.german.number_normalizer import GermanNumberNormalizer
 from normalization.languages.german.ordinals import (
     CANONICAL_SUFFIX,
     ORDINAL_SUFFIXES,
     SPELLED_ORDINALS,
 )
-from normalization.languages.german.replacements import GERMAN_REPLACEMENTS
+from normalization.languages.german.replacements import (
+    GERMAN_REPLACEMENTS,
+    GERMAN_REPLACEMENTS_KEEPING_STANDARD_WORDS,
+)
 from normalization.languages.german.roman_numerals import (
     NUMERAL_NOUNS,
     REGNAL_ARTICLES,
@@ -44,6 +56,13 @@ GERMAN_CONFIG = LanguageConfig(
     regnal_articles=REGNAL_ARTICLES,
     regnal_spelled_ordinals=REGNAL_SPELLED_ORDINALS,
     code="de",
+    clock_range_starts=CLOCK_RANGE_STARTS,
+    clock_range_ends=CLOCK_RANGE_ENDS,
+    clock_time_prepositions=CLOCK_TIME_PREPOSITIONS,
+    clock_time_words_after=CLOCK_TIME_WORDS_AFTER,
+    clock_hour_words=CLOCK_HOUR_WORDS,
+    clock_named_hours=CLOCK_NAMED_HOURS,
+    clock_minutes_before_hour=CLOCK_MINUTES_BEFORE_HOUR,
     decimal_separator=",",
     decimal_word="komma",
     thousand_separator=".",
@@ -67,7 +86,24 @@ GERMAN_CONFIG = LanguageConfig(
         "¢": "cents",
         "¥": "yens",
     },
+    # gladia-4's currency words: German says "1 Euro" and "5 Euro", "5 Pfund".
+    currency_words={
+        "EUR": ("euro", "euro"),
+        "USD": ("dollar", "dollar"),
+        "GBP": ("pfund", "pfund"),
+        "JPY": ("yen", "yen"),
+        "CHF": ("franken", "franken"),
+        "INR": ("rupie", "rupien"),
+        "RUB": ("rubel", "rubel"),
+        "CENT": ("cent", "cent"),
+    },
+    currency_word_variants={"euros": "EUR", "dollars": "USD", "cents": "CENT"},
+    currency_subunit_words=["cent", "cents", "rappen"],
+    currency_and_words=["und"],
     filler_words=["äh", "ähm", "hm", "also", "naja", "halt"],
+    # Read by remove_hesitation_sounds (gladia-4): sounds that are never a word.
+    # Not "halt", "also", "naja", or "eh" (anyway).
+    hesitation_sounds=["äh", "ähm", "öh", "öhm", "ehm", "hm", "mm", "mhm"],
     sentence_replacements=GERMAN_SENTENCE_REPLACEMENTS,
     digit_words=_GERMAN_DIGIT_WORDS,
     number_words=[
@@ -147,6 +183,9 @@ class GermanOperators(LanguageOperators):
 
     def get_word_replacements(self) -> dict[str, str]:
         return GERMAN_REPLACEMENTS
+
+    def get_word_replacements_keeping_standard_words(self) -> dict[str, str]:
+        return GERMAN_REPLACEMENTS_KEEPING_STANDARD_WORDS
 
     def expand_written_numbers(self, text: str) -> str:
         return self._number_normalizer(text)
