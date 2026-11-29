@@ -1,3 +1,5 @@
+import re
+
 from normalization.languages.arabic.context_number_normalizer import (
     ArabicContextNumberNormalizer,
 )
@@ -28,6 +30,21 @@ _LETTER_VARIANTS: dict[str, str] = {
     "ی": "ي",  # Persian yeh
     "ک": "ك",  # keheh
 }
+
+# A hamza before و inside a word is written on a waw (مسؤول, رؤوس), on a yeh
+# (مسئول, the usual Egyptian spelling) or on the line (رءوس, يقرءون): grammars give
+# these as alternatives when a long ū follows the hamza. fold_spelling_variants
+# (gladia-5) writes all three on the waw, which _LETTER_VARIANTS then folds to و, so
+# each pair is one word. Harakat may stand around the hamza (مَسْئُول). A ئ before
+# another letter (بيئة, هيئة) and a word-final ء (سماء) are not matched, nor a
+# hamza before the و of a relative adjective in -وي (مئوية, رئوي, فئوية): there و is
+# a consonant, the seat on ي is the only spelling, and the config writes the word
+# with that seat folded ("°C" -> "درجه ميويه").
+_HAMZA_ON_WAW = "ؤ"
+_HARAKAT_CLASS = f"[{''.join(_HARAKAT)}]*"
+_RE_HAMZA_BEFORE_WAW = re.compile(
+    rf"(?<=\w)({_HARAKAT_CLASS})[ئءؤ](?={_HARAKAT_CLASS}و(?!{_HARAKAT_CLASS}ي))"
+)
 
 # Arabic-Indic (U+0660–U+0669) and Eastern Arabic-Indic (U+06F0–U+06F9) digits
 # become ASCII so every numeric step sees them; the Arabic decimal/thousands
@@ -145,6 +162,10 @@ class ArabicOperators(LanguageOperators):
         self._context_number_normalizer = ArabicContextNumberNormalizer(
             ARABIC_CONFIG.character_replacements
         )
+
+    def fold_spelling_variants(self, text: str) -> str:
+        """Write a hamza before و on its waw seat (مسئول, رءوس -> مسؤول, رؤوس)."""
+        return _RE_HAMZA_BEFORE_WAW.sub(rf"\1{_HAMZA_ON_WAW}", text)
 
     def expand_written_numbers(self, text: str) -> str:
         """Convert Arabic spelled-out numbers to digits (e.g. خمسة وعشرون → 25)."""

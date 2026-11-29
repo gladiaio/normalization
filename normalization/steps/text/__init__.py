@@ -40,6 +40,7 @@ from . import (
     fix_version_number_v_prefix,
     fold_compatibility_characters,
     fold_spelled_ordinals,
+    fold_spelling_variants,
     fold_unit_abbreviation_variants,
     format_time_patterns_with_ampm,
     join_hyphenated_compounds,
@@ -58,6 +59,7 @@ from . import (
     remove_diacritics_keeping_letters,
     remove_filler_words,
     remove_filler_words_matching_folded_words,
+    remove_format_characters,
     remove_hash_before_numbers,
     remove_hesitation_sounds,
     remove_leading_zero_from_clock_times,
@@ -162,4 +164,6 @@ __all__ = [
     "split_dotted_codes_glued_to_letters",
     "split_vulgar_fractions_from_whole_numbers",
     "spell_inserted_words_with_kept_letters",
+    "fold_spelling_variants",
+    "remove_format_characters",
 ]

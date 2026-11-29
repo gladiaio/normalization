@@ -138,3 +138,37 @@ def test_pipeline_spelled_out_numbers_match_digits(
 
 def test_pipeline_collapses_digit_word_sequences(pipeline) -> None:
     assert pipeline.normalize("واحد اثنين ثلاثة أربعة") == "1234"
+
+
+# --- #68 (gladia-5): the hamza seat before و ---
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("مسئول", "مسؤول"),
+        ("مَسْئُول", "مَسْؤُول"),  # harakat around the hamza
+        ("رءوس", "رؤوس"),
+        ("يقرءون", "يقرؤون"),
+        ("مسؤول", "مسؤول"),
+        ("بيئة", "بيئة"),  # ئ before another letter
+        ("سماء", "سماء"),  # word-final ء
+        ("ميول", "ميول"),  # a plain ي before و
+        ("ءوس", "ءوس"),  # a hamza that starts a word
+        ("مئوية", "مئوية"),  # the و of a relative adjective in -وي
+        ("رئوي", "رئوي"),
+    ],
+)
+def test_fold_spelling_variants_writes_the_hamza_on_waw(
+    text: str, expected: str
+) -> None:
+    assert ArabicOperators().fold_spelling_variants(text) == expected
+
+
+@pytest.mark.parametrize(
+    ("waw_seat", "other_seat"),
+    [("مسؤول", "مسئول"), ("شؤون", "شئون"), ("رؤوس", "رءوس"), ("يقرؤون", "يقرءون")],
+)
+def test_gladia_5_reads_both_hamza_seats_alike(waw_seat: str, other_seat: str) -> None:
+    pipeline = load_pipeline("gladia-5", "ar")
+    assert pipeline.normalize(waw_seat) == pipeline.normalize(other_seat)
