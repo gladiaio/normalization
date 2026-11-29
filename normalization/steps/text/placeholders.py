@@ -588,6 +588,82 @@ class ProtectDigitOrdinalsStep(TextStep):
         return pattern.sub(lambda m: ordinal_placeholder(m.group(1)), text)
 
 
+# Most digits of a number read as an ordinal before a dot: "1976." is a year that ends
+# a sentence, whatever the word after it.
+_MAX_DOTTED_ORDINAL_DIGITS = 3
+_RE_LAST_WORD = re.compile(r"(\w+)\W*$")
+
+
+@register_step
+class ProtectDigitOrdinalsReadingSentenceEndsStep(TextStep):
+    """Hold digit ordinals, and read a number followed by a dot as a sentence end
+    unless a cue says it is an ordinal.
+
+    Same as protect_digit_ordinals for a suffix with letters (fr '2ème', da '1ste').
+    A suffix with no letter (da, de, no '1.') is an ordinal only when the number has
+    at most three digits and one of these holds:
+
+    - the next word is in ``operators.config.dotted_ordinal_words_after``, whatever its
+      case: a month or a noun an ordinal is written before ('am 1. Mai', 'den 2.
+      Verdenskrig');
+    - the word before the number is in ``operators.config.dotted_ordinal_words_before``:
+      an article or a contracted preposition ('die 2. Frau', 'im 20. Jahrhundert');
+    - the next word starts with a small letter ('på 11. pladsen', 'Ludwig XIV. war')
+      or a digit ('am 1. 2. Mai').
+
+    Otherwise the dot ends a sentence: 'Han kom i 1976. Det var godt.' and 'Er wurde
+    25. Dann ...' keep the bare number, like 'Han kom i 1976, det var godt.'. A year
+    is never an ordinal, so a text written in small letters ('i 1976. det var') reads
+    the same. protect_digit_ordinals reads every '1.' before a word as an ordinal.
+    Uses TextStep directly, as protect_digit_ordinals does.
+    """
+
+    name = "protect_digit_ordinals_reading_sentence_ends"
+
+    def __call__(self, text: str, operators: LanguageOperators) -> str:
+        config = operators.config
+        suffixes = config.digit_ordinal_suffixes
+        if not suffixes:
+            return text
+        after = {w.casefold() for w in config.dotted_ordinal_words_after or []}
+        before = {w.casefold() for w in config.dotted_ordinal_words_before or []}
+        lettered: list[str] = []
+        bare: list[str] = []
+        for suffix in sorted(suffixes, key=lambda s: len(s), reverse=True):
+            if any(c.isalpha() for c in suffix):
+                lettered.append(rf"{re.escape(suffix)}(?!\w)")
+            else:
+                bare.append(re.escape(suffix))
+        alternatives = []
+        if lettered:
+            alternatives.append(rf"(?P<lettered>{'|'.join(lettered)})")
+        if bare:
+            alternatives.append(rf"(?:{'|'.join(bare)})(?=\s+(?P<next>\w+))")
+        pattern = re.compile(
+            rf"(?<![\w.,])(?P<digits>\d+)(?:{'|'.join(alternatives)})", re.IGNORECASE
+        )
+
+        def _is_ordinal(match: re.Match[str]) -> bool:
+            if match.groupdict().get("lettered"):
+                return True
+            if len(match["digits"]) > _MAX_DOTTED_ORDINAL_DIGITS:
+                return False
+            following = match["next"]
+            if following.casefold() in after:
+                return True
+            previous = _RE_LAST_WORD.search(match.string[: match.start()])
+            if previous and previous.group(1).casefold() in before:
+                return True
+            return following[0].isdigit() or following[0].islower()
+
+        return pattern.sub(
+            lambda m: (
+                ordinal_placeholder(m["digits"]) if _is_ordinal(m) else m.group(0)
+            ),
+            text,
+        )
+
+
 @register_step
 class RestoreOrdinalsStep(TextStep):
     """Write each ordinal placeholder as digits plus the language's canonical suffix.

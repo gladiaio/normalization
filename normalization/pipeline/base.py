@@ -97,6 +97,7 @@ class NormalizationPipeline:
             # These write ordinal placeholders (constants.protectors.ordinal_placeholder).
             "fold_spelled_ordinals": {"restore_ordinals"},
             "protect_digit_ordinals": {"restore_ordinals"},
+            "protect_digit_ordinals_reading_sentence_ends": {"restore_ordinals"},
             "expand_written_numbers_to_digits_protecting_ordinals": {
                 "restore_ordinals"
             },

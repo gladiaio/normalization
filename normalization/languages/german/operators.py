@@ -14,6 +14,8 @@ from normalization.languages.german.clock_times import (
 from normalization.languages.german.number_normalizer import GermanNumberNormalizer
 from normalization.languages.german.ordinals import (
     CANONICAL_SUFFIX,
+    DOTTED_ORDINAL_WORDS_AFTER,
+    DOTTED_ORDINAL_WORDS_BEFORE,
     ORDINAL_SUFFIXES,
     SPELLED_ORDINALS,
 )
@@ -137,6 +139,8 @@ GERMAN_CONFIG = LanguageConfig(
     ],
     plus_word="plus",
     digit_ordinal_suffixes=ORDINAL_SUFFIXES,
+    dotted_ordinal_words_after=DOTTED_ORDINAL_WORDS_AFTER,
+    dotted_ordinal_words_before=DOTTED_ORDINAL_WORDS_BEFORE,
     canonical_ordinal_suffix=CANONICAL_SUFFIX,
     spelled_ordinals=SPELLED_ORDINALS,
     degree_words={

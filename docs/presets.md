@@ -8,6 +8,7 @@ A preset declares which steps run in each stage and in what order.
 | --- | --- | --- |
 | `gladia-3` | `normalization/presets/gladia-3.yaml` | The preset behind Gladia's published WER figures |
 | `gladia-4` | `normalization/presets/gladia-4.yaml` | `gladia-3`, plus digit and spelled ordinals normalized to the same form (`premier` and `1re` → `1er`), separate numbers kept apart (`July 4, 1976` → `july 4 1976`), words in capitals and Roman numerals read as words and numbers (`NASA` → `nasa`, `Louis XIV` → `louis 14`), English contractions, word tables, signs, `and` and amounts of one read as said (`it's been` → `it has been`, `Main St.` → `main street`, `five and six` → `5 and 6`, `one dollar` → `1 dollar`), symbols, apostrophes and Unicode forms read the same in every spelling (`20 °C` → `20 degres celsius`, `Ankara'da` → `ankarada`), the letters of each language kept (`schön` ≠ `schon`), hyphenated compounds closed (`e-mail` → `email`), amounts of money written in one form (`15 €`, `€15`, `15 EUR` and `quinze euros` → `15 euros`), clock times written one way (`12.30 Uhr`, `14h30`, `half past three` → `H:MM`), dotted dates and abbreviations read without a dot word and e-mail addresses kept whole, Dutch letters, standard words and short forms kept apart (`vitamine K`, `u`, `foto's`), Spanish abbreviations and spelled numbers read in more cases, Danish, Swedish, Norwegian and Finnish standard words kept and compound numbers read (`jeg vil ha det`, `nitten hundrede og halvfems` → `1990`), Arabic numbers read with the words around them, only hesitation sounds removed as fillers (`euhhh`, `øh`), never a word (`bueno`, `halt`, `yeah`), German, French, Italian, Portuguese and Romanian standard words kept and numbers read in context (`eines`, `Monsieur` → `monsieur`, `l'otto marzo` → `l 8 marzo`, `la opt și treizeci` → `la 8:30`), regional language codes read as their language (`en-US` → `en`), and replacement tables matched in the spelling of the text (`etc.` → `etcetera`) |
+| `gladia-5` | `normalization/presets/gladia-5.yaml` | `gladia-4`, plus a thousands space read as one number in every language (`40 000` → `40000`), a number and its vulgar fraction written one way (`29¾`, `29 ¾`, `29 3/4` → `29 3 4`), a dotted code read as a code (`802.11n` → `802 11 n`), a number followed by a full stop read as a sentence end before a new sentence (da `i 1976. Det var` → `i 1976 det var`), the spellings of one unit read alike (da `km/h` and `km/t`), and Portuguese nouns kept in the spelling they are written with (`a equipe`, `era equipe`) |
 
 ```python
 load_pipeline("gladia-3", language="en")
@@ -426,6 +427,37 @@ The word and phrase tables of each language are written in natural spelling, wit
 | fr | `version deux point zéro` | `version 2 point zero` | `version 2 point 0` |
 
 A key written with a dot (de `u.`, `st.`) is an abbreviation read with its dot, which the word tables never see, so it is left out; so is a key that folds onto another word of the language (sv `sånt` folds to `sant`, "true").
+
+### `gladia-5`
+
+`gladia-5` is `gladia-4` with the changes below. `gladia-4` is published and keeps its output. Every other output is the same as `gladia-4`.
+
+| Language | Input | `gladia-4` | `gladia-5` |
+| --- | --- | --- | --- |
+| es | `unos 40 000 habitantes` | `unos 40 000 habitantes` | `unos 40000 habitantes` |
+| de | `40 000 Einwohner` | `40 000 einwohner` | `40000 einwohner` |
+| en | `a 1 000 000 dollar prize` | `a 10000 dollars prize` | `a 1000000 dollars prize` |
+| en | `in 2020 50 people` | `in 2020 50 people` | `in 2020 50 people` |
+| en | `29¾ inches` | `293 4 inches` | `29 3 4 inches` |
+| en | `29 ¾ inches` | `2934 inches` | `29 3 4 inches` |
+| en | `29 3/4 inches` | `29 3 4 inches` | `29 3 4 inches` |
+| es | `el 802.11n estándar` | `el 802 coma 11n estandar` | `el 802 11 n estandar` |
+| es | `el 802-11n estándar` | `el 802 11 n estandar` | `el 802 11 n estandar` |
+| es | `en 2.4Ghz` | `en 2 coma 4ghz` | `en 2 coma 4ghz` |
+| da | `Han kom i 1976. Det var godt.` | `han kom i 1976. det var godt` | `han kom i 1976 det var godt` |
+| de | `Er wurde 25. Dann zog er weg.` | `er wurde 25. dann zog er weg` | `er wurde 25 dann zog er weg` |
+| de | `die 2. Frau` | `die 2. frau` | `die 2. frau` |
+| da | `70 km/h` | `70 km/h` | `70 kilometer i timen` |
+| no | `70 km/t` | `70 km t` | `70 km/h` |
+| pt | `a equipe` | `a equipa` | `a equipe` |
+| pt | `era equipe` | `era equipe` | `era equipe` |
+
+- **A thousands space, in every language.** Digit groups typed with spaces between them are one number when the first group has 1 to 3 digits (not starting with 0) and every other group has exactly 3 (`40 000`, `1 234 567`), as `40.000` and `40,000` are. Only digits typed in the text are read this way, before the number words are expanded, and a run of groups is joined whole or not at all. Two numbers stay apart when the groups do not make one number with thousands: a year and a number (`in 2020 50`, `en 1976 300 personas`: the first group has four digits; `en 2019 40 000` → `en 2019 40000`), numbers said one after the other (`zwanzig dreihundert` → `20 300`), and a phone number left to the digit collapse (`620 911 3040`). `gladia-4` read a thousands space only in the languages whose thousands separator is a space. Two typed numbers that happen to have the thousands shape are joined (`chapter 2 300` → `chapter 2300`).
+- **Vulgar fractions.** A fraction character is written as its digits and a slash, apart from the whole number before it: `29¾`, `29 ¾` and `29 3/4` give `29 3 4`, `2½` gives `2 1 2`.
+- **Dotted codes.** A number of three digits or more, a dot, two digits or more and one or two small letters ending the token is a code (`802.11n`, `802.11ac`): it meets `802-11n`, `802 11n` and `802 11 n`. A decimal with a unit (`2.4GHz`, `3.5m`, `12.5kg`), a dot between thousands glued to a unit (`100.000km`: a second group of exactly three digits) and a dotted number with no letter (`802.11`) keep their reading.
+- **A number and a full stop in Danish, Norwegian and German.** `N.` is an ordinal only when the number has at most three digits and the next word is a month or a listed noun whatever its case (`am 1. Mai`, `den 2. Platz`, `den 2. Verdenskrig`), or the word before it is a German article, determiner or contracted preposition (`die 2. Frau`, `eine 2. Chance`, `sein 3. Buch`, `im 20. Jahrhundert`) or Danish and Norwegian `den` (`den 5.`), or the next word starts with a small letter or a digit (`på 11. pladsen`, `am 1. 2. Mai`). Otherwise the full stop ends a sentence, as a comma there would: `Han kom i 1976. Det var godt.` → `han kom i 1976 det var godt`. A year is never an ordinal, so a text written in small letters reads the same (`han kom i 1976. det var godt`). A sentence written in small letters after a number of 1 to 3 digits (`hun blev 25. det var`) still reads as an ordinal: the case is the only sign there. A German ordinal after a genitive name or a bare preposition and before a noun of no list (`Beethovens 9. Sinfonie`) is read as a sentence end.
+- **Units.** Danish `km/h` is read as `km/t` (`kilometer i timen`); Norwegian and Swedish `km/t` as `km/h`.
+- **Portuguese spellings.** `equipe` and `controle` keep the spelling they are written with wherever they stand. `gladia-4` wrote them `equipa` and `controlo` after a determiner or a preposition only, so one noun came out in two spellings (`a equipa`, `era equipe`); they cannot be folded everywhere, as the same spellings are verb forms (`que ele equipe`, `que tu controles`).
 
 ## Custom preset
 

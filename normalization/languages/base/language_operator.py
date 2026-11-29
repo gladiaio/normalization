@@ -75,6 +75,18 @@ class LanguageOperators:
         """
         return self.expand_contractions_without_slang(text)
 
+    def expand_contractions_and_short_forms_keeping_regional_spellings(
+        self, text: str
+    ) -> str:
+        """
+        Like expand_contractions_and_short_forms, without respelling a word from the
+        words around it (gladia-5). Only a language whose
+        expand_contractions_and_short_forms respells words in context overrides this
+        (pt "a equipe" -> "a equipa"); the rest expand as
+        expand_contractions_and_short_forms does.
+        """
+        return self.expand_contractions_and_short_forms(text)
+
     def normalize_numeric_time_formats(self, text: str) -> str:
         """Normalize numeric time formats (e.g. 05:45pm -> 5:45 pm). No-op by default."""
         return text

@@ -435,6 +435,20 @@ or after a word, or glued to a number (nl "zo'n" -> "zo een", "foto's" -> "fotos
 "14u30" -> "14 uur 30"), so a later step does not split them into stray letters.
 Delegates to operators.expand_contractions_and_short_forms().
 
+### `expand_contractions_and_short_forms_keeping_regional_spellings`
+
+**Base class:** `TextStep`
+
+Expand contractions and short forms, and leave a word's regional spelling as it
+is.
+
+Same as expand_contractions_and_short_forms, except that no word is respelled from
+the words around it: pt 'equipe' and 'controle' stay as written after any word
+('a equipe', 'era equipe'), where expand_contractions_and_short_forms writes them
+'equipa' and 'controlo' after a determiner or a preposition only, so one noun came
+out in two spellings. Delegates to
+operators.expand_contractions_and_short_forms_keeping_regional_spellings().
+
 ### `expand_contractions_without_slang`
 
 **Base class:** `TextStep`
@@ -594,6 +608,17 @@ expand_written_numbers_to_digits, so a compound the expansion reads
 restore_ordinals writes the placeholder as digits plus the language's canonical
 suffix ('1er'), the same form a digit ordinal ('1re') gets.
 
+### `fold_unit_abbreviation_variants`
+
+**Base class:** `TextStep`
+
+Write each spelling of a unit abbreviation the one way the language reads it.
+
+Reads ``operators.config.unit_abbreviation_variants`` (da 'km/h' -> 'km/t', which
+the Danish word table reads as 'kilometer i timen'; no and sv 'km/t' -> 'km/h'),
+whatever the case, as a whole token. Runs before protect_unit_slash, which holds
+'km/h' as it is.
+
 ### `format_time_patterns_with_ampm`
 
 **Base class:** `TextStep`
@@ -632,6 +657,25 @@ Any other hyphen between two letters is left to remove_symbols, which writes a
 space: 'well-known' meets 'well known', 'Jean-Pierre' meets 'Jean Pierre', and the
 clitics written with a hyphen (pt 'diga-me', ro 's-a') stay apart. Matched in any
 case, as whole words.
+
+### `join_thousands_groups_written_with_spaces`
+
+**Base class:** `TextStep`
+
+Join a number written with a space between its thousands, in every language.
+
+'40 000', '1 234 567' and '10 000,5' are one number, as '40.000' and '40,000' are:
+a first group of 1 to 3 digits, then groups of exactly 3 digits, each after one
+space. Only digits typed in the text are read, before the number words are
+expanded, so two numbers said one after the other stay apart ('zwanzig dreihundert'
+-> '20 300'), and so do a year and a number ('in 2020 50 people', 'en 1976 300
+personas': the first group has four digits) and any run of groups that is not one
+number with thousands ('620 911 3040' is left to the digit collapse). A group of
+four digits or more before a number with thousands stays apart from it ('en 2019
+40 000 personas' -> 'en 2019 40000 personas'). Runs after
+fold_compatibility_characters, which writes a no-break space as a space.
+gladia-4 joins a thousands space only in the languages whose thousands separator
+is a space (remove_spaces_within_digit_sequences).
 
 ### `join_words_at_apostrophes`
 
@@ -740,6 +784,31 @@ counts before another word: '3. maj' is an ordinal, a sentence-final '3.' is not
 Runs before expand_alphanumeric_codes, which would space the suffix out letter by
 letter, and before remove_diacritics, which turns 'º' into 'o'. restore_ordinals
 writes the placeholder back with the language's canonical suffix.
+
+### `protect_digit_ordinals_reading_sentence_ends`
+
+**Base class:** `TextStep`
+
+Hold digit ordinals, and read a number followed by a dot as a sentence end
+unless a cue says it is an ordinal.
+
+Same as protect_digit_ordinals for a suffix with letters (fr '2ème', da '1ste').
+A suffix with no letter (da, de, no '1.') is an ordinal only when the number has
+at most three digits and one of these holds:
+
+- the next word is in ``operators.config.dotted_ordinal_words_after``, whatever its
+  case: a month or a noun an ordinal is written before ('am 1. Mai', 'den 2.
+  Verdenskrig');
+- the word before the number is in ``operators.config.dotted_ordinal_words_before``:
+  an article or a contracted preposition ('die 2. Frau', 'im 20. Jahrhundert');
+- the next word starts with a small letter ('på 11. pladsen', 'Ludwig XIV. war')
+  or a digit ('am 1. 2. Mai').
+
+Otherwise the dot ends a sentence: 'Han kom i 1976. Det var godt.' and 'Er wurde
+25. Dann ...' keep the bare number, like 'Han kom i 1976, det var godt.'. A year
+is never an ordinal, so a text written in small letters ('i 1976. det var') reads
+the same. protect_digit_ordinals reads every '1.' before a word as an ordinal.
+Uses TextStep directly, as protect_digit_ordinals does.
 
 ### `protect_email_symbols`
 
@@ -1285,6 +1354,34 @@ Rewrite the other spellings of the o'clock word to it (en 'oclock' -> "o'clock")
 Reads operators.config.oclock_spellings and operators.config.oclock_word, so that
 convert_oclock_to_numeric_time, which runs next, reads "five oclock" as it reads
 "five o'clock". No operation when either field is None.
+
+### `split_dotted_codes_glued_to_letters`
+
+**Base class:** `TextStep`
+
+Read a dotted code glued to a letter as a code, not as a decimal.
+
+'802.11n' is written '802 11n', so it meets '802-11n', '802 11n' and '802 11 n'
+(all '802 11 n' once expand_alphanumeric_codes_keeping_digit_runs splits the
+letter), where the decimal steps read it '802 coma 11n'. The shape of the code
+is its whole test: three digits or more, a dot, two digits or more but not
+exactly three, then one or two small letters ending the token. A decimal with a
+unit ('2.4GHz', '3.5m', '12.5kg'), a number with a dot between thousands glued to
+its unit ('100.000km') and a dotted number with no letter ('802.11') keep their
+reading.
+
+### `split_vulgar_fractions_from_whole_numbers`
+
+**Base class:** `TextStep`
+
+Write a vulgar fraction character as its digits and a slash, apart from a whole
+number before it.
+
+'29¾', '29 ¾' and '29 3/4' are written '29 3/4', and the fraction slash between
+digits ('3⁄4') as '/': the three spellings of one number then go the same way
+through the later steps. Runs before fold_compatibility_characters, whose NFKC
+turns '29¾' into '293⁄4', where the whole number and the numerator can no longer
+be told apart.
 
 ## Word Steps
 

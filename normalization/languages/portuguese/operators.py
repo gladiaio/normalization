@@ -259,6 +259,19 @@ class PortugueseOperators(LanguageOperators):
             )
         return text
 
+    def expand_contractions_and_short_forms_keeping_regional_spellings(
+        self, text: str
+    ) -> str:
+        """gladia-5: a verb and its clitic stay two words, and no noun is respelled.
+
+        The nouns of PORTUGUESE_NOUNS_AFTER_DETERMINER keep the spelling they are
+        written with wherever they stand: folding them after a determiner only gave one
+        noun two spellings ("a equipe" -> "a equipa", "era equipe" kept), and they
+        cannot be folded everywhere, as the same spellings are verb forms ("que ele
+        equipe", "que tu controles").
+        """
+        return text
+
     def expand_written_numbers(self, text: str) -> str:
         """Convert Portuguese spelled-out numbers to digits (vinte e tres → 23)."""
         return self._number_normalizer(text)

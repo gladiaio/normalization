@@ -212,6 +212,7 @@ pipeline.describe()
 | --- | --- |
 | `gladia-3` | The preset behind Gladia's published WER figures |
 | `gladia-4` | `gladia-3`, plus digit and spelled ordinals normalized to the same form, digits plus one suffix per language (fr `premier` and `1re` → `1er`; da, de, es, fr, it, nl, no, pt, sv), and separate numbers kept apart (`July 4, 1976` → `july 4 1976`, `2-3 days` → `2 3 days`) |
+| `gladia-5` | `gladia-4`, plus a thousands space read as one number in every language (`40 000` → `40000`), vulgar fractions and dotted codes written one way (`29¾` → `29 3 4`, `802.11n` → `802 11 n`), a full stop after a number read as a sentence end before a new sentence (da `i 1976. Det` → `i 1976 det`), and Portuguese nouns kept as written (`a equipe`) |
 
 See [Presets](https://gladiaio.github.io/normalization/presets/) for details.
 

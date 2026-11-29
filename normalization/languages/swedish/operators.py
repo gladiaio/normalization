@@ -147,6 +147,8 @@ SWEDISH_CONFIG = LanguageConfig(
     canonical_ordinal_suffix=CANONICAL_SUFFIX,
     canonical_ordinal_suffix_by_ending=CANONICAL_SUFFIX_BY_ENDING,
     spelled_ordinals=SPELLED_ORDINALS,
+    # gladia-5: "km/t" and "km/h" meet as "km/h".
+    unit_abbreviation_variants={"km/t": "km/h"},
     degree_words={
         "°": ("grad", "grader"),
         "°C": ("grad celsius", "grader celsius"),

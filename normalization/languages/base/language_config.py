@@ -137,6 +137,18 @@ class LanguageConfig:
     before another word, so a sentence-final number ('ich habe 3.') is not read as an
     ordinal. Kept apart from ``ordinal_suffixes``, which steps of earlier presets read.
     None = step is skipped (English writes both 'first' and '1st' as '1st')."""
+    dotted_ordinal_words_after: list[str] | None = None
+    """Words that make a number followed by a dot an ordinal when they come right after
+    it, whatever their case: the months and the nouns an ordinal is often written
+    before (de 'Mai', 'Platz'; da 'Verdenskrig'). Read by
+    protect_digit_ordinals_reading_sentence_ends (gladia-5). None = only its other cues
+    are read."""
+    dotted_ordinal_words_before: list[str] | None = None
+    """Words that make a number followed by a dot an ordinal when they come right before
+    it: the articles and contracted prepositions an ordinal follows (de 'der', 'am',
+    'zum'), so 'die 2. Frau' is an ordinal though 'Frau' starts with a capital. Read by
+    protect_digit_ordinals_reading_sentence_ends (gladia-5). None = only its other cues
+    are read."""
     canonical_ordinal_suffix: str | None = None
     """The one suffix every ordinal of this language is written with, glued to its digits
     (fr 'e': '2e'; da '.': '2.'; sv ':a': '2:a'). Read by restore_ordinals.
@@ -366,3 +378,7 @@ class LanguageConfig:
     folded 'sånt'; 'nat', the folded 'nät'). Folded, the text cannot tell them apart,
     so apply_folded_word_replacements_keeping_standard_words leaves those keys out.
     None = no key is left out."""
+    unit_abbreviation_variants: dict[str, str] | None = None
+    """Spellings of one unit abbreviation -> the one the language reads (da 'km/h' ->
+    'km/t', which the word table reads as 'kilometer i timen'; no 'km/t' -> 'km/h').
+    Read by fold_unit_abbreviation_variants (gladia-5). None = step is skipped."""
