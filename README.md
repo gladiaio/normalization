@@ -144,18 +144,29 @@ Pipelines are defined declaratively in **YAML presets**. Each preset lists the s
 | Code | Language |
 | ---- | -------- |
 | `ar` | Arabic   |
+| `bn` | Bengali (`gladia-5` only: spoken numbers, nasal spellings folded) |
+| `ca` | Catalan (`gladia-4` only: keeps elided words apart; no number words yet) |
 | `da` | Danish   |
 | `de` | German   |
 | `en` | English  |
 | `es` | Spanish  |
 | `fi` | Finnish  |
 | `fr` | French   |
+| `he` | Hebrew (`gladia-5` only: spoken numbers) |
+| `hi` | Hindi (`gladia-5` only: spoken numbers, nukta, nasal and chandrabindu spellings folded) |
 | `it` | Italian  |
+| `ja` | Japanese (`gladia-5` only: kanji numerals) |
 | `nl` | Dutch    |
 | `no` | Norwegian |
 | `pt` | Portuguese |
 | `ro` | Romanian |
+| `ru` | Russian (`gladia-5` only: spoken numbers, units, era and year abbreviations) |
 | `sv` | Swedish  |
+| `tr` | Turkish (`gladia-4` only: lowers `I` to `ı` and keeps its letters; no number words yet) |
+| `vi` | Vietnamese (`gladia-4` only: keeps tones and letters; no number words yet) |
+| `pl` | Polish (`gladia-4` only: keeps its letters; no number words yet) |
+| `cs` | Czech (`gladia-4` only: keeps its letters; no number words yet) |
+| `hu` | Hungarian (`gladia-4` only: keeps its letters; no number words yet) |
 
 Unsupported language codes fall back to a safe default that applies language-independent normalization only.
 
@@ -199,6 +210,16 @@ Inspect a loaded pipeline:
 pipeline.describe()
 # {'name': 'my-preset-v1', 'language': 'en', 'text_pre_steps': [...], ...}
 ```
+
+**Built-in presets:**
+
+| Name | What it adds |
+| --- | --- |
+| `gladia-3` | The preset behind Gladia's published WER figures |
+| `gladia-4` | `gladia-3`, plus digit and spelled ordinals normalized to the same form, digits plus one suffix per language (fr `premier` and `1re` → `1er`; da, de, es, fr, it, nl, no, pt, sv), and separate numbers kept apart (`July 4, 1976` → `july 4 1976`, `2-3 days` → `2 3 days`) |
+| `gladia-5` | `gladia-4`, plus a thousands space read as one number in every language (`40 000` → `40000`), fractions written with their slash in every spelling (`29¾`, `29 3/4`, `twenty-nine and three quarters` → `29 3/4`), dotted codes read as codes (`802.11n` → `802 11 n`), dotted clock times read after a time preposition (nl `om 11.35` → `om 11:35`), a full stop after a number read as a sentence end before a new sentence (da `i 1976. Det` → `i 1976 det`), and Portuguese nouns kept as written (`a equipe`) |
+
+See [Presets](https://gladiaio.github.io/normalization/presets/) for details.
 
 **Preset rules:**
 

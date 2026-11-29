@@ -1,0 +1,16 @@
+input,expected
+Ali'nin evi,alinin evi
+Türkiye'nin 81 ili,türkiyenin 81 ili
+Ankara’da oturuyorum,ankarada oturuyorum
+Irak ve ırak,ırak ve ırak
+Isparta,ısparta
+Ilık su,ılık su
+Işık,ışık
+Iğdır,ığdır
+Isı,ısı
+İstanbul ve istanbul,istanbul ve istanbul
+kar kâr,kar kar
+Işık ve ışık,ışık ve ışık
+IRAK,ırak
+100 ₺,100 lira
+100 TL,100 lira
