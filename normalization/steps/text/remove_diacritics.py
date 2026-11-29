@@ -4,7 +4,7 @@ from normalization.languages.base import LanguageOperators
 from normalization.steps.base import TextStep
 from normalization.steps.registry import register_step
 
-_ADDITIONAL_DIACRITICS = {
+ADDITIONAL_DIACRITICS = {
     "œ": "oe",
     "Œ": "OE",
     "ø": "o",
@@ -33,8 +33,8 @@ class RemoveDiacriticsStep(TextStep):
     def __call__(self, text: str, operators: LanguageOperators) -> str:
         res = ""
         for c in unicodedata.normalize("NFKD", text):
-            if c in _ADDITIONAL_DIACRITICS:
-                res += _ADDITIONAL_DIACRITICS[c]
+            if c in ADDITIONAL_DIACRITICS:
+                res += ADDITIONAL_DIACRITICS[c]
             elif unicodedata.category(c) != "Mn":
                 res += c
         return res
