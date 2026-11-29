@@ -856,6 +856,22 @@ Same placeholders as protect_email_symbols, with two differences:
 
 Uses TextStep directly: one match holds two different placeholders.
 
+### `protect_fractions`
+
+**Base class:** `TextStep`
+
+Hold a typed fraction as a fraction placeholder ('3/4', '3 / 4' -> the fraction
+3/4), which restore_fractions writes back as '3/4'.
+
+A fraction is two groups of 1 to 3 digits around one slash, with or without spaces,
+that no letter, other slash or decimal group touches: '3/4', '1/2 kg', '24/7' and
+the fraction of '29 3/4' are held; a date of three groups ('03/05/2024',
+'5/5-2020'), a unit
+('km/h', 'l/100') and a longer number ('2020/2021') are left to the steps after,
+which keep their parts apart. A score or a range with a hyphen ('2-1') is not
+read. Runs after split_vulgar_fractions_from_whole_numbers, which writes '¾' as
+'3/4'. Uses TextStep directly: the placeholder carries both numbers.
+
 ### `protect_hyphenated_letter_spelling`
 
 **Base class:** `TextStep`
@@ -991,6 +1007,21 @@ convert_uppercase_roman_numerals_to_digits writes the numeral as that ordinal
 
 Runs after the number expansion and fold_spelled_ordinals, which write the other
 spelled ordinals as ordinals ('Fifth' -> '5th', 'Vierzehnte' -> '14.').
+
+### `read_spoken_fractions`
+
+**Base class:** `TextStep`
+
+Read a spoken fraction as the fraction placeholder restore_fractions writes '3/4'.
+
+Reads ``operators.config.fraction_denominator_words`` (en 'quarters' -> 4, fr
+'tiers' -> 3, de 'Viertel' -> 4): a number the expansion wrote in digits, then one of
+those words, is a fraction when the number is smaller than the denominator ('3
+quarters' -> '3/4', from 'three quarters'). A fraction word with no number before it
+stays a word (fr 'un quart d'heure', en 'a quarter past'). Then a whole number, a
+word of ``operators.config.fraction_whole_joiners`` and a fraction lose the joiner
+('29 and 3/4' -> '29 3/4'), as '29¾' is written. Runs after the number expansion.
+None = step is skipped.
 
 ### `remove_acronym_periods`
 
@@ -1310,6 +1341,14 @@ Restore XDOTX placeholder with the language-specific 'dot' word.
 When no word is configured for '.', restores the original '.' character
 so that placeholders never leak into the final output.
 
+### `restore_fractions`
+
+**Base class:** `TextStep`
+
+Write each fraction placeholder as its numerator, a slash and its denominator
+('xfrcxdxex' -> '3/4'). Runs last, so no later step can remove the slash.
+Uses TextStep directly: the digits come from the placeholder.
+
 ### `restore_number_list_commas`
 
 **Base class:** `TextStep`
@@ -1399,8 +1438,8 @@ Write a vulgar fraction character as its digits and a slash, apart from a whole
 number before it.
 
 '29¾', '29 ¾' and '29 3/4' are written '29 3/4', and the fraction slash between
-digits ('3⁄4') as '/': the three spellings of one number then go the same way
-through the later steps. Runs before fold_compatibility_characters, whose NFKC
+digits ('3⁄4') as '/': protect_fractions then holds '3/4' whole, so the three
+spellings of one number give '29 3/4'. Runs before fold_compatibility_characters, whose NFKC
 turns '29¾' into '293⁄4', where the whole number and the numerator can no longer
 be told apart.
 

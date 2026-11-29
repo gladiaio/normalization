@@ -95,6 +95,10 @@ _DUTCH_DIGIT_WORDS: dict[str, str] = {
 }
 
 DUTCH_CONFIG = LanguageConfig(
+    # gladia-5 (read_spoken_fractions): the words that say a fraction's denominator
+    # after a number, and the word between a whole number and its fraction.
+    fraction_denominator_words={"kwart": 4},
+    fraction_whole_joiners=["en"],
     numeral_nouns=NUMERAL_NOUNS,
     regnal_names=REGNAL_NAMES,
     roman_shaped_words=ROMAN_SHAPED_WORDS,

@@ -98,6 +98,9 @@ class NormalizationPipeline:
             "fold_spelled_ordinals": {"restore_ordinals"},
             "protect_digit_ordinals": {"restore_ordinals"},
             "protect_digit_ordinals_reading_sentence_ends": {"restore_ordinals"},
+            # These write fraction placeholders (constants.protectors.fraction_placeholder).
+            "protect_fractions": {"restore_fractions"},
+            "read_spoken_fractions": {"restore_fractions"},
             "expand_written_numbers_to_digits_protecting_ordinals": {
                 "restore_ordinals"
             },

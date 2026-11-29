@@ -393,6 +393,14 @@ class LanguageConfig:
     folded 'sånt'; 'nat', the folded 'nät'). Folded, the text cannot tell them apart,
     so apply_folded_word_replacements_keeping_standard_words leaves those keys out.
     None = no key is left out."""
+    fraction_denominator_words: dict[str, int] | None = None
+    """Words that say the denominator of a fraction after its numerator, with that
+    denominator (en 'quarters' -> 4, 'thirds' -> 3; de 'Viertel' -> 4). Only words that
+    mean a fraction after a number. Read by read_spoken_fractions (gladia-5).
+    None = step is skipped."""
+    fraction_whole_joiners: list[str] | None = None
+    """Words between a whole number and its fraction (en 'and': '29 and 3/4' -> '29 3/4').
+    Read by read_spoken_fractions (gladia-5). None = none."""
     unit_abbreviation_variants: dict[str, str] | None = None
     """Spellings of one unit abbreviation -> the one the language reads (da 'km/h' ->
     'km/t', which the word table reads as 'kilometer i timen'; no 'km/t' -> 'km/h').

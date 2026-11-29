@@ -52,3 +52,22 @@ def ordinal_placeholder(digits: str) -> str:
 def ordinal_placeholder_digits(letters: str) -> str:
     """'cb' -> '21': the number held by an ordinal placeholder's letters."""
     return letters.translate(_LETTERS_TO_DIGITS)
+
+
+# A fraction ("3/4", "¾", "three quarters") held until the end of the pipeline, where
+# restore_fractions writes it as the numerator, a slash and the denominator ("3/4"). The
+# token is letters only, like the ordinal placeholder, so no digit step glues it to the
+# whole number before it ("29 3/4") and remove_symbols never sees its slash. Not a
+# ProtectPlaceholder member, so gladia-3's remove_symbols keeps the same characters.
+FRACTION_PLACEHOLDER_PREFIX = "xfrcx"
+FRACTION_PLACEHOLDER_SEPARATOR = "x"
+FRACTION_PLACEHOLDER_END = "x"
+
+
+def fraction_placeholder(numerator: str, denominator: str) -> str:
+    """('3', '4') -> 'xfrcxdxex': the placeholder of the fraction 3/4."""
+    return (
+        f"{FRACTION_PLACEHOLDER_PREFIX}{numerator.translate(_DIGITS_TO_LETTERS)}"
+        f"{FRACTION_PLACEHOLDER_SEPARATOR}{denominator.translate(_DIGITS_TO_LETTERS)}"
+        f"{FRACTION_PLACEHOLDER_END}"
+    )

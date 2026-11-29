@@ -7,10 +7,14 @@ They live together in this file to keep the dependency explicit.
 import re
 
 from normalization.constants.protectors import (
+    FRACTION_PLACEHOLDER_END,
+    FRACTION_PLACEHOLDER_PREFIX,
+    FRACTION_PLACEHOLDER_SEPARATOR,
     ORDINAL_DIGIT_LETTERS,
     ORDINAL_PLACEHOLDER_END,
     ORDINAL_PLACEHOLDER_PREFIX,
     ProtectPlaceholder,
+    fraction_placeholder,
     ordinal_placeholder,
     ordinal_placeholder_digits,
 )
@@ -700,3 +704,67 @@ class RestoreOrdinalsStep(TextStep):
             return digits + _suffix(digits)
 
         return _RE_ORDINAL_PLACEHOLDER.sub(_restore, text)
+
+
+# ---------------------------------------------------------------------------
+# Fractions  (3/4, 3 / 4 -> xfrcxdxex -> 3/4)
+# ---------------------------------------------------------------------------
+
+# A typed fraction: two groups of 1 to 3 digits around a slash, spaces allowed, that no
+# other digit, letter, slash, hyphen or decimal group touches ("03/05/2024" and
+# "5/5-2020" are dates).
+_RE_TYPED_FRACTION = re.compile(
+    r"(?<![\w/.,])(\d{1,3})\s*/\s*(\d{1,3})(?![\w/]|\s*[/\-\u2013]\s*\d|[.,]\d)"
+)
+_RE_SLASH_BEFORE = re.compile(r"/\s*$")
+_RE_FRACTION_PLACEHOLDER = re.compile(
+    rf"{FRACTION_PLACEHOLDER_PREFIX}([{ORDINAL_DIGIT_LETTERS}]+)"
+    rf"{FRACTION_PLACEHOLDER_SEPARATOR}([{ORDINAL_DIGIT_LETTERS}]+)"
+    rf"{FRACTION_PLACEHOLDER_END}"
+)
+
+
+@register_step
+class ProtectFractionsStep(TextStep):
+    """Hold a typed fraction as a fraction placeholder ('3/4', '3 / 4' -> the fraction
+    3/4), which restore_fractions writes back as '3/4'.
+
+    A fraction is two groups of 1 to 3 digits around one slash, with or without spaces,
+    that no letter, other slash or decimal group touches: '3/4', '1/2 kg', '24/7' and
+    the fraction of '29 3/4' are held; a date of three groups ('03/05/2024',
+    '5/5-2020'), a unit
+    ('km/h', 'l/100') and a longer number ('2020/2021') are left to the steps after,
+    which keep their parts apart. A score or a range with a hyphen ('2-1') is not
+    read. Runs after split_vulgar_fractions_from_whole_numbers, which writes '¾' as
+    '3/4'. Uses TextStep directly: the placeholder carries both numbers.
+    """
+
+    name = "protect_fractions"
+
+    def __call__(self, text: str, operators: LanguageOperators) -> str:
+        def _hold(match: re.Match[str]) -> str:
+            if _RE_SLASH_BEFORE.search(match.string[: match.start()]):
+                return match.group(0)
+            return fraction_placeholder(match.group(1), match.group(2))
+
+        return _RE_TYPED_FRACTION.sub(_hold, text)
+
+
+@register_step
+class RestoreFractionsStep(TextStep):
+    """Write each fraction placeholder as its numerator, a slash and its denominator
+    ('xfrcxdxex' -> '3/4'). Runs last, so no later step can remove the slash.
+    Uses TextStep directly: the digits come from the placeholder."""
+
+    name = "restore_fractions"
+
+    def __call__(self, text: str, operators: LanguageOperators) -> str:
+        if FRACTION_PLACEHOLDER_PREFIX not in text:
+            return text
+        return _RE_FRACTION_PLACEHOLDER.sub(
+            lambda m: (
+                f"{ordinal_placeholder_digits(m.group(1))}/"
+                f"{ordinal_placeholder_digits(m.group(2))}"
+            ),
+            text,
+        )

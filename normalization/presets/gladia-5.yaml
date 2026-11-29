@@ -16,6 +16,9 @@ stages:
     - fold_compatibility_characters
     # gladia-5: a number typed with a thousands space is one number in every language
     # ("40 000" -> "40000", like "40.000"); a year and a number stay apart ("in 2020 50").
+    # gladia-5: a typed fraction ("3/4", "3 / 4", and "¾" written "3/4" above) is held
+    # whole and written back as "3/4" at the end; a three-group date is not one.
+    - protect_fractions
     - join_thousands_groups_written_with_spaces
     # gladia-5: a dotted code glued to a letter is a code ("802.11n" -> "802 11n", like
     # "802-11n"), not a decimal; "2.4GHz" and "3.5m" stay decimals.
@@ -156,6 +159,9 @@ stages:
     # expansion leaves as words, after a regnal name only: "Henry the Fifth" and
     # "Henry V" -> "Henry 5th", es "Felipe segundo" -> "Felipe 2º".
     - read_regnal_ordinals
+    # gladia-5: a number and a fraction word ("3 quarters", fr "3 quarts", de "3 Viertel")
+    # is the fraction "3/4"; "29 and 3/4" -> "29 3/4".
+    - read_spoken_fractions
     # 2nd run: the signs the number expansion writes ("minus five" -> "-5",
     # "two plus two" -> "2 +2").
     - convert_math_signs_to_words # 2nd run
@@ -285,5 +291,7 @@ stages:
     # Last: write each ordinal as digits plus the language's canonical suffix
     # (fr "1er", "2e"; da "1."; sv "1:a"), which no later step can space out or glue.
     - restore_ordinals
+    # gladia-5: writes each fraction as "3/4".
+    - restore_fractions
     # Chinese and Japanese are written without spaces: "東京、大阪" and "東京大阪" meet.
     - remove_spaces_between_cjk_characters

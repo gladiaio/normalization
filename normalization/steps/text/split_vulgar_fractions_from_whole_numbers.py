@@ -23,8 +23,8 @@ class SplitVulgarFractionsFromWholeNumbersStep(TextStep):
     number before it.
 
     '29¾', '29 ¾' and '29 3/4' are written '29 3/4', and the fraction slash between
-    digits ('3⁄4') as '/': the three spellings of one number then go the same way
-    through the later steps. Runs before fold_compatibility_characters, whose NFKC
+    digits ('3⁄4') as '/': protect_fractions then holds '3/4' whole, so the three
+    spellings of one number give '29 3/4'. Runs before fold_compatibility_characters, whose NFKC
     turns '29¾' into '293⁄4', where the whole number and the numerator can no longer
     be told apart.
     """

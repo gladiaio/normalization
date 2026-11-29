@@ -83,6 +83,16 @@ _TIME_WORDS: dict[str, str] = {
 }
 
 ENGLISH_CONFIG = LanguageConfig(
+    # gladia-5 (read_spoken_fractions): the words that say a fraction's denominator
+    # after a number, and the word between a whole number and its fraction.
+    fraction_denominator_words={
+        "quarter": 4,
+        "quarters": 4,
+        "fourths": 4,
+        "thirds": 3,
+        "half": 2,
+    },
+    fraction_whole_joiners=["and"],
     numeral_nouns=NUMERAL_NOUNS,
     regnal_names=REGNAL_NAMES,
     roman_shaped_words=ROMAN_SHAPED_WORDS,

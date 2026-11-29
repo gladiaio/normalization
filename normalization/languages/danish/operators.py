@@ -44,6 +44,15 @@ _DANISH_DIGIT_WORDS: dict[str, str] = {
 }
 
 DANISH_CONFIG = LanguageConfig(
+    # gladia-5 (read_spoken_fractions): the words that say a fraction's denominator
+    # after a number, and the word between a whole number and its fraction.
+    fraction_denominator_words={
+        "fjerdedel": 4,
+        "fjerdedele": 4,
+        "tredjedel": 3,
+        "tredjedele": 3,
+    },
+    fraction_whole_joiners=["og"],
     numeral_nouns=NUMERAL_NOUNS,
     regnal_names=REGNAL_NAMES,
     roman_shaped_words=ROMAN_SHAPED_WORDS,
