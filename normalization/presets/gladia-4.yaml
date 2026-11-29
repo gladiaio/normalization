@@ -1,5 +1,9 @@
 name: gladia-4
 
+# A regional or alternative language code loads its language module: "en-US", "pt_BR",
+# "FR" and "nb" read as "en", "pt", "fr" and "no" (gladia-3 loads the default pipeline).
+resolve_language_code: true
+
 stages:
   text_pre:
     # --- Phase 0: Script-level character unification ---
@@ -50,7 +54,9 @@ stages:
     # These steps rely on original casing (degree symbols, acronyms) or must
     # run before contractions alter token boundaries.
     - remove_hash_before_numbers
-    - normalize_numeric_time_formats
+    # normalize_numeric_time_formats, except in Romanian, whose clock times
+    # convert_clock_times reads with its quantity guard (ro "la opt zece oameni").
+    - normalize_time_formats_keeping_quantities
     # Reads "20 °C", "20°C" and "20 ºC" alike, with the plural after any number but 1,
     # and "1° maggio" as an ordinal in the languages that write ordinals with "º".
     - convert_degree_signs_to_words
@@ -69,7 +75,9 @@ stages:
     - protect_space_separated_letter_spelling
     # Without the entries that rewrite a standard word into another word (nl
     # "checks" -> "cheques") or that fire on one sentence only (en "fire fire").
-    - apply_sentence_level_replacements_keeping_standard_words
+    # A phrase matches whatever its case and accents (fr "super predateur" matches
+    # "super prédateur"), as the text is not folded yet.
+    - apply_folded_sentence_level_replacements_keeping_standard_words
     # Leaves chat abbreviations and slang as written ("500 BC", "SOS", "shed"),
     # which gladia-3's expand_contractions rewrites in English ("500 because").
     # Reads "'s" and "'d" as "has" and "had" before a participle only those take
@@ -177,23 +185,28 @@ stages:
     # Keeps combining marks for remove_diacritics_keeping_letters ("İstanbul" is not
     # cut at the dot of its "İ").
     - remove_symbols_keeping_combining_marks
+    # remove_hesitation_sounds runs after casefold, so "Um" and "UH" match the
+    # lowercase list, and before remove_diacritics, so it reads the speaker's spelling
+    # (da "øh" is not "oh", es "está" is not "este").
+    - remove_hesitation_sounds
     # Keeps the letters a language reads as its own (de "ö", da "å", vi tones) and folds
     # the other accents; removes marks only on Latin, Greek, Cyrillic, Hebrew and Arabic
     # letters, and writes the result composed (NFC): Hangul is not left as jamo.
     - remove_diacritics_keeping_letters
     - remove_standalone_currency_symbols
-    # remove_filler_words runs after casefold so that mixed-case fillers
-    # (e.g. "Um", "UH") are matched reliably against the lowercase config list.
-    # The filler lists and word tables are written folded: a word matches in its fully
-    # folded form, as after gladia-3's remove_diacritics, and keeps its letters otherwise.
-    - remove_filler_words_matching_folded_words
+    # The word table is compiled to the folded spelling of the text (casefold,
+    # symbols, diacritics). Its keys that fold to several words ("week-end", "km/t")
+    # are replaced here, as no single word of the word stage can match them.
+    - apply_folded_word_replacements_across_words
 
   word:
     # Without the entries that rewrite a letter or a standard word into another word
-    # (nl "k" -> "ik"; en "talk" -> "talked", "cannot" -> "could not"). The word
-    # tables are written folded: a word matches in its fully folded form, as after
-    # gladia-3's remove_diacritics, and keeps its letters otherwise.
-    - apply_word_replacements_matching_folded_words
+    # (nl "k" -> "ik"; en "talk" -> "talked"). Keys and values folded like the text,
+    # with the letters each language keeps: "núm", "grøntsager", "dB" and "m²" match,
+    # and a value keeps no accent the text lost ("etcétera" -> "etcetera"). A word no
+    # key matches is looked up in its fully folded form, as the tables were written for
+    # gladia-3's remove_diacritics.
+    - apply_folded_word_replacements_keeping_standard_words
 
   text_post:
     # --- Phase 1: Restore protected symbols and resolve placeholders ---
@@ -208,7 +221,8 @@ stages:
     - restore_unit_decimal_as_word
     # fix_dot_adjacent_number_words must run before restore_decimal_separator
     # so that "zero dot one" → "0 dot 1" is done while "dot" is still a word.
-    - fix_dot_adjacent_number_words
+    # digit_words and the dot word folded like the text (fr "zéro" matches "zero").
+    - fix_dot_adjacent_number_words_matching_folded_words
     # Glues "v" to a dotted number only ("v 2.0" -> "v2.0"), where gladia-3's
     # fix_version_number_v_prefix also glues the word "v" (cs "v 5 hodin").
     - fix_version_number_v_prefix_before_dotted_numbers

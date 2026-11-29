@@ -104,6 +104,9 @@ DANISH_CONFIG = LanguageConfig(
         "altsa",  # from "altså"
         "na",  # from "nå"
     ],
+    # Read by remove_hesitation_sounds (gladia-4): sounds that are never a word.
+    # Not "oh" (oh la la), "nå" (to reach) or "altså".
+    hesitation_sounds=["øh", "øhm", "æh", "hm", "mm", "mhm"],
     digit_words=_DANISH_DIGIT_WORDS,
     number_words=[
         *_DANISH_DIGIT_WORDS,

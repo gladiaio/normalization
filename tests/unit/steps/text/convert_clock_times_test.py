@@ -1,5 +1,6 @@
 import pytest
 
+from normalization.languages.base import LanguageOperators
 from normalization.languages.registry import get_language_registry
 from normalization.steps.text.convert_clock_times import ConvertClockTimesStep
 
@@ -58,6 +59,25 @@ def test_step_is_registered():
         ("de", "von 9 bis 17 Uhr", "von 9:00 bis 17:00"),
         ("es", "de 9 a 17 h", "de 9:00 a 17:00"),
         ("en", "from 9 to 5", "from 9:00 to 5:00"),
+        # Romanian: a whole hour after "ora" or written ".00", minutes joined with "și",
+        # digits around the joiner, ranges, minutes of 1-9 after "ora" only.
+        ("ro", "la ora 8", "la ora 8:00"),
+        ("ro", "la 8.00", "la 8:00"),
+        ("ro", "la 8.30", "la 8:30"),
+        ("ro", "la opt și treizeci", "la 8:30"),
+        ("ro", "la șapte patruzeci și cinci", "la 7:45"),
+        ("ro", "la 7 și 15", "la 7:15"),
+        ("ro", "la ora opt și trei", "la ora 8:03"),
+        ("ro", "la opt fără un sfert", "la 7:45"),
+        ("ro", "de la 8 la 16", "de la 8:00 la 16:00"),
+        ("ro", "între 8 și 16", "între 8:00 și 16:00"),
+        # A range said with a word that only marks a clock time is one of hours.
+        ("ro", "de la ora 9 la ora 12", "de la ora 9:00 la ora 12:00"),
+        # A word ending like a plural that is no noun.
+        ("ro", "la ora opt și plecăm", "la ora 8:00 și plecăm"),
+        ("ro", "la ora 8 vii", "la ora 8:00 vii"),
+        # Minutes of up to three words.
+        ("es", "las nueve cuarenta y cinco", "las 9:45"),
     ],
 )
 def test_clock_times_are_read(language: str, text: str, expected: str):
@@ -111,6 +131,28 @@ def test_clock_times_are_read(language: str, text: str, expected: str):
         # A lone digit word after the hour is a count, not minutes.
         ("en", "at eight five people"),
         ("en", "we met at one point"),
+        # Romanian quantities said like a time (clock_time_is_quantity).
+        ("ro", "la opt zece oameni"),
+        ("ro", "la cinci douăzeci de mașini"),
+        ("ro", "am venit la 8 oameni"),
+        ("ro", "la 8 la sută"),
+        ("ro", "crește la 8"),
+        ("ro", "costă la trei și douăzeci"),
+        ("ro", "după trei și jumătate de ani"),
+        ("ro", "plătim la 1 decembrie"),
+        ("ro", "scorul e unu la cinci"),
+        ("ro", "la doi, trei oameni"),
+        # A bare hour after "la", a preposition, is no time (fr "à huit").
+        ("ro", "la opt"),
+        ("ro", "am ajuns la 3"),
+        ("ro", "locuiesc la 8"),
+        ("ro", "s-a terminat la 3-0"),
+        ("ro", "la 1/2 din preț"),
+        # A range of numbers: neither end is read on its own.
+        ("ro", "de la 1 la 10"),
+        ("ro", "de la 3 la 4 ani"),
+        # Minutes of 1-9 after "la", a preposition, are a count.
+        ("ro", "la trei și patru"),
     ],
 )
 def test_other_numbers_are_left_alone(language: str, text: str):
@@ -119,3 +161,24 @@ def test_other_numbers_are_left_alone(language: str, text: str):
 
 def test_language_without_clock_data_is_unchanged(operators):
     assert ConvertClockTimesStep()("o 14.30", operators) == "o 14.30"
+
+
+class _Quantities(LanguageOperators):
+    """Spanish clock data with a language that reads every time before "personas"
+    as a quantity."""
+
+    def __init__(self) -> None:
+        super().__init__(get_language_registry()["es"]().config)
+        self.calls: list[tuple[str, str, str]] = []
+
+    def clock_time_is_quantity(self, before: str, cue: str, after: str) -> bool:
+        self.calls.append((before, cue, after))
+        return after.lstrip().startswith("personas")
+
+
+def test_language_tells_quantities_from_times():
+    operators = _Quantities()
+    step = ConvertClockTimesStep()
+    assert step("vienen a las ocho personas", operators) == "vienen a las ocho personas"
+    assert ("vienen ", "a las", " personas") in operators.calls
+    assert step("vienen a las ocho", operators).replace("§", ":") == "vienen a las 8:00"
