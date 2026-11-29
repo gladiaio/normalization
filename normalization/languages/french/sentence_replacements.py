@@ -23,3 +23,15 @@ FRENCH_SENTENCE_REPLACEMENTS: dict[str, str] = {
     "metre carre": "m2",
     "metres carre": "m2",
 }
+
+# "pour 100" and "pour cent" are percent only after a number ("20 pour cent"); elsewhere
+# they are "for a hundred" ("de la place pour 100 personnes"). gladia-4 reads them in
+# context, in FrenchOperators.expand_contractions_and_short_forms.
+FRENCH_SENTENCE_REPLACEMENTS_KEEPING_STANDARD_WORDS: dict[str, str] = {
+    phrase: replacement
+    for phrase, replacement in FRENCH_SENTENCE_REPLACEMENTS.items()
+    if phrase not in ("pour 100", "pour cent")
+}
+"""Read by apply_sentence_level_replacements_keeping_standard_words (gladia-4).
+FRENCH_SENTENCE_REPLACEMENTS, which apply_sentence_level_replacements reads, stays as it
+is."""

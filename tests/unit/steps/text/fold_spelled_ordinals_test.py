@@ -5,6 +5,7 @@ from normalization.languages.base import LanguageOperators
 from normalization.languages.french import FrenchOperators
 from normalization.languages.german import GermanOperators
 from normalization.languages.norwegian import NorwegianOperators
+from normalization.languages.spanish import SpanishOperators
 from normalization.languages.swedish import SwedishOperators
 from normalization.steps.text.fold_spelled_ordinals import FoldSpelledOrdinalsStep
 
@@ -24,6 +25,12 @@ def test_step_is_registered() -> None:
         (SwedishOperators, "den tjugoförsta maj", "den ", "21", " maj"),
         (SwedishOperators, "den tjugoandra maj", "den ", "22", " maj"),
         (NorwegianOperators, "den tjueførste mai", "den ", "21", " mai"),
+        (SpanishOperators, "el vigésimo primero", "el ", "21", ""),
+        (SpanishOperators, "la vigésima primera edición", "la ", "21", " edición"),
+        (SpanishOperators, "el vigesimoprimer piso", "el ", "21", " piso"),
+        (SpanishOperators, "el vigésimo segundo piso", "el ", "22", " piso"),
+        (SpanishOperators, "el décimo tercero", "el ", "13", ""),
+        (SpanishOperators, "el trigesimo aniversario", "el ", "30", " aniversario"),
     ],
 )
 def test_ordinal_folded(

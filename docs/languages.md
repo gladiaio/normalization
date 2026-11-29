@@ -7,6 +7,7 @@ With `gladia-4`, a regional or alternative code loads its language: the code is 
 <div class="gladia-hero-center" markdown="1">
 | Code | Language |
 | --- | --- |
+| `ca` | Catalan (`gladia-4` keeps elided words apart; no number words yet) |
 | `da` | Danish |
 | `de` | German |
 | `en` | English |
@@ -17,6 +18,11 @@ With `gladia-4`, a regional or alternative code loads its language: the code is 
 | `nl` | Dutch |
 | `no` | Norwegian |
 | `sv` | Swedish |
+| `tr` | Turkish (`gladia-4` lowers `I` to `ı` and `İ` to `i`, and keeps its letters; no number words yet) |
+| `vi` | Vietnamese (`gladia-4` keeps tones and letters; no number words yet) |
+| `pl` | Polish (`gladia-4` keeps its letters; no number words yet) |
+| `cs` | Czech (`gladia-4` keeps its letters; no number words yet) |
+| `hu` | Hungarian (`gladia-4` keeps its letters; no number words yet) |
 </div>
 
 ## What "language-aware" means
