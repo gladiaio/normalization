@@ -56,9 +56,11 @@ DOTTED_ORDINAL_WORDS_AFTER: list[str] = [
     "Etage",
     "Kapitel",
     "Auflage",
+    "Sinfonie",
+    "Symphonie",
 ]
 # Articles, contracted prepositions and the inflected determiners ("eine 2. Chance",
-# "sein 3. Buch", "jede 2. Woche"). A genitive name ("Beethovens 9. Sinfonie") or a bare
+# "sein 3. Buch", "jede 2. Woche"). A genitive name ("Peters 3. Buch") or a bare
 # preposition before the number is not read: a capital after "N." then ends a sentence.
 _DETERMINER_STEMS = (
     "ein",

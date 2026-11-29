@@ -30,7 +30,12 @@ def test_step_is_registered(step) -> None:
         ("3/4 cup", f"{_F34} cup"),
         ("3 / 4 cup", f"{_F34} cup"),
         ("29 3/4", f"29 {_F34}"),
-        ("24/7", fraction_placeholder("24", "7")),
+        ("18/20", fraction_placeholder("18", "20")),
+        # A leading zero or a numerator not below the denominator: a date or a ratio.
+        ("24/7", "24/7"),
+        ("02/05", "02/05"),
+        ("12/03", "12/03"),
+        ("4/4", "4/4"),
         # A date, a longer number, a unit and a chain of slashes stay.
         ("03/05/2024", "03/05/2024"),
         ("2020/2021", "2020/2021"),

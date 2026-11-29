@@ -730,11 +730,12 @@ class ProtectFractionsStep(TextStep):
     3/4), which restore_fractions writes back as '3/4'.
 
     A fraction is two groups of 1 to 3 digits around one slash, with or without spaces,
-    that no letter, other slash or decimal group touches: '3/4', '1/2 kg', '24/7' and
-    the fraction of '29 3/4' are held; a date of three groups ('03/05/2024',
-    '5/5-2020'), a unit
-    ('km/h', 'l/100') and a longer number ('2020/2021') are left to the steps after,
-    which keep their parts apart. A score or a range with a hyphen ('2-1') is not
+    that no letter, other slash or decimal group touches, with no leading zero and a
+    numerator smaller than the denominator: '3/4', '1/2 kg', '18/20' and the fraction
+    of '29 3/4' are held. A day and month or a ratio ('02/05', '12/03', '24/7'), a date
+    of three groups ('03/05/2024', '5/5-2020'), a unit ('km/h', 'l/100') and a longer
+    number ('2020/2021') are left to the steps after, which keep their parts apart. A
+    score or a range with a hyphen ('2-1') is not
     read. Runs after split_vulgar_fractions_from_whole_numbers, which writes '¾' as
     '3/4'. Uses TextStep directly: the placeholder carries both numbers.
     """
@@ -744,6 +745,13 @@ class ProtectFractionsStep(TextStep):
     def __call__(self, text: str, operators: LanguageOperators) -> str:
         def _hold(match: re.Match[str]) -> str:
             if _RE_SLASH_BEFORE.search(match.string[: match.start()]):
+                return match.group(0)
+            numerator, denominator = match.group(1), match.group(2)
+            # A group with a leading zero, or a numerator not below the denominator,
+            # is a date, a time or a ratio ("02/05", "24/7", "12/03"), not a fraction.
+            if numerator.startswith("0") or denominator.startswith("0"):
+                return match.group(0)
+            if int(numerator) >= int(denominator):
                 return match.group(0)
             return fraction_placeholder(match.group(1), match.group(2))
 
