@@ -26,3 +26,21 @@ DANISH_SENTENCE_REPLACEMENTS: dict[str, str] = {
     "til fælles": "tilfælles",
     "til lykke": "tillykke",
 }
+
+# Two-word forms that are also a phrase of their own: "for resten af året" (for the rest
+# of the year), "stadig væk" (still gone), "selv om morgenen" (himself in the morning).
+# Gluing them changes the meaning, so the one-word form is split instead, which loses
+# nothing: "forresten" -> "for resten", "stadigvæk" -> "stadig væk", "selvom" -> "selv om".
+_GLUING_PHRASES = frozenset({"for resten", "stadig væk", "selv om"})
+
+DANISH_SENTENCE_REPLACEMENTS_KEEPING_STANDARD_WORDS: dict[str, str] = {
+    **{
+        phrase: replacement
+        for phrase, replacement in DANISH_SENTENCE_REPLACEMENTS.items()
+        if phrase not in _GLUING_PHRASES
+    },
+    "forresten": "for resten",
+    "stadigvæk": "stadig væk",
+    "selvom": "selv om",
+}
+"""Read by apply_sentence_level_replacements_keeping_standard_words (gladia-4)."""

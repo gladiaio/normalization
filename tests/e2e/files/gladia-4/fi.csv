@@ -2,12 +2,12 @@ input,expected
 kaksi pienempi kuin viisi,2 pienempi kuin 5
 2 < 5,2 pienempi kuin 5
 50 astetta celsius,50 astetta celsius
-Se maksaa €50,se maksaa 50 euros
+Se maksaa €50,se maksaa 50 euroa
 kymmenen euroa,10 euroa
 kolme miljoonaa,3000000
 test@example.com,test at merkki example piste com
 www.example.com,w w w piste example piste com
-x = 5,x yhta kuin 5
+x = 5,x yhtä kuin 5
 192.168.1.1,192 piste 168 piste 1 piste 1
 juu ok,joo okei
 "3,14",3 pilkku 14
@@ -15,3 +15,51 @@ juu ok,joo okei
 "8,75%","8 pilkku 75 prosenttia"
 ping pong,ping pong
 tama on hyva,tama on hyva
+vi,vi
+YLE,yle
+Kaarle XII,kaarle 12
+Kaarle kahdestoista,kaarle 12
+Hyvää päivää,hyvää päivää
+$5,5 dollaria
+5 €,5 euroa
+viisi euroa,5 euroa
+"€ 5,50",5 euroa 50
+1 €,1 euro
+se on hyvä piste,se on hyvä piste
+klo 19.30,klo 19:30
+5.5.2020,5 5 2020
+maa on kaunis,maa on kaunis
+Suomen maa,suomen maa
+et voi tulla,et voi tulla
+et sinä tiedä,et sinä tiedä
+hän toi sen,hän toi sen
+mä oon,minä olen
+sä oot,sinä olet
+mää oon kotona,minä olen kotona
+kaksisataa,200
+viisisataa euroa,500 euroa
+kaksituhatta,2000
+kolmesataaviisikymmentä,350
+kaksituhattakaksikymmentä,2020
+kaksikymmentä viisi,25
+kolmekymmentä kaksi,32
+kahden viikon loma,2 viikon loma
+viiden euron seteli,5 euron seteli
+kahdenkymmenen euron seteli,20 euron seteli
+sadan metrin päässä,100 metrin päässä
+viidellä,5 llä
+kahdessa,2 ssa
+olemme yhdessä,olemme yhdessä
+Satakunta,satakunta
+5 mm sadetta,5 mm sadetta
+sanoin tuota asiaa,sanoin tuota asiaa
+en halua tuota,en halua tuota
+se on tavallaan totta,se on tavallaan totta
+tuota taloa en osta,tuota taloa en osta
+kuka teki tuota,kuka teki tuota
+tavallaan kyllä,tavallaan kyllä
+"ööö, en tiedä",en tiedä
+Nähdään klo 8.,nähdään klo 8:00
+Nähdään klo 8.00.,nähdään klo 8:00
+Nähdään klo 8:00.,nähdään klo 8:00
+Nähdään kello kahdeksan.,nähdään kello 8:00

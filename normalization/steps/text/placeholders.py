@@ -44,6 +44,40 @@ class ProtectEmailSymbolsStep(TextStep):
         return _RE_EMAIL.sub(_replace_email, text)
 
 
+# An address whose domain ends on a letter or digit: a full stop right after it
+# ends the sentence ("write to john@example.com. Thanks").
+_RE_EMAIL_KEEPING_SENTENCE_END = re.compile(
+    r"[a-zA-Z0-9_.+\-]+@[a-zA-Z0-9\-]+(?:\.[a-zA-Z0-9\-]+)+"
+)
+
+
+@register_step
+class ProtectEmailSymbolsKeepingSentenceEndStep(TextStep):
+    """Hold an e-mail address as one token, its @ and dots as placeholders.
+
+    Same placeholders as protect_email_symbols, with two differences:
+
+    - the address cannot end with a dot, so the full stop of the sentence after
+      it stays punctuation ("john@example.com. Thanks" -> "... dot com thanks",
+      where protect_email_symbols writes "... dot com dot thanks");
+    - the address is lower-cased and its placeholders are glued to its parts, so
+      it is one token, which expand_alphanumeric_codes leaves whole
+      ("JOHN.DOE@EXAMPLE.COM" and "john123@example.com" are not spelled out).
+
+    Uses TextStep directly: one match holds two different placeholders.
+    """
+
+    name = "protect_email_symbols_keeping_sentence_end"
+
+    def __call__(self, text: str, operators: LanguageOperators) -> str:
+        def _replace_email(match: re.Match) -> str:
+            email = match.group(0).lower()
+            email = email.replace("@", ProtectPlaceholder.EMAIL_AT.value)
+            return email.replace(".", ProtectPlaceholder.EMAIL_DOT.value)
+
+        return _RE_EMAIL_KEEPING_SENTENCE_END.sub(_replace_email, text)
+
+
 @register_step
 class RestoreEmailAtSymbolWithWordStep(TextStep):
     """Restore XATX placeholder with the language-specific 'at' word.
@@ -263,6 +297,94 @@ class ProtectNumberSeparatorCommasStep(TextStep):
         return text
 
 
+# A comma or a sentence end followed by a space, between two numbers
+# ("July 4, 1976", "in 1984. 19 people").
+_RE_PUNCTUATION_BETWEEN_NUMBERS = re.compile(r"(\d)\s*[,;.!?]\s+(?=\d)")
+# Digit groups chained by one kind of hyphen, slash, colon or apostrophe
+# ("2-3", "05/02/2024", "2:1", "5'10", "555-123-4567").
+_RE_SYMBOL_CHAIN = re.compile(r"(?<!\d)\d+(?:\s*[-\u2013\u2014/:']\s*\d+)+")
+_RE_CHAIN_SEPARATOR = re.compile(r"\s*([-\u2013\u2014/:'])\s*")
+_HYPHENS = "-\u2013\u2014"
+_APOSTROPHE = "'"
+# Lengths of the groups of a hyphenated date: year first (2024-05-02) or last
+# (02-05-2024, 02-05-24).
+_YEAR_DIGITS = 4
+_DAY_MONTH_MAX_DIGITS = 2
+_SHORT_YEAR_DIGITS = 2
+_DATE_GROUPS = 3
+# Groups of a phone number or a code written with hyphens (555-123-4567).
+_MIN_PHONE_GROUPS = 3
+# An area code in parentheses just before a chain: "(619) 981-0181" is one number.
+_RE_AREA_CODE_BEFORE = re.compile(r"\(\d+\)\s*$")
+# Digits of a thousands group (Swiss 1'000).
+_THOUSANDS_GROUP_DIGITS = 3
+
+
+def _is_hyphenated_date(groups: list[str]) -> bool:
+    if len(groups) != _DATE_GROUPS:
+        return False
+    first, middle, last = (len(g) for g in groups)
+    if middle > _DAY_MONTH_MAX_DIGITS:
+        return False
+    if first == _YEAR_DIGITS:
+        return last <= _DAY_MONTH_MAX_DIGITS
+    return first <= _DAY_MONTH_MAX_DIGITS and last in (_SHORT_YEAR_DIGITS, _YEAR_DIGITS)
+
+
+def _is_one_hyphenated_number(groups: list[str]) -> bool:
+    """A phone number or a code written with hyphens, not a range or a date."""
+    if len(groups) >= _MIN_PHONE_GROUPS:
+        return not _is_hyphenated_date(groups)
+    return False
+
+
+@register_step
+class ProtectNumberSeparatorsKeepingNumbersApartStep(TextStep):
+    """Keep two numbers apart when a separator stands between them.
+
+    A comma or a sentence end followed by a space ("July 4, 1976", "1984. 19"),
+    a hyphen or dash ("2-3 days", "2024-05-02"), a slash ("3/4", "05/02/2024"),
+    a colon ("2:1"; a time such as "10:30" is protected before) and an apostrophe
+    ("5'10") are replaced by the list marker, which the digit collapse never
+    crosses and which is restored as a space at the end. Between the groups of a
+    hyphen, slash, colon or apostrophe chain the marker is glued to the next group
+    ("2 ¶1"), which tells fix_one_word_in_numeric_contexts_across_number_separators
+    that the two sides were digits.
+
+    A number written with hyphens that is a phone number or a code (three groups
+    or more that are not a date, or two groups after an area code in parentheses,
+    "(619) 981-0181"), and a
+    number written with an apostrophe between thousands (1'000), are joined here:
+    their separator is removed.
+
+    Uses TextStep directly: one pass handles several separators, and what a hyphen
+    becomes depends on the whole chain of groups.
+    """
+
+    name = "protect_number_separators_keeping_numbers_apart"
+
+    def __call__(self, text: str, operators: LanguageOperators) -> str:
+        marker = ProtectPlaceholder.NUMBER_LIST_COMMA.value
+        text = _RE_PUNCTUATION_BETWEEN_NUMBERS.sub(rf"\1 {marker} ", text)
+
+        def _mark_chain(match: re.Match) -> str:
+            chain = match.group(0)
+            separators = set(_RE_CHAIN_SEPARATOR.findall(chain))
+            groups = _RE_CHAIN_SEPARATOR.split(chain)[::2]
+            if separators <= set(_HYPHENS) and (
+                _is_one_hyphenated_number(groups)
+                or _RE_AREA_CODE_BEFORE.search(match.string[: match.start()])
+            ):
+                return "".join(groups)
+            if separators == {_APOSTROPHE} and all(
+                len(g) == _THOUSANDS_GROUP_DIGITS for g in groups[1:]
+            ):
+                return "".join(groups)
+            return f" {marker}".join(groups)
+
+        return _RE_SYMBOL_CHAIN.sub(_mark_chain, text)
+
+
 @register_step
 class RemoveNumberSeparatorMarkersStep(TextStep):
     """Strip ¤ markers from the text.
@@ -311,6 +433,41 @@ class ProtectDecimalSeparatorStep(ProtectStep):
     def _pattern(self, operators: LanguageOperators) -> re.Pattern:
         safe_separator = re.escape(operators.config.decimal_separator)
         return re.compile(rf"(\d+){safe_separator}(\d+)")
+
+
+# The two characters a number is written with as a decimal separator.
+_DECIMAL_SEPARATOR_CHARACTERS = (".", ",")
+
+
+@register_step
+class ProtectDecimalSeparatorInEitherConventionStep(ProtectDecimalSeparatorStep):
+    """Protect the decimal separator, and the other separator before one or two digits.
+
+    Same as protect_decimal_separator, which protects the language's own decimal
+    separator between any two digit groups. The other separator ("." when the
+    language writes ",", and the reverse) is protected too when one or two digits
+    follow it and the number goes no further ("3.5 Prozent" in German): such a
+    group cannot be a thousands group, and it would otherwise be read as two
+    numbers. Numbers with more groups ("1.2.3", "192.168.1.1") and a number glued
+    to a letter ("v1.5") are left alone, and so is one followed by a dot, a day
+    and a month ("am 3.5." in German). A clock time ("12.30 Uhr") is held
+    before this step runs. This is the rule of the open fix for #53 (PR #62),
+    which changes protect_decimal_separator itself; gladia-4 takes it under this
+    name so that gladia-3 does not change.
+    """
+
+    name = "protect_decimal_separator_in_either_convention"
+
+    def __call__(self, text: str, operators: LanguageOperators) -> str:
+        text = super().__call__(text, operators)
+        decimal_separator = operators.config.decimal_separator
+        if decimal_separator not in _DECIMAL_SEPARATOR_CHARACTERS:
+            return text
+        (other,) = set(_DECIMAL_SEPARATOR_CHARACTERS) - {decimal_separator}
+        other_decimal = re.compile(
+            rf"(?<![\w.,])(\d+){re.escape(other)}(\d{{1,2}})(?![\d.]|,\d)"
+        )
+        return other_decimal.sub(rf"\1{self.placeholder.value}\2", text)
 
 
 @register_step
