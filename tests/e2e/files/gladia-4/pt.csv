@@ -1,21 +1,21 @@
 input,expected
 eh entao sim,entao sim
-ah mm sim,sim
+ah mm sim,ah sim
 claro estou,claro estou
 esta tudo bem,esta tudo bem
 e pronto foi assim,e pronto foi assim
 portanto nao,portanto nao
 pra trabalhar,para trabalhar
 Se vou ser chamada pra trabalhar,se vou ser chamada para trabalhar
-emails,email
-e-mails,email
-envie-me,enviame
+emails,emails
+e-mails,emails
+envie-me,envie me
 enviame,enviame
-diga-me,digame
-diga me,digame
-fale me,faleme
-controles,controlos
-equipe,equipa
+diga-me,diga me
+diga me,diga me
+fale me,fale me
+controles,controles
+equipe,equipe
 vinte e tres,23
 cem euros,100 euros
 25 mil euros,25000 euros
@@ -51,3 +51,48 @@ Pedro I,pedro 1º
 EU VI O FILME,eu vi o filme
 vitamina C,vitamina c
 João sexto,joao 6º
+25 °C,25 graus celsius
+cinco mais cinco,5 mais 5
+um copo d'água,um copo d agua
+"R$ 3,50",3 reais 50
+R$100,100 reais
+cem reais,100 reais
+"€ 3,50",3 euros 50
+R$ 1,1 real
+chegou ao ponto,chegou ao ponto
+às três e meia,as 3:30
+às 15h45,as 15:45
+24.12.2023,24 12 2023
+acabou.Depois saiu,acabou depois saiu
+Chego às oito.,chego as 8:00
+Chego às 8h.,chego as 8:00
+Chego às 8:00.,chego as 8:00
+Chego às 8.00.,chego as 8:00
+Chego às 8h00.,chego as 8:00
+Almoço ao meio-dia.,almoco ao 12:00
+Almoço ao 12:00.,almoco ao 12:00
+aberto das 9h às 17h,aberto das 9:00 as 17:00
+aberto das 9:00 às 17:00,aberto das 9:00 as 17:00
+às 3 uma pessoa chegou,as 3:00 uma pessoa chegou
+Às 3:00 uma pessoa chegou.,as 3:00 uma pessoa chegou
+disse-me que sim,disse me que sim
+disse me que sim,disse me que sim
+dá-me isso,da me isso
+vende-se casa,vende se casa
+chama-se João,chama se joao
+dar-te-ei,dar te ei
+bem-me-quer,bem me quer
+Marta-me disse,marta me disse
+pai e mãe e mail,pai e mae e mail
+ele e Mail,ele e mail
+recebi os emails,recebi os emails
+recebi os e-mails,recebi os emails
+mande um e-mail,mande um email
+as equipes técnicas,as equipas tecnicas
+a equipe,a equipa
+eu quero que tu controles isso,eu quero que tu controles isso
+que ele controle a situação,que ele controle a situacao
+o controle remoto,o controlo remoto
+os controles remotos,os controlos remotos
+trabalho em equipe,trabalho em equipa
+está fora de controle,esta fora de controlo

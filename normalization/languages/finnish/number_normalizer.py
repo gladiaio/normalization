@@ -224,11 +224,118 @@ def _hundred_multiplier(word: str) -> int | None:
     return _get(_ONES_2_9, word)
 
 
-class FinnishNumberNormalizer:
-    """Convert Finnish spelled-out numbers to digits."""
+# Read with read_compound_numbers only (gladia-4).
+# The genitive of each part of a number, written as its nominative so the parser reads
+# it: "kahden" (of two), "kahdenkymmenen" (of twenty), "sadan", "tuhannen". "kymmenen",
+# "sadan" and "tuhannen" after a multiplier are "kymmentä", "sataa", "tuhatta".
+_GENITIVE_TO_NOMINATIVE: dict[str, str] = {
+    "yhden": "yksi",
+    "kahden": "kaksi",
+    "kolmen": "kolme",
+    "neljän": "neljä",
+    "neljan": "nelja",
+    "viiden": "viisi",
+    "kuuden": "kuusi",
+    "sadan": "sata",
+    "tuhannen": "tuhat",
+}
+_AFTER_MULTIPLIER: dict[str, str] = {
+    "kymmenen": _KYMENTTA,
+    "sata": "sataa",
+    "tuhat": "tuhatta",
+}
+_TOISTA = "toista"
+# The parts a number written as one word is made of ("kaksisataa", "kahdenkymmenen").
+_GLUED_PARTS: frozenset[str] = frozenset(
+    {
+        *_ONES_1_9,
+        *_GENITIVE_TO_NOMINATIVE,
+        "kymmenen",
+        _KYMENTTA,
+        _KYMENTTA_ASCII,
+        _TOISTA,
+        "sata",
+        "sataa",
+        "tuhat",
+        "tuhatta",
+    }
+)
+# A number in another case: its stem, then the case ending, written apart as after a
+# digit ("viidellä" → "5 llä", as "5:llä"). Not "yhde-": "yhdessä" is "together".
+_CASE_STEMS: dict[str, int] = {
+    "kahde": 2,
+    "kolme": 3,
+    "neljä": 4,
+    "nelja": 4,
+    "viide": 5,
+    "kuude": 6,
+    "seitsemä": 7,
+    "seitsema": 7,
+    "kahdeksa": 8,
+    "yhdeksä": 9,
+    "yhdeksa": 9,
+    "kymmene": 10,
+    "sada": 100,
+    "tuhanne": 1000,
+}
+_CASE_ENDINGS = ("llä", "lla", "ssä", "ssa", "stä", "sta", "lle", "ltä", "lta")
+_RE_CASE_FORM = re.compile(
+    rf"^({'|'.join(sorted(_CASE_STEMS, key=lambda s: len(s), reverse=True))})"
+    rf"({'|'.join(_CASE_ENDINGS)})$"
+)
 
-    def __init__(self, currency_symbol_to_word: dict[str, str] | None = None) -> None:
+
+def _split_into_parts(word: str) -> list[str] | None:
+    """Split a lowercase word into the fewest number parts it is made of, or None."""
+    # best[k]: the fewest parts word[:k] splits into.
+    best: list[list[str] | None] = [None] * (len(word) + 1)
+    best[0] = []
+    for end in range(1, len(word) + 1):
+        for start in range(end):
+            head = best[start]
+            if head is None or word[start:end] not in _GLUED_PARTS:
+                continue
+            candidate = [*head, word[start:end]]
+            current = best[end]
+            if current is None or len(candidate) < len(current):
+                best[end] = candidate
+    return best[len(word)]
+
+
+def _as_nominative(parts: list[str]) -> list[str]:
+    """Write genitive parts as nominative ones and join a unit to its "toista"."""
+    out: list[str] = []
+    for part in parts:
+        part = _GENITIVE_TO_NOMINATIVE.get(part, part)
+        after_multiplier = bool(out) and _get(_ONES_1_9, out[-1]) is not None
+        if after_multiplier and part in _AFTER_MULTIPLIER:
+            part = _AFTER_MULTIPLIER[part]
+        if part == _TOISTA and after_multiplier:
+            out[-1] += part
+            continue
+        out.append(part)
+    return out
+
+
+class FinnishNumberNormalizer:
+    """Convert Finnish spelled-out numbers to digits.
+
+    ``read_compound_numbers`` also reads the numbers gladia-3 leaves as words:
+    hundreds and thousands written as one word ("kaksisataa" → 200, "kaksituhatta" →
+    2000), the genitive ("kahden viikon" → "2 viikon", "kahdenkymmenen" → 20) and the
+    other cases of 2 to 1000, written as after a digit ("viidellä" → "5 llä", as
+    "5:llä"). Off by default: the gladia-3 preset reads them as words, and a published
+    preset keeps its output.
+    """
+
+    def __init__(
+        self,
+        currency_symbol_to_word: dict[str, str] | None = None,
+        *,
+        read_compound_numbers: bool = False,
+    ) -> None:
         self._currency_symbol_to_word = currency_symbol_to_word
+        self._read_compound_numbers = read_compound_numbers
         self._currency_plural_fixes = _currency_plural_fix_patterns(
             currency_symbol_to_word,
         )
@@ -239,6 +346,8 @@ class FinnishNumberNormalizer:
         text = _normalize_currency_symbols(text, self._currency_symbol_to_word)
         text = _normalize_mixed_numbers(text)
         words = text.split()
+        if self._read_compound_numbers:
+            words = [part for word in words for part in self._split_compound(word)]
         out: list[str] = []
         i = 0
         n = len(words)
@@ -254,6 +363,23 @@ class FinnishNumberNormalizer:
         text = " ".join(out)
         text = _apply_currency_plural_fixes(text, self._currency_plural_fixes)
         return text
+
+    def _split_compound(self, word: str) -> list[str]:
+        """Split a number written as one word or inflected into words the parser reads:
+        "kolmesataaviisikymmentä" → "kolme", "sataa", "viisi", "kymmentä"; "kahden" →
+        "kaksi"; "viidellä" → "5", "llä". Any other word is returned whole."""
+        fw = _fold(word)
+        case_form = _RE_CASE_FORM.match(fw)
+        if case_form:
+            return [str(_CASE_STEMS[case_form.group(1)]), case_form.group(2)]
+        parts = _split_into_parts(fw)
+        if parts is None or (len(parts) < 2 and fw not in _GENITIVE_TO_NOMINATIVE):
+            return [word]
+        parts = _as_nominative(parts)
+        parsed = self._parse_number(parts, 0, len(parts))
+        if parsed is None or parsed[0] != len(parts):
+            return [word]
+        return parts
 
     def _parse_number(self, words: list[str], i: int, n: int) -> tuple[int, int] | None:
         if i >= n:
@@ -410,6 +536,14 @@ class FinnishNumberNormalizer:
             return True
         return False
 
+    def _multiplies_next(self, words: list[str], j: int, n: int) -> bool:
+        """With read_compound_numbers, whether words[j] is "kymmentä", "sata" or
+        "sataa", so the unit before it starts a new number ("tuhatta" multiplies the
+        whole: "kaksikymmentä viisi tuhatta" = 25000)."""
+        if not self._read_compound_numbers or j >= n:
+            return False
+        return _fold(words[j]) in (_KYMENTTA, _KYMENTTA_ASCII, "sata", "sataa")
+
     def _parse_ones_1_9(
         self, words: list[str], i: int, n: int
     ) -> tuple[int, int] | None:
@@ -442,6 +576,9 @@ class FinnishNumberNormalizer:
                     base = tens_m * 10
                     j = i + 2
                     ones = self._parse_ones_1_9(words, j, n)
+                    if ones is not None and self._multiplies_next(words, ones[0], n):
+                        # "viisi kymmentä kuusi kymmentä": 50, then 60, not 56.
+                        ones = None
                     if ones is not None:
                         je, ov = ones
                         return je, base + ov
