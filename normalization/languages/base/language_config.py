@@ -274,6 +274,21 @@ class LanguageConfig:
     (negative: take away): en {"half past": 30, "quarter to": -15}, de {"halb": -30}
     ("halb zehn" -> "9:30"). A one-word phrase is read after a clock time word only
     ("um halb zehn"). Read by convert_clock_times (gladia-4)."""
+    clock_time_prepositions_added: list[str] | None = None
+    """More prepositions read like ``clock_time_prepositions`` (nl 'rond'). Read by
+    convert_clock_times_with_added_cues (gladia-5) only. None = none."""
+    clock_full_hour_cues_added: list[str] | None = None
+    """More cues read like ``clock_full_hour_cues`` (es 'hacia las', it 'verso le', pt
+    'por volta das'). Read by convert_clock_times_with_added_cues (gladia-5) only.
+    None = none."""
+    clock_dotted_time_prepositions: list[str] | None = None
+    """Prepositions after which a dotted 'H.MM' is a clock time unless an amount or a
+    measure follows (nl 'om', de 'um'). Read by convert_clock_times_with_added_cues
+    (gladia-5). None = a dotted time needs a word that only marks a clock time."""
+    measure_words: list[str] | None = None
+    """Units written after a number ('meter', 'kilo'): a dotted number before one is a
+    measure, not a clock time. Read by convert_clock_times_with_added_cues (gladia-5).
+    None = only the unit symbols."""
     am_word: str | None = None
     """Canonical AM time designator (e.g. "am" for English).
     Used by am/pm time formatting steps. None = am/pm steps are skipped."""

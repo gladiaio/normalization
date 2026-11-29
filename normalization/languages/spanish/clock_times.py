@@ -24,3 +24,6 @@ CLOCK_MINUTES_AFTER_HOUR: dict[str, int] = {
 CLOCK_RANGE_STARTS: list[str] = ["de las", "de la", "de", "entre las", "entre"]
 # Words between the two hours of a range, as typed.
 CLOCK_RANGE_ENDS: list[str] = ["a las", "a la", "a", "y las", "y"]
+
+# gladia-5 (convert_clock_times_with_added_cues): "hacia las 8" is a whole hour.
+CLOCK_FULL_HOUR_CUES_ADDED: list[str] = ["hacia las", "hacia la"]

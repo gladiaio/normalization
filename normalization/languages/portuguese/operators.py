@@ -4,6 +4,7 @@ from normalization.languages.base import LanguageConfig, LanguageOperators
 from normalization.languages.portuguese.clitics import merge_hyphenated_clitics
 from normalization.languages.portuguese.clock_times import (
     CLOCK_FULL_HOUR_CUES,
+    CLOCK_FULL_HOUR_CUES_ADDED,
     CLOCK_HOUR_NUMBERS,
     CLOCK_HOUR_WORDS,
     CLOCK_MINUTES_AFTER_HOUR,
@@ -66,6 +67,7 @@ PORTUGUESE_CONFIG = LanguageConfig(
     clock_range_ends=CLOCK_RANGE_ENDS,
     clock_time_words_before=CLOCK_TIME_WORDS_BEFORE,
     clock_time_prepositions=CLOCK_TIME_PREPOSITIONS,
+    clock_full_hour_cues_added=CLOCK_FULL_HOUR_CUES_ADDED,
     clock_full_hour_cues=CLOCK_FULL_HOUR_CUES,
     clock_time_words_after=CLOCK_TIME_WORDS_AFTER,
     clock_hour_words=CLOCK_HOUR_WORDS,

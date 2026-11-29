@@ -54,7 +54,10 @@ stages:
     # Writes the other clock times with the time colon: "12.30 Uhr", "14h30",
     # "huit heures et quart", "half past three". Before every number step, so a
     # dotted time is not read as a decimal, a date or a version.
-    - convert_clock_times
+    # gladia-5: also a dotted time after a time preposition unless a measure follows (nl
+    # "om 11.35" -> "om 11:35"; "um 2.50 Meter" stays), and more cues (nl "rond 12 uur",
+    # es "hacia las 8").
+    - convert_clock_times_with_added_cues
     - protect_unit_decimal
     # gladia-5: the spellings of one unit meet (da "km/h" -> "km/t"; no, sv "km/t" -> "km/h").
     - fold_unit_abbreviation_variants

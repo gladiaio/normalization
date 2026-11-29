@@ -22,3 +22,26 @@ CLOCK_MINUTES_AFTER_HOUR: dict[str, int] = {
 CLOCK_RANGE_STARTS: list[str] = ["de", "entre"]
 # Words between the two hours of a range, as typed.
 CLOCK_RANGE_ENDS: list[str] = ["à", "a", "et"]
+
+# gladia-5 (convert_clock_times_with_added_cues): a dotted "H.MM" after "à", "vers", "dès"
+# is a clock time unless a measure follows ("à 2.50 mètres").
+CLOCK_DOTTED_TIME_PREPOSITIONS: list[str] = ["à", "vers", "dès"]
+MEASURE_WORDS: list[str] = [
+    "mètre",
+    "mètres",
+    "kilomètre",
+    "kilomètres",
+    "centimètre",
+    "centimètres",
+    "kilo",
+    "kilos",
+    "gramme",
+    "grammes",
+    "litre",
+    "litres",
+    "degré",
+    "degrés",
+    "secondes",
+    "minutes",
+    "points",
+]
