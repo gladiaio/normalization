@@ -237,6 +237,11 @@ class LanguageConfig:
     clock_range_ends: list[str] | None = None
     """Words between the two hours of a range, as typed (fr ["à", "et"], de ["bis"]).
     Read by convert_clock_times (gladia-4)."""
+    clock_minutes_joiners: list[str] | None = None
+    """Words said between the hour and its minutes after a clock time word or a
+    preposition, as typed (ro ["și"]): "la opt și treizeci" -> "la 8:30", like "la opt
+    treizeci". Minutes of 1-9 only after a clock time word ("la ora opt și trei").
+    Read by convert_clock_times (gladia-4)."""
     clock_hour_numbers: dict[str, int] | None = None
     """Words read as an hour in a clock time only (es {"una": 1}: "a la una"). Read
     by convert_clock_times (gladia-4)."""
@@ -356,3 +361,8 @@ class LanguageConfig:
     """Forms of ``currency_words`` that are also ordinary words (en 'real', 'won'; fr
     'livre', 'franc'): written for a symbol or code, but left as they are when spelled
     ('the 3 real problems', 'un livre'). None = every form is read as money."""
+    standard_words_matching_folded_keys: frozenset[str] | None = None
+    """Standard words that a key of the word table spells once folded (sv 'sant', the
+    folded 'sånt'; 'nat', the folded 'nät'). Folded, the text cannot tell them apart,
+    so apply_folded_word_replacements_keeping_standard_words leaves those keys out.
+    None = no key is left out."""

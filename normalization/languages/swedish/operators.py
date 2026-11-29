@@ -165,6 +165,8 @@ SWEDISH_CONFIG = LanguageConfig(
     # å, ä and ö are letters of the Swedish alphabet: 'höra' is not 'hora'.
     kept_letters="åäö",
     joined_hyphen_prefixes=["e"],
+    # "sånt" and "nåt" fold to "sant" (true) and "nat" (the folded "nät", net).
+    standard_words_matching_folded_keys=frozenset({"sant", "nat"}),
 )
 
 # The spoken "dom" (de, dem) is also the noun "dom" (verdict). Read by
