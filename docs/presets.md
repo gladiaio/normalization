@@ -7,7 +7,7 @@ A preset declares which steps run in each stage and in what order.
 | Name | Package path | What it adds |
 | --- | --- | --- |
 | `gladia-3` | `normalization/presets/gladia-3.yaml` | The preset behind Gladia's published WER figures |
-| `gladia-4` | `normalization/presets/gladia-4.yaml` | `gladia-3`, plus digit and spelled ordinals normalized to the same form (`premier` and `1re` → `1er`), separate numbers kept apart (`July 4, 1976` → `july 4 1976`), words in capitals and Roman numerals read as words and numbers (`NASA` → `nasa`, `Louis XIV` → `louis 14`), English contractions, word tables, signs, `and` and amounts of one read as said (`it's been` → `it has been`, `Main St.` → `main street`, `five and six` → `5 and 6`, `one dollar` → `1 dollar`), symbols, apostrophes and Unicode forms read the same in every spelling (`20 °C` → `20 degres celsius`, `Ankara'da` → `ankarada`), the letters of each language kept (`schön` ≠ `schon`), hyphenated compounds closed (`e-mail` → `email`), amounts of money written in one form (`15 €`, `€15`, `15 EUR` and `quinze euros` → `15 euros`), clock times written one way (`12.30 Uhr`, `14h30`, `half past three` → `H:MM`), dotted dates and abbreviations read without a dot word and e-mail addresses kept whole, Dutch letters, standard words and short forms kept apart (`vitamine K`, `u`, `foto's`) |
+| `gladia-4` | `normalization/presets/gladia-4.yaml` | `gladia-3`, plus digit and spelled ordinals normalized to the same form (`premier` and `1re` → `1er`), separate numbers kept apart (`July 4, 1976` → `july 4 1976`), words in capitals and Roman numerals read as words and numbers (`NASA` → `nasa`, `Louis XIV` → `louis 14`), English contractions, word tables, signs, `and` and amounts of one read as said (`it's been` → `it has been`, `Main St.` → `main street`, `five and six` → `5 and 6`, `one dollar` → `1 dollar`), symbols, apostrophes and Unicode forms read the same in every spelling (`20 °C` → `20 degres celsius`, `Ankara'da` → `ankarada`), the letters of each language kept (`schön` ≠ `schon`), hyphenated compounds closed (`e-mail` → `email`), amounts of money written in one form (`15 €`, `€15`, `15 EUR` and `quinze euros` → `15 euros`), clock times written one way (`12.30 Uhr`, `14h30`, `half past three` → `H:MM`), dotted dates and abbreviations read without a dot word and e-mail addresses kept whole, Dutch letters, standard words and short forms kept apart (`vitamine K`, `u`, `foto's`), Spanish abbreviations and spelled numbers read in more cases, Danish, Swedish, Norwegian and Finnish standard words kept and compound numbers read (`jeg vil ha det`, `nitten hundrede og halvfems` → `1990`), Arabic numbers read with the words around them, only hesitation sounds removed as fillers (`euhhh`, `øh`), never a word (`bueno`, `halt`, `yeah`), German, French, Italian, Portuguese and Romanian standard words kept and numbers read in context (`eines`, `Monsieur` → `monsieur`, `l'otto marzo` → `l 8 marzo`, `la opt și treizeci` → `la 8:30`), regional language codes read as their language (`en-US` → `en`), and replacement tables matched in the spelling of the text (`etc.` → `etcetera`) |
 
 ```python
 load_pipeline("gladia-3", language="en")
@@ -24,7 +24,7 @@ load_pipeline("gladia-3", language="en")
 | English | unchanged (`1st`) | `first`, `1st` → `1st` |
 | Swedish | `1:a`, `2:a`, then `3:e`, … (`:a` after 1 and 2 but not 11 and 12) | `första`, `1:a` → `1:a`; `tredje`, `3:e`, `3:a` → `3:e` |
 | Dutch | `1e` | `eerste`, `1ste`, `1e` → `1e` |
-| Spanish, Italian, Portuguese | `1º` (masculine and feminine) | `primero`, `primera`, `1º`, `1.º`, `1ª` → `1º` |
+| Spanish, Italian, Portuguese | `1º` (masculine and feminine) | `primero`, `primera`, `1º`, `1.º`, `1ª` → `1º`; `vigésimo primero`, `vigesimoprimera`, `21.º` → `21º` |
 
 An ordinal is never a bare number, so it is not glued to a number next to it: da `den 1. 2 maj` gives `den 1. 2 maj` and en `the first 2 May` gives `the 1st 2 may` (`gladia-3`: `den 12 maj`, `the 12 may`). In English this also changes `eleventh 2000 and twelve` from `112012` to `11th 2012`.
 
@@ -40,7 +40,8 @@ An ordinal is never a bare number, so it is not glued to a number next to it: da
 | nl | `de 1ste mei` | `de 1 is het e mei` | `de 1e mei` |
 | es | `el 1.º de mayo` | `el 1 o de mayo` | `el 1º de mayo` |
 
-Words that are also something else stay words: sv `andra` and no `andre` (also "other"), fr `seconde`, es `segundo` and `cuarto`, it `secondo` and `prima`, pt `segundo` and `segunda`, de `Erstens`. A number followed by a period is read as an ordinal in Danish, Norwegian and German only when another word follows it (`am 1. Mai`), not at the end of the text (`Ich habe 3.` → `ich habe 3`). 
+Words that are also something else stay words: sv `andra` and no `andre` (also "other"), fr `seconde`, es `segundo` and `cuarto`, it `secondo` and `prima`, pt `segundo` and `segunda`, de `Erstens`. A number followed by a period is read as an ordinal in Danish, Norwegian and German only when another word follows it (`am 1. Mai`), not at the end of the text (`Ich habe 3.` → `ich habe 3`).
+
 #### Separate numbers stay apart
 
 `gladia-3` removes every space between two digit groups, so two numbers that stand next to each other become one number that nobody said. `gladia-4` joins digit groups only when they make one number:
@@ -189,7 +190,7 @@ A hyphen between two letters is still a space (`well-known` and `well known` mee
 | fr | `le week-end` | `le week end` | `le weekend` |
 | de | `Kund*innen` | `kund innen` | `kundinnen` |
 
-### Amounts of money
+#### Amounts of money
 
 `gladia-4` writes an amount of money in one form, whichever way it is written or said:
 
@@ -216,13 +217,13 @@ A hyphen between two letters is still a space (`well-known` and `well known` mee
 
 One canonical form per clock time in every language: `H:MM`, the hour without a leading zero and the minutes on two digits. A whole hour keeps its `:00` (`8:00`), as `gladia-3` writes `ten o'clock` → `10:00`; a word written after the time goes (de `12:30 Uhr` → `12:30`, nl `uur`, es `h`), so every written form of one time meets.
 
-- A whole hour after a clock time word or a preposition is one time whatever its form: with an hour word (fr `à 8 heures`, `à 8h`, `à huit heures`; de `um 8 Uhr`, `um acht Uhr`; nl `om 8 uur`; en `at eight o'clock`), with `.00` (`um 8.00`), as `8:00`, or alone after a word that only marks a clock time (es `a las ocho`, `a la una`; it `alle otto`, `all'una`; pt `às oito`; da `klokken otte`; sv `klockan åtta`; no `klokka åtte`; fi `klo 8`) → `8:00`. Without a preposition an hour word stays as typed (`pendant 8 heures`, `8 Stunden`, `8 Uhr morgens`). `en at eight`, with no hour word, is not read.
-- A range of hours reads both ends: after a word that opens it (fr `de`, `entre`; de `von`, `zwischen`; nl `van`; es `de`, `de las`; it `dalle`; pt `das`; en `from`, `between`; da, no `fra`; sv `från`) and before a word that closes it (`à`, `bis`, `tot`, `a`, `alle`, `às`, `to`, `til`, `till`), `de 9h à 17h` → `de 9:00 a 17:00`, `von 9 bis 17 Uhr` → `von 9:00 bis 17:00`. With no hour word, minutes or word after it, only at the end of a sentence and when it wraps round the clock or ends on an afternoon hour (`from 9 to 5`, `fra 9 til 17`): `de 3 à 4 ans`, `from 1 to 10` stay numbers.
+- A whole hour after a clock time word or a preposition is one time whatever its form: with an hour word (fr `à 8 heures`, `à 8h`, `à huit heures`; de `um 8 Uhr`, `um acht Uhr`; nl `om 8 uur`; en `at eight o'clock`), with `.00` (`um 8.00`), as `8:00`, or alone after a word that only marks a clock time (es `a las ocho`, `a la una`; it `alle otto`, `all'una`; pt `às oito`; da `klokken otte`; sv `klockan åtta`; no `klokka åtte`; fi `klo 8`; ro `la ora opt`) → `8:00`. A bare hour after a preposition is not read: fr `à huit`, en `at eight`, ro `la opt` stay numbers, as `la` also comes before counts, scores and house numbers (`am ajuns la 3`, `locuiesc la 8`). In Romanian the quantities said like a time stay numbers (`la opt zece oameni`, `la 8.30 lei`, `a crescut la trei și jumătate`). Without a preposition an hour word stays as typed (`pendant 8 heures`, `8 Stunden`, `8 Uhr morgens`). `en at eight`, with no hour word, is not read.
+- A range of hours reads both ends: after a word that opens it (fr `de`, `entre`; de `von`, `zwischen`; nl `van`; es `de`, `de las`; it `dalle`; pt `das`; en `from`, `between`; da, no `fra`; sv `från`; ro `de la`, `între`) and before a word that closes it (`à`, `bis`, `tot`, `a`, `alle`, `às`, `to`, `til`, `till`; ro `la`, `și`), `de 9h à 17h` → `de 9:00 a 17:00`, `von 9 bis 17 Uhr` → `von 9:00 bis 17:00`, ro `de la 8 la 16` → `de la 8:00 la 16:00`. With no hour word, minutes or word after it, only at the end of a sentence and when it wraps round the clock or ends on an afternoon hour (`from 9 to 5`, `fra 9 til 17`), or said with a word that only marks a clock time (ro `de la ora 9 la ora 12`): `de 3 à 4 ans`, `from 1 to 10`, ro `de la 1 la 10` stay numbers, both ends.
 - Named hours after a preposition are whole hours: fr `midi`, `minuit`; en `noon`, `midnight`; de `Mitternacht`; nl `middernacht`; es `mediodía`, `medianoche`; it `mezzogiorno`, `mezzanotte`; pt `meio-dia`, `meia-noite` → `12:00`, `0:00` (`à midi et demi` → `à 12:30`). Elsewhere they stay words (`le Midi`). es, it `una`, pt `uma`, fr `une` are the hour 1 only right after a clock time word (`a la una`), never an article after a time (`às 3 uma pessoa` → `as 3:00 uma pessoa`).
 
-- An hour of 0-23 and two-digit minutes joined by a dot are a time next to a word that marks a clock time (de `Uhr`; nl `uur`; da `kl.`, `klokken`; sv `klockan`; no `klokka`; fi `klo`; it `alle`; es `las`, `h`; pt `às`), unless an amount follows (`klokken 5.25 procent`). A preposition that also comes before amounts and years (de `um`, `bis`; nl `om`; fr `à`; en `at`) does not make a dotted number a time (`um 2.50 Meter`). Elsewhere a dot before one or two digits that end the number is a decimal in every language (`3.5 Prozent` → `3 komma 5 prozent`, see #53).
+- An hour of 0-23 and two-digit minutes joined by a dot are a time next to a word that marks a clock time (de `Uhr`; nl `uur`; da `kl.`, `klokken`; sv `klockan`; no `klokka`; fi `klo`; it `alle`; es `las`, `h`; pt `às`; ro `ora`, and `la`, as Romanian writes its decimals with a comma: `la 8.30` → `la 8:30`), unless an amount follows (`klokken 5.25 procent`). A preposition that also comes before amounts and years (de `um`, `bis`; nl `om`; fr `à`; en `at`) does not make a dotted number a time (`um 2.50 Meter`). Elsewhere a dot before one or two digits that end the number is a decimal in every language (`3.5 Prozent` → `3 komma 5 prozent`, see #53).
 - An hour and minutes around an hour word are a time, digits or words (`14h30`, `14 heures 30`, `quatorze heures trente` → `14:30`; nl `14u30` → `14:30`; de `zwölf Uhr dreißig` → `12:30`).
-- Spoken minutes with a fixed meaning are read: after the hour, next to a clock time word or an hour word (fr `et quart`, `et demie`, `moins le quart`; es `y media`, `y cuarto`, `menos cuarto`; it `e mezza`, `e un quarto`, `meno un quarto`; pt `e meia`, `e um quarto`); before the hour (en `half past`, `quarter past`, `quarter to`; de `viertel nach`, `viertel vor`; nl `kwart over`, `kwart voor`; da, no, sv `kvart over`/`över`, `kvart i`/`på`), and `halb`, `half`, `halv` after a clock time word only (`um halb zehn` → `um 9:30`). An hour and minutes said as words after a clock time word are a time (da `klokken nitten tredive` → `klokken 19:30`); after a preposition, a clock hour of 1-12 only, so a year said in two pairs stays a year (en `at eight thirty` → `at 8:30`, de `ab zwanzig fünfundzwanzig` → `ab 2025`), and en `five o clock` → `5:00`.
+- Spoken minutes with a fixed meaning are read: after the hour, next to a clock time word or an hour word (fr `et quart`, `et demie`, `moins le quart`; es `y media`, `y cuarto`, `menos cuarto`; it `e mezza`, `e un quarto`, `meno un quarto`; pt `e meia`, `e um quarto`; ro `și jumătate`, `și un sfert`, `fără un sfert`, `fără zece`); before the hour (en `half past`, `quarter past`, `quarter to`; de `viertel nach`, `viertel vor`; nl `kwart over`, `kwart voor`; da, no, sv `kvart over`/`över`, `kvart i`/`på`), and `halb`, `half`, `halv` after a clock time word only (`um halb zehn` → `um 9:30`). An hour and minutes said as words after a clock time word are a time (da `klokken nitten tredive` → `klokken 19:30`); after a preposition, a clock hour of 1-12 only, so a year said in two pairs stays a year (en `at eight thirty` → `at 8:30`, de `ab zwanzig fünfundzwanzig` → `ab 2025`), and en `five o clock` → `5:00`. Minutes of up to three words are read (es `las nueve cuarenta y cinco` → `las 9:45`), and in Romanian with `și` between hour and minutes, digits too (`la opt și treizeci`, `la 7 și 15` → `la 8:30`, `la 7:15`); minutes of 1-9 that way only after `ora` (`la ora opt și trei` → `la ora 8:03`, `la trei și patru` stays a count).
 - A number before `am`/`pm` is a time only with an hour of 1-12 and minutes of 00-59 (`in 2020 am I right` keeps its year).
 - Three dotted digit groups that form a valid date (`D.M.YYYY`, `DD.MM.YY`) are a date, kept apart like `24/12/2023`; five or more dotted groups of two digits are a phone number, joined like `06 12 34 56 78`. The dot word is written in domains, file names, IP addresses and versions only: a dotted abbreviation loses its dots (`a.k.a.`, `t.ex.`, `G.m.b.H.`), and two words joined by a dot are a sentence end unless the second is a domain ending or a file extension (`home.Then` → `home then`, `example.com` → `example dot com`).
 - An e-mail address does not take the full stop after it, and is read as one token: capitals and digits are not spelled out (`JOHN.DOE@EXAMPLE.COM` → `john dot doe at example dot com`, `john123@example.com` → `john123 at example dot com`). The dot word at the end of a sentence is kept (`il fait le point`).
@@ -247,8 +248,6 @@ One canonical form per clock time in every language: `H:MM`, the hour without a 
 | en | `write to john@example.com. Thanks` | `write to john at example dot com dot thanks` | `write to john at example dot com thanks` |
 | fr | `il fait le point` | `il fait le` | `il fait le point` |
 
-Words that are also something else stay words: sv `andra` and no `andre` (also "other"), fr `seconde`, es `segundo` and `cuarto`, it `secondo` and `prima`, pt `segundo` and `segunda`, de `Erstens`. A number followed by a period is read as an ordinal in Danish, Norwegian and German only when another word follows it (`am 1. Mai`), not at the end of the text (`Ich habe 3.` → `ich habe 3`).
-
 #### Dutch short forms, letters and standard words
 
 `gladia-4` also keeps Dutch letters and standard words as they are, and reads the short forms written with an apostrophe or glued to a number:
@@ -270,6 +269,163 @@ Words that are also something else stay words: sv `andra` and no `andre` (also "
 | `Zij aan zij` | `ze aan ze` | `zij aan zij` |
 | `5 pond gehakt` | `5 ponden gehakt` | `5 pond gehakt` |
 | `check de checks` | `check de cheques` | `check de checks` |
+
+#### Spanish
+
+Abbreviations that are also ordinary words or letters (`da` = gives, `d` = the letter, `tel`, `doc`, `ing`, `av`) are expanded only when written with their dot and followed by another word: `D. Juan` → `don juan`, `Dña. María` and `D.ª María` → `doña maria`, `Tel. 912` → `telefono 912`. Without the dot they stay as they are.
+
+Spelled numbers are read in more cases: a leading `mil`, `millón`/`millones` and `billón`/`billones` (with a spelled or digit multiplier: `2 millones`, `10 mil`), the apocopated and feminine forms inside a number (`veintiún`, `veintiuna`, `treinta y un`, `doscientas`), and a number word followed by punctuation. A bare `un`/`una` stays a word. Two complete numbers in a row stay two numbers.
+
+| Input | `gladia-3` | `gladia-4` |
+| --- | --- | --- |
+| `me da igual` | `me doña igual` | `me da igual` |
+| `vitamina D` | `vitamina don` | `vitamina d` |
+| `Dña. María López` | `dna maria lopez` | `doña maria lopez` |
+| `mil novecientos noventa y dos` | `mil 992` | `1992` |
+| `un millón de habitantes` | `un millon de habitantes` | `1000000 de habitantes` |
+| `dos millones quinientos mil` | `2 millones 500000` | `2500000` |
+| `veintiún años` | `veintiun anos` | `21 años` |
+| `tengo veinte, creo` | `tengo veinte creo` | `tengo 20 creo` |
+| `tres mil cuatro mil personas` | `7000 personas` | `3000 4000 personas` |
+| `el vigésimo primero` | `el vigesimo primero` | `el 21º` |
+
+#### Danish, Swedish, Norwegian and Finnish words and numbers
+
+`gladia-4` keeps the standard words that the `gladia-3` word tables rewrite into another word, and reads the numbers `gladia-3` leaves as words or splits:
+
+- A word that is also a standard word or a name stays as it is: da `ha` (have), `mia`, `maks`, `bla`, `medium`, `kikker`; sv and no `dom` (verdict) after a determiner, a participle or a genitive, or before `i`, `mot`, `över`/`over` (`tingsrättens dom`), elsewhere it is still read as the pronoun `de` (`dom kommer`); no `kor` (choir); fi `maa` (land), `et` (you do not), `toi`, `ton`, `sit`. The abbreviations are still read where they are one: da `ha` and `mia` after a number (`5 ha` → `5 hektar`), `maks` before a number, `bl.a.` with its dots. The spoken fi `mää`, `mä` and `sä` are still `minä` and `sinä`, written with their letters, and `oon`, `oot` become `olen`, `olet` as `oo` becomes `ole`.
+- `en` before a currency word is the amount 1, written as an amount of money is (see Amounts of money): da and no `en krone` and `1 kr` → `1 krone`, sv `en krona` → `1 krona` (`gladia-3`: `en kroner`, `en kronor`).
+- Danish two-word phrases are kept apart, and the one-word form is split instead: `for resten af året` stays as it is and `forresten` becomes `for resten`; the same for `stadig væk` and `selv om`.
+- A teen before `hundrede`, `hundra` or `hundre` is a year (`nitten hundrede og halvfems` → `1990`). `og`/`och` after a thousand or a hundred joins the smaller number after it (`to tusind og tyve` → `2020`, `hundra och fem` → `105`), not a second multiplied one (`fem tusind og seks tusind` → `5000 og 6000`) nor an article (`to tusind og et par`), and it is kept when no number follows (no `to tusen og så videre`). Danish `én`/`ét` are numbers (`én og tyve` → `21`), and a list of numbers from 10 up is read through its commas (`tyve, tredive` → `20 30`).
+- A number written as one word is read when the whole word is made of number parts: sv `tvåhundra`, `trehundrafemtio`, `tiotusen`, no `tohundre`, `totusen`, fi `kaksisataa`, `kaksituhattakaksikymmentä` (but sv `hundratals`, `nittonhundratalet` stay words).
+- Finnish: a tens word followed by a unit is one number (`kaksikymmentä viisi` → `25`, `gladia-3`: `205`); the genitive is read (`kahden viikon` → `2 viikon`, `kahdenkymmenen` → `20`, `sadan`, `tuhannen`); 2 to 1000 in the other cases are written as after digits (`viidellä` → `5 llä`, as `5:llä`; `yhdessä`, "together", stays a word).
+
+| Language | Input | `gladia-3` | `gladia-4` |
+| --- | --- | --- | --- |
+| da | `jeg vil ha det` | `jeg vil hektar det` | `jeg vil ha det` |
+| da | `for resten af året` | `forresten af aret` | `for resten af året` |
+| da | `nitten hundrede og halvfems` | `nitten 190` | `1990` |
+| da | `to tusind og tyve` | `2000 og 20` | `2020` |
+| sv | `tingsrättens dom` | `tingsrattens de` | `tingsrättens dom` |
+| sv | `en krona` | `en kronor` | `1 krona` |
+| sv | `trehundrafemtio` | `trehundrafemtio` | `350` |
+| no | `et kor synger` | `et hvor synger` | `et kor synger` |
+| no | `nitten hundre` | `nitten 100` | `1900` |
+| fi | `maa on kaunis` | `mina on kaunis` | `maa on kaunis` |
+| fi | `kaksisataa` | `kaksisataa` | `200` |
+| fi | `kaksikymmentä viisi` | `205` | `25` |
+| fi | `kahden viikon loma` | `kahden viikon loma` | `2 viikon loma` |
+
+#### Arabic
+
+Arabic ordinals stay words. In a compound ordinal (11th to 19th, and 21st and up) the second word is no longer read as a cardinal: `الساعة الثانية عشرة` (twelve o'clock) gives `الساعه الثانيه عشره`, not `الساعه الثانيه 10`.
+
+Spelled numbers are read in more cases:
+
+- the dual before a noun (`ألفا دولار` = 2000, `مائتا دولار` = 200, `مليونا شخص` = 2000000). `مئتا` is read only before a scale word (`مئتا ألف` = 200000): once its hamza is folded it is spelled like `ميتا` (dead);
+- a number word behind a glued preposition, conjunction or article (`بخمسة` → `ب5`, `الخمسة والعشرين` → `ال25`, `القرن العشرين` → `القرن ال20`), except for words that are also ordinary words with that prefix (`لست`, `كمية`, `الاثنين`);
+- digits after a scale word (`3 آلاف و500` = 3500);
+- a half or a quarter of a scale word (`مليون ونصف` = 1500000, `نصف مليون` = 500000). A half of a smaller number (`ثلاثة ونصف`) is not a whole number and stays as written.
+
+The short forms that are also nouns (`ست` lady, `خمس` a fifth, `عشر` a tenth, `سبع`, `تسع`) stay words after `يا` or before a definite noun: `ست البيت`, `خمس السكان`. `ست سنوات` is still `6 سنوات`.
+
+| Input | `gladia-3` | `gladia-4` |
+| --- | --- | --- |
+| `القرن التاسع عشر` | `القرن التاسع 10` | `القرن التاسع عشر` |
+| `ألفا دولار` | `1000 دولار` | `2000 دولار` |
+| `مائتا دولار` | `مايتا دولار` | `200 دولار` |
+| `بخمسة دولارات` | `بخمسه دولارات` | `ب5 دولارات` |
+| `3 آلاف و500` | `3000 و500` | `3500` |
+| `مليون ونصف` | `1000000 ونصف` | `1500000` |
+| `خمس السكان` | `5 السكان` | `خمس السكان` |
+
+#### Hesitations
+
+`gladia-4` removes only hesitation sounds, the sounds that are never a word of the language (`um`, `uh`, `euh`, `äh`, `øh`, `ehm`, `hmm`). A word with a meaning is kept, even when it is used as a discourse marker: es `bueno`, `vamos`, `este`; it `allora`, `tipo`; de `halt`, `also`; nl `nou`, `o`; en `yeah`, `yep`, `huh`; no `å`, `bare`, `liksom`; sv `typ`, `va`; da `nå`, `altså`; fi `tuota`, `tavallaan`; fr `ben`, `hein`. Interjections that carry a meaning (`oh`, `ah`, `huh`, `hein`, `bah`) are words too.
+
+- A sound also matches its lengthened forms (`euhhh`, `ummm`, `hmmmm`, `ăăă`), never a shorter one: `mm` matches `mmm`, not the letter `m`.
+- Sounds are matched on the speaker's spelling, before diacritics are removed: da `øh` is removed and `ohm` is kept, no `å` is never the sound `a`, es `está` is never `este`, ro `ă` is removed and `a` is kept.
+- `mm` after a number is the millimetre and is kept (`a 5 mm screw`).
+- A language without a list of its own (one without a module, or tr, pl, cs, hu, vi, ca) removes `hmm`, `mhm`, `mmm`, `eee` and `yyy` and their lengthened forms.
+
+| Language | Input | `gladia-3` | `gladia-4` |
+| --- | --- | --- | --- |
+| en | `a 5 mm screw` | `a 5 screw` | `a 5 mm screw` |
+| en | `did you go? yeah.` | `did you go` | `did you go yeah` |
+| en | `ummm, I think so` | `ummm i think so` | `i think so` |
+| es | `ella está en casa` | `ella en casa` | `ella esta en casa` |
+| es | `es muy bueno` | `es muy` | `es muy bueno` |
+| it | `che tipo di pasta` | `che di pasta` | `che tipo di pasta` |
+| de | `Das ist halt so.` | `das ist so` | `das ist halt so` |
+| de | `Ähhh, ich weiß nicht` | `ahhh ich weiss nicht` | `ich weiss nicht` |
+| nl | `bloedgroep O` | `bloedgroep` | `bloedgroep o` |
+| no | `for å gå` | `for ga` | `for å gå` |
+| sv | `en typ av bil` | `en av bil` | `en typ av bil` |
+| da | `øhm, modstanden er 10 ohm` | `ohm modstanden er 10 ohm` | `modstanden er 10 ohm` |
+| fi | `sanoin tuota asiaa` | `sanoin asiaa` | `sanoin tuota asiaa` |
+| fr | `Ben Affleck` | `affleck` | `ben affleck` |
+| ro | `ă deci nu știu` | `a deci nu stiu` | `deci nu știu` |
+
+#### German, French, Italian, Portuguese and Romanian words and numbers
+
+`gladia-4` keeps the standard words that the `gladia-3` tables rewrite into another word, and reads numbers and times from their context:
+
+- German: `eines` (the article), `einmal` and `konnt` stay as they are (`gladia-3`: `eins`, `mal`, `konnen`).
+- French: an abbreviated title becomes its full word, and the full word stays as it is: `Mr`, `Mr.` and `M.` before a name, and `Monsieur`, all give `monsieur`; `MM.` gives `messieurs`; `Mme`, `Mlle` and `Dr` give `madame`, `mademoiselle` and `docteur`. `M` without its dot, or with no name after it, is a letter (`la lettre M`). `traitée` and `kilowattheures` keep their agreement. `pour 100` and `pour cent` are `pourcent` only after a number (`20 pour 100`, as `20 %`); elsewhere they are "for a hundred" (`de la place pour 100 personnes`).
+- Italian: a number after an elided article or preposition is read (`l'otto marzo` → `l 8 marzo`, as `l'8 marzo`; `nell'ottantadue` → `nell 82`), and so are elided tens and hundreds (`vent'anni` → `20 anni`, `cent'anni` → `100 anni`; not the idiom `a quattr'occhi`). A number of two digits or more before `mila`, `milioni` or `miliardi` is multiplied (`25 mila` → `25000`).
+- Portuguese: a verb and its clitic are two words, written with a hyphen or a space (`disse-me` and `disse me` → `disse me`, `dar-te-ei` → `dar te ei`). Only the hyphenated `e-mail` is glued (`pai e mãe e mail` stays apart), and the plural is kept (`emails`). The Brazilian nouns `controle` and `equipe` are written the Portugal way only after a determiner or a preposition (`o controle` → `o controlo`, `as equipes` → `as equipas`, `em equipe` → `em equipa`); their verb forms stay (`que tu controles`).
+- Romanian: an ordinal after `de-al`/`de-a` is read (`cel de-al doilea` → `cel de al 2`), and `întâi` after a noun (`Liga întâi` → `liga 1`; not the adverb in `mai întâi`). The `de` between a number and the next word is dropped only before a counted noun (`20 de oameni` → `20 oameni`; `am 20 de făcut`, `în 2024 de Crăciun` keep it). Clock times follow the rule of every language (see "Clock times" above). After `la`, `după` or `e`/`este` (not `ora`), a phrase followed by a counted noun, by `de` and a word that is not a time of day, by another number or a month, or after a verb of change or price, is a quantity, not a time (`la opt zece oameni`, `după trei și jumătate de ani`, `costă la trei și douăzeci`, `la 1 decembrie`).
+
+| Language | Input | `gladia-3` | `gladia-4` |
+| --- | --- | --- | --- |
+| de | `das Haus eines Freundes` | `das haus eins freundes` | `das haus eines freundes` |
+| de | `auf einmal war er weg` | `auf mal war er weg` | `auf einmal war er weg` |
+| fr | `Monsieur Dupont` | `m dupont` | `monsieur dupont` |
+| fr | `M. Dupont` | `m dupont` | `monsieur dupont` |
+| fr | `MM. Dupont et Durand` | `m m dupont et durand` | `messieurs dupont et durand` |
+| fr | `de la place pour 100 personnes` | `de la place pourcent personnes` | `de la place pour 100 personnes` |
+| it | `l'otto marzo` | `l otto marzo` | `l 8 marzo` |
+| it | `vent'anni fa` | `vent anni fa` | `20 anni fa` |
+| it | `25 mila euro` | `25 mila euro` | `25000 euro` |
+| pt | `disse-me que sim` | `disseme que sim` | `disse me que sim` |
+| pt | `pai e mãe e mail` | `pai e mae email` | `pai e mae e mail` |
+| pt | `que tu controles isso` | `que tu controlos isso` | `que tu controles isso` |
+| ro | `cel de-al doilea` | `cel de al doilea` | `cel de al 2` |
+| ro | `am 20 de făcut` | `am 20 facut` | `am 20 de făcut` |
+| ro | `după trei și jumătate de ani` | `dupa 3:30 de ani` | `după 3 și jumătate de ani` |
+| ro | `la opt și treizeci` | `la 8 si 30` | `la 8:30` |
+| ro | `la 8:00` | `la 8:00` | `la 8:00` |
+| ro | `la ora opt` | `la ora 8` | `la ora 8:00` |
+
+#### Language codes
+
+`gladia-4` sets `resolve_language_code: true`: a regional or alternative language code loads its language module instead of the language-neutral default pipeline (see [Languages](languages.md)). `gladia-3` and a custom preset without the key look the code up as given.
+
+| Code | `gladia-3` | `gladia-4` |
+| --- | --- | --- |
+| `en-US`, `en_GB`, `EN` | default pipeline | `en` |
+| `pt-BR`, `es-MX`, `fr-CA`, `de-CH` | default pipeline | `pt`, `es`, `fr`, `de` |
+| `da-DK`, `sv-SE`, `no-NO` | default pipeline | `da`, `sv`, `no` |
+| `nb`, `nn` | default pipeline | `no` |
+
+Either preset logs a warning when it falls back to the default pipeline.
+
+#### Replacement tables
+
+The word and phrase tables of each language are written in natural spelling, with capitals, accents, hyphens and symbols. `gladia-4` matches them in the spelling the text has when they are read, so every entry can match and no replacement brings back an accent the text lost. That spelling keeps the letters of the language (da `å`, es `ñ`, de `ä ö ü`, see above), and a word no entry matches as spelled is looked up in its fully folded form, as the tables were written for `gladia-3`. A key with a superscript meets its plain and spaced forms (da `80 m²`, `80 m2` and `80 m 2` → `80 kvadratmeter`):
+
+| Language | Input | `gladia-3` | `gladia-4` |
+| --- | --- | --- | --- |
+| es | `manzanas, peras, etc.` | `manzanas peras etcétera` | `manzanas peras etcetera` |
+| es | `el núm. 5` | `el num 5` | `el numero 5` |
+| da | `æbler, pærer osv.` | `aebler paerer og så videre` | `æbler pærer og så videre` |
+| da | `jeg køber grøntsager` | `jeg kober grontsager` | `jeg køber grønsager` |
+| da | `han kørte 50 km/t` | `han korte 50 kilometer t` | `han kørte 50 kilometer i timen` |
+| fr | `ce week-end` | `ce week end` | `ce weekend` |
+| fr | `un super prédateur` | `un super predateur` | `un superpredateur` |
+| fr | `version deux point zéro` | `version 2 point zero` | `version 2 point 0` |
+
+A key written with a dot (de `u.`, `st.`) is an abbreviation read with its dot, which the word tables never see, so it is left out; so is a key that folds onto another word of the language (sv `sånt` folds to `sant`, "true").
 
 ## Custom preset
 

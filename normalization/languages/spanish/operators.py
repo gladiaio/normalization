@@ -2,6 +2,10 @@ import re
 
 from normalization.languages.base import LanguageConfig, LanguageOperators
 from normalization.languages.registry import register_language
+from normalization.languages.spanish.abbreviations import (
+    AMBIGUOUS_REPLACEMENT_KEYS,
+    DOTTED_ABBREVIATIONS,
+)
 from normalization.languages.spanish.clock_times import (
     CLOCK_FULL_HOUR_CUES,
     CLOCK_HOUR_NUMBERS,
@@ -28,6 +32,9 @@ from normalization.languages.spanish.roman_numerals import (
     REGNAL_ORDINAL_MAX,
     REGNAL_SPELLED_ORDINALS,
     ROMAN_SHAPED_WORDS,
+)
+from normalization.languages.spanish.scaled_number_normalizer import (
+    SpanishScaledNumberNormalizer,
 )
 
 _ONE_TO_NINE: dict[str, str] = {
@@ -120,6 +127,9 @@ SPANISH_CONFIG = LanguageConfig(
         "este",
         "esta",
     ],
+    # Read by remove_hesitation_sounds (gladia-4): sounds that are never a word.
+    # Not "bueno", "este" (nor "está"), "mujer", "vamos" and the other words.
+    hesitation_sounds=["eh", "ehm", "mm", "mh"],
     sentence_replacements=None,
     digit_words={"cero": "0", **_ONE_TO_NINE},
     number_words=[
@@ -192,6 +202,7 @@ SPANISH_CONFIG = LanguageConfig(
     # ñ is a letter of the Spanish alphabet: "año" is not "ano". The accents are folded.
     kept_letters="ñ",
     joined_hyphen_prefixes=["e"],
+    dotted_abbreviations=DOTTED_ABBREVIATIONS,
 )
 
 
@@ -200,6 +211,7 @@ class SpanishOperators(LanguageOperators):
     def __init__(self):
         super().__init__(SPANISH_CONFIG)
         self._number_normalizer = SpanishNumberNormalizer()
+        self._scaled_number_normalizer = SpanishScaledNumberNormalizer()
 
     def fix_one_word_in_numeric_contexts(self, text: str) -> str:
         text = re.sub(r"(\d+)\s+uno\s+uno\b", r"\1 1 1", text)
@@ -214,5 +226,21 @@ class SpanishOperators(LanguageOperators):
     def get_word_replacements(self) -> dict[str, str]:
         return SPANISH_REPLACEMENTS
 
+    def get_word_replacements_keeping_standard_words(self) -> dict[str, str]:
+        """SPANISH_REPLACEMENTS without the keys that are also ordinary words or letters
+        ("da", "d", "tel"): expand_dotted_abbreviations reads them with their dot."""
+        return {
+            key: value
+            for key, value in SPANISH_REPLACEMENTS.items()
+            if key not in AMBIGUOUS_REPLACEMENT_KEYS
+        }
+
     def expand_written_numbers(self, text: str) -> str:
         return self._number_normalizer(text)
+
+    def expand_written_numbers_protecting_ordinals(self, text: str) -> str:
+        """gladia-4's number expansion: also reads millones, a leading "mil", the
+        apocopated and feminine forms, and number words with punctuation attached
+        (see scaled_number_normalizer). gladia-3's expand_written_numbers is unchanged.
+        The Spanish expansion reads no ordinal: fold_spelled_ordinals reads them."""
+        return self._scaled_number_normalizer(text)

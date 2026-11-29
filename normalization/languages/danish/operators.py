@@ -1,3 +1,5 @@
+import re
+
 from normalization.languages.base import LanguageConfig, LanguageOperators
 from normalization.languages.danish.clock_times import (
     CLOCK_FULL_HOUR_CUES,
@@ -18,6 +20,7 @@ from normalization.languages.danish.roman_numerals import (
 )
 from normalization.languages.danish.sentence_replacements import (
     DANISH_SENTENCE_REPLACEMENTS,
+    DANISH_SENTENCE_REPLACEMENTS_KEEPING_STANDARD_WORDS,
 )
 from normalization.languages.registry import register_language
 
@@ -101,6 +104,9 @@ DANISH_CONFIG = LanguageConfig(
         "altsa",  # from "altså"
         "na",  # from "nå"
     ],
+    # Read by remove_hesitation_sounds (gladia-4): sounds that are never a word.
+    # Not "oh" (oh la la), "nå" (to reach) or "altså".
+    hesitation_sounds=["øh", "øhm", "æh", "hm", "mm", "mhm"],
     digit_words=_DANISH_DIGIT_WORDS,
     number_words=[
         *_DANISH_DIGIT_WORDS,
@@ -135,6 +141,9 @@ DANISH_CONFIG = LanguageConfig(
     ],
     plus_word="plus",
     sentence_replacements=DANISH_SENTENCE_REPLACEMENTS,
+    sentence_replacements_keeping_standard_words=(
+        DANISH_SENTENCE_REPLACEMENTS_KEEPING_STANDARD_WORDS
+    ),
     digit_ordinal_suffixes=ORDINAL_SUFFIXES,
     canonical_ordinal_suffix=CANONICAL_SUFFIX,
     degree_words={
@@ -157,6 +166,31 @@ DANISH_CONFIG = LanguageConfig(
     joined_hyphen_prefixes=["e"],
 )
 
+# Short forms read by expand_contractions_and_short_forms (gladia-4) only. The word
+# table of gladia-4 leaves "ha", "mia", "maks" and "bla" alone ("jeg vil ha det", the
+# names Mia and Maks, "bla bla"): they are abbreviations only next to a number, or
+# written with their dots. "en"/"et" are left out of the numbers: "en ha" is rare and
+# "en" is mostly the article.
+_NUMBER = "|".join(
+    sorted(
+        (
+            re.escape(w)
+            for w in DANISH_CONFIG.number_words or []
+            if w not in ("en", "et")
+        ),
+        key=lambda w: len(w),
+        reverse=True,
+    )
+)
+_RE_AFTER_NUMBER = re.compile(
+    rf"\b(\d+|{_NUMBER})\s+(ha|mia)\b\.?(?!\w)", re.IGNORECASE
+)
+_AFTER_NUMBER_TO_WORD = {"ha": "hektar", "mia": "milliard"}
+_RE_MAKS_BEFORE_NUMBER = re.compile(
+    rf"\bmaks\b\.?(?=\s+(?:\d|(?:{_NUMBER})\b))", re.IGNORECASE
+)
+_RE_BL_A = re.compile(r"\bbl\.\s?a\.(?!\w)", re.IGNORECASE)
+
 
 @register_language
 class DanishOperators(LanguageOperators):
@@ -170,6 +204,7 @@ class DanishOperators(LanguageOperators):
         self._protecting_ordinals_number_normalizer = DanishNumberNormalizer(
             None,
             protect_ordinals=True,
+            read_compound_numbers=True,
         )
 
     def expand_written_numbers(self, text: str) -> str:
@@ -183,7 +218,28 @@ class DanishOperators(LanguageOperators):
             self.join_years_said_in_pairs(text)
         )
 
+    def expand_contractions_and_short_forms(self, text: str) -> str:
+        """expand_contractions, plus the abbreviations that are also words.
+
+        "ha" and "mia" after a number ("5 ha" -> "5 hektar", "3 mia." -> "3 milliard"),
+        "maks" before a number ("maks 50" -> "maksimum 50") and "bl.a." with its dots
+        ("blandt andet"). Elsewhere they are words or names and stay as they are.
+        """
+        text = _RE_BL_A.sub("blandt andet", text)
+        text = _RE_AFTER_NUMBER.sub(
+            lambda m: f"{m.group(1)} {_AFTER_NUMBER_TO_WORD[m.group(2).lower()]}", text
+        )
+        text = _RE_MAKS_BEFORE_NUMBER.sub("maksimum", text)
+        return self.expand_contractions(text)
+
     def get_word_replacements(self) -> dict[str, str]:
         from normalization.languages.danish.replacements import DANISH_REPLACEMENTS
 
         return DANISH_REPLACEMENTS
+
+    def get_word_replacements_keeping_standard_words(self) -> dict[str, str]:
+        from normalization.languages.danish.replacements import (
+            DANISH_REPLACEMENTS_KEEPING_STANDARD_WORDS,
+        )
+
+        return DANISH_REPLACEMENTS_KEEPING_STANDARD_WORDS
