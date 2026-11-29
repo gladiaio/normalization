@@ -144,6 +144,7 @@ Pipelines are defined declaratively in **YAML presets**. Each preset lists the s
 | Code | Language |
 | ---- | -------- |
 | `ar` | Arabic   |
+| `bn` | Bengali (`gladia-5` only: spoken numbers, nasal spellings folded) |
 | `ca` | Catalan (`gladia-4` only: keeps elided words apart; no number words yet) |
 | `da` | Danish   |
 | `de` | German   |
@@ -151,11 +152,15 @@ Pipelines are defined declaratively in **YAML presets**. Each preset lists the s
 | `es` | Spanish  |
 | `fi` | Finnish  |
 | `fr` | French   |
+| `he` | Hebrew (`gladia-5` only: spoken numbers) |
+| `hi` | Hindi (`gladia-5` only: spoken numbers, nukta, nasal and chandrabindu spellings folded) |
 | `it` | Italian  |
+| `ja` | Japanese (`gladia-5` only: kanji numerals) |
 | `nl` | Dutch    |
 | `no` | Norwegian |
 | `pt` | Portuguese |
 | `ro` | Romanian |
+| `ru` | Russian (`gladia-5` only: spoken numbers, units, era and year abbreviations) |
 | `sv` | Swedish  |
 | `tr` | Turkish (`gladia-4` only: lowers `I` to `ı` and keeps its letters; no number words yet) |
 | `vi` | Vietnamese (`gladia-4` only: keeps tones and letters; no number words yet) |

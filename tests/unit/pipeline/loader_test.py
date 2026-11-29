@@ -3,7 +3,11 @@ from pathlib import Path
 
 import pytest
 
-from normalization.languages.registry import resolve_language_code
+from normalization.languages.registry import (
+    get_language_registry,
+    get_opt_in_languages,
+    resolve_language_code,
+)
 from normalization.pipeline import loader
 from normalization.pipeline.loader import load_pipeline
 
@@ -112,3 +116,48 @@ def test_a_custom_preset_reads_the_code_as_given(tmp_path: Path) -> None:
         "stages:\n  text_pre:\n    - casefold_text\n"
     )
     assert load_pipeline(preset, "en-US").operators.config.code == "en"
+
+
+# --- Opt-in language modules: only the presets listing them load them ---
+
+# Every module added after gladia-4 was published. gladia-5 lists them all.
+_OPT_IN = sorted(get_opt_in_languages())
+
+
+def test_the_opt_in_modules_are_registered() -> None:
+    assert "ru" in _OPT_IN
+    assert set(_OPT_IN) <= set(get_language_registry())
+
+
+@pytest.mark.parametrize("preset", ["gladia-3", "gladia-4"])
+@pytest.mark.parametrize("code", _OPT_IN)
+def test_published_presets_keep_the_default_pipeline(preset: str, code: str) -> None:
+    for tag in (code, f"{code}-XX", code.upper()):
+        assert load_pipeline(preset, tag).operators.config.code == "default"
+
+
+@pytest.mark.parametrize("code", _OPT_IN)
+def test_gladia_5_loads_every_opt_in_module(code: str) -> None:
+    for tag in (code, f"{code}-XX", code.upper()):
+        assert load_pipeline("gladia-5", tag).operators.config.code == code
+
+
+def test_a_preset_loads_only_the_modules_it_lists(tmp_path: Path) -> None:
+    preset = tmp_path / "my-preset.yaml"
+    preset.write_text("name: my-preset\nstages:\n  text_pre:\n    - casefold_text\n")
+    assert load_pipeline(preset, "ru").operators.config.code == "default"
+    preset.write_text(
+        "name: my-preset\nopt_in_language_modules: [ru]\n"
+        "stages:\n  text_pre:\n    - casefold_text\n"
+    )
+    assert load_pipeline(preset, "ru").operators.config.code == "ru"
+
+
+def test_a_preset_listing_an_unknown_opt_in_module_fails(tmp_path: Path) -> None:
+    preset = tmp_path / "my-preset.yaml"
+    preset.write_text(
+        "name: my-preset\nopt_in_language_modules: [en]\n"
+        "stages:\n  text_pre:\n    - casefold_text\n"
+    )
+    with pytest.raises(ValueError, match="opt_in_language_modules"):
+        load_pipeline(preset, "en")

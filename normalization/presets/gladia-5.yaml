@@ -4,6 +4,15 @@ name: gladia-5
 # "FR" and "nb" read as "en", "pt", "fr" and "no" (gladia-3 loads the default pipeline).
 resolve_language_code: true
 
+# The language modules added after gladia-4 was published. gladia-3 and gladia-4 do not
+# list them, so they keep reading these languages with the default pipeline.
+opt_in_language_modules:
+  - bn
+  - he
+  - hi
+  - ja
+  - ru
+
 stages:
   text_pre:
     # --- Phase 0: Script-level character unification ---
@@ -138,7 +147,8 @@ stages:
     # any new separated digit groups exposed by the numeric transforms above.
     # Also reads the other separator before one or two digits as a decimal
     # ("3.5 Prozent" in German), the rule of the open fix for #53.
-    - protect_decimal_separator_in_either_convention
+    # gladia-5: a day and a month written with dots stay a date (cs "dne 3.5. přijde").
+    - protect_decimal_separator_in_either_convention_keeping_dotted_dates
     - protect_number_separators_keeping_numbers_apart # 2nd run
     # Keeps a comma between digit words: "one, two, three" is a list ("1 2 3"),
     # like "1, 2, 3".
@@ -183,7 +193,7 @@ stages:
     # protected before remove_symbols erases the separators.
     # 2nd run: the language's own separator only, which the expansion writes;
     # the expansion splits a final dot off ("am 3.5." -> "3.5 .", a date).
-    - protect_decimal_separator # 2nd run
+    - protect_decimal_separator_keeping_dotted_dates # 2nd run
     - protect_phone_plus_symbol # 2nd run
     - protect_email_symbols_keeping_sentence_end # 2nd run
     - protect_number_separators_keeping_numbers_apart # 3rd run
@@ -217,7 +227,8 @@ stages:
     - casefold_text_with_language_letters
     # Keeps combining marks for remove_diacritics_keeping_letters ("İstanbul" is not
     # cut at the dot of its "İ").
-    - remove_symbols_keeping_combining_marks
+    # gladia-5: the percent word keeps its marks too (hi "50%" -> "50 प्रतिशत").
+    - remove_symbols_keeping_combining_marks_in_symbol_words
     # remove_hesitation_sounds runs after casefold, so "Um" and "UH" match the
     # lowercase list, and before remove_diacritics, so it reads the speaker's spelling
     # (da "øh" is not "oh", es "está" is not "este").

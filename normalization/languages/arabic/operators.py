@@ -36,10 +36,14 @@ _LETTER_VARIANTS: dict[str, str] = {
 # these as alternatives when a long ū follows the hamza. fold_spelling_variants
 # (gladia-5) writes all three on the waw, which _LETTER_VARIANTS then folds to و, so
 # each pair is one word. Harakat may stand around the hamza (مَسْئُول). A ئ before
-# another letter (بيئة, هيئة) and a word-final ء (سماء) are not matched.
+# another letter (بيئة, هيئة) and a word-final ء (سماء) are not matched, nor a
+# hamza before the و of a relative adjective in -وي (مئوية, رئوي, فئوية): there و is
+# a consonant, the seat on ي is the only spelling, and the config writes the word
+# with that seat folded ("°C" -> "درجه ميويه").
 _HAMZA_ON_WAW = "ؤ"
+_HARAKAT_CLASS = f"[{''.join(_HARAKAT)}]*"
 _RE_HAMZA_BEFORE_WAW = re.compile(
-    rf"(?<=\w)([{''.join(_HARAKAT)}]*)[ئءؤ](?=[{''.join(_HARAKAT)}]*و)"
+    rf"(?<=\w)({_HARAKAT_CLASS})[ئءؤ](?={_HARAKAT_CLASS}و(?!{_HARAKAT_CLASS}ي))"
 )
 
 # Arabic-Indic (U+0660–U+0669) and Eastern Arabic-Indic (U+06F0–U+06F9) digits
