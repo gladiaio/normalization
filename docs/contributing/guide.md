@@ -23,7 +23,7 @@ This ordering is a hard constraint - some steps depend on earlier steps having r
 - If the language has digit words, populate `digit_words` in `LanguageConfig`
 - If the language uses spoken time patterns, populate `time_words` with all needed word-to-digit mappings; if it also uses compound minute expressions (e.g. "twenty-one"), override `get_compound_minutes()` - do **not** put this in config
 - If number expansion is needed and the algorithm is complex, implement it in a `number_normalizer.py` file and override `expand_written_numbers`; otherwise do not create the file
-- Decorate the class with `@register_language`
+- Decorate the class with `@register_language`; a module of a language that a published preset reads with the default pipeline uses `@register_opt_in_language`, and only the newest unpublished preset lists its code in `opt_in_language_modules`
 - Add one import to `languages/__init__.py`
 - Add tests in `tests/unit/languages/`
 - Add a CSV file `tests/e2e/files/{preset}/{language_code}.csv` for each relevant preset (e.g. `tests/e2e/files/gladia-3/fr.csv`)

@@ -1,5 +1,5 @@
 from normalization.languages.base import LanguageConfig, LanguageOperators
-from normalization.languages.registry import register_language
+from normalization.languages.registry import register_opt_in_language
 from normalization.languages.russian.number_normalizer import RussianNumberNormalizer
 from normalization.languages.russian.replacements import RUSSIAN_REPLACEMENTS
 
@@ -37,7 +37,7 @@ RUSSIAN_CONFIG = LanguageConfig(
 )
 
 
-@register_language
+@register_opt_in_language
 class RussianOperators(LanguageOperators):
     def __init__(self) -> None:
         super().__init__(RUSSIAN_CONFIG)

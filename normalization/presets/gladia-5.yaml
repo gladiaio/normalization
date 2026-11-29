@@ -4,6 +4,11 @@ name: gladia-5
 # "FR" and "nb" read as "en", "pt", "fr" and "no" (gladia-3 loads the default pipeline).
 resolve_language_code: true
 
+# The language modules added after gladia-4 was published. gladia-3 and gladia-4 do not
+# list them, so they keep reading these languages with the default pipeline.
+opt_in_language_modules:
+  - ru
+
 stages:
   text_pre:
     # --- Phase 0: Script-level character unification ---
