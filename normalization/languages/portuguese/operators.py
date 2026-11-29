@@ -2,6 +2,18 @@ import re
 
 from normalization.languages.base import LanguageConfig, LanguageOperators
 from normalization.languages.portuguese.clitics import merge_hyphenated_clitics
+from normalization.languages.portuguese.clock_times import (
+    CLOCK_FULL_HOUR_CUES,
+    CLOCK_HOUR_NUMBERS,
+    CLOCK_HOUR_WORDS,
+    CLOCK_MINUTES_AFTER_HOUR,
+    CLOCK_NAMED_HOURS,
+    CLOCK_RANGE_ENDS,
+    CLOCK_RANGE_STARTS,
+    CLOCK_TIME_PREPOSITIONS,
+    CLOCK_TIME_WORDS_AFTER,
+    CLOCK_TIME_WORDS_BEFORE,
+)
 from normalization.languages.portuguese.number_normalizer import (
     PortugueseNumberNormalizer,
 )
@@ -10,7 +22,11 @@ from normalization.languages.portuguese.ordinals import (
     ORDINAL_SUFFIXES,
     SPELLED_ORDINALS,
 )
-from normalization.languages.portuguese.replacements import PORTUGUESE_REPLACEMENTS
+from normalization.languages.portuguese.replacements import (
+    PORTUGUESE_NOUNS_AFTER_DETERMINER,
+    PORTUGUESE_REPLACEMENTS,
+    PORTUGUESE_REPLACEMENTS_KEEPING_STANDARD_WORDS,
+)
 from normalization.languages.portuguese.roman_numerals import (
     NUMERAL_NOUNS,
     REGNAL_ARTICLES,
@@ -21,6 +37,7 @@ from normalization.languages.portuguese.roman_numerals import (
 )
 from normalization.languages.portuguese.sentence_replacements import (
     PORTUGUESE_SENTENCE_REPLACEMENTS,
+    PORTUGUESE_SENTENCE_REPLACEMENTS_KEEPING_STANDARD_WORDS,
 )
 from normalization.languages.registry import register_language
 
@@ -45,6 +62,16 @@ PORTUGUESE_CONFIG = LanguageConfig(
     regnal_articles=REGNAL_ARTICLES,
     regnal_spelled_ordinals=REGNAL_SPELLED_ORDINALS,
     code="pt",
+    clock_range_starts=CLOCK_RANGE_STARTS,
+    clock_range_ends=CLOCK_RANGE_ENDS,
+    clock_time_words_before=CLOCK_TIME_WORDS_BEFORE,
+    clock_time_prepositions=CLOCK_TIME_PREPOSITIONS,
+    clock_full_hour_cues=CLOCK_FULL_HOUR_CUES,
+    clock_time_words_after=CLOCK_TIME_WORDS_AFTER,
+    clock_hour_words=CLOCK_HOUR_WORDS,
+    clock_hour_numbers=CLOCK_HOUR_NUMBERS,
+    clock_named_hours=CLOCK_NAMED_HOURS,
+    clock_minutes_after_hour=CLOCK_MINUTES_AFTER_HOUR,
     decimal_separator=",",
     decimal_word="virgula",
     thousand_separator=" ",
@@ -100,7 +127,13 @@ PORTUGUESE_CONFIG = LanguageConfig(
         "hum",
         "humm",
     ],
+    # Read by remove_hesitation_sounds (gladia-4): sounds that are never a word.
+    # Not the interjection "ah".
+    hesitation_sounds=["eh", "ehm", "hm", "hum", "mm", "mhm"],
     sentence_replacements=PORTUGUESE_SENTENCE_REPLACEMENTS,
+    sentence_replacements_keeping_standard_words=(
+        PORTUGUESE_SENTENCE_REPLACEMENTS_KEEPING_STANDARD_WORDS
+    ),
     digit_words=_PORTUGUESE_DIGIT_WORDS,
     number_words=[
         *_PORTUGUESE_DIGIT_WORDS,
@@ -160,6 +193,34 @@ PORTUGUESE_CONFIG = LanguageConfig(
     elision_prefixes=["d"],
 )
 
+# Determiners of each gender, read by expand_contractions_and_short_forms (gladia-4): a
+# noun of PORTUGUESE_NOUNS_AFTER_DETERMINER is folded only after one of its gender.
+_DETERMINERS = {
+    "m": (
+        "o os um uns do dos no nos ao aos pelo pelos num nuns dum duns meu meus teu teus"
+        " seu seus nosso nossos vosso vossos este estes esse esses aquele aqueles deste"
+        " destes desse desses daquele daqueles neste nestes nesse nesses naquele"
+        " naqueles cada outro outros novo novos mesmo mesmos todo todos"
+    ).split(),
+    "f": (
+        "a as uma umas da das na nas à às pela pelas numa numas duma dumas minha minhas"
+        " tua tuas sua suas nossa nossas vossa vossas esta estas essa essas aquela"
+        " aquelas desta destas dessa dessas daquela daquelas nesta nestas nessa nessas"
+        " naquela naquelas cada outra outras nova novas mesma mesmas toda todas"
+    ).split(),
+}
+# A bare preposition is a noun cue too: it cannot come before a finite verb ("trabalho
+# em equipe", "fora de controle").
+_PREPOSITIONS = "de em sob sem com por para contra entre".split()
+_RE_NOUN_AFTER_DETERMINER = {
+    gender: re.compile(
+        rf"\b((?:{'|'.join([*determiners, *_PREPOSITIONS])})\s+)"
+        rf"({'|'.join(n for n, (_, g) in PORTUGUESE_NOUNS_AFTER_DETERMINER.items() if g == gender)})\b",
+        re.IGNORECASE,
+    )
+    for gender, determiners in _DETERMINERS.items()
+}
+
 
 @register_language
 class PortugueseOperators(LanguageOperators):
@@ -177,6 +238,26 @@ class PortugueseOperators(LanguageOperators):
     def expand_contractions(self, text: str) -> str:
         """Merge hyphenated clitic pronouns (envie-me → enviame)."""
         return merge_hyphenated_clitics(text)
+
+    def expand_contractions_and_short_forms(self, text: str) -> str:
+        """gladia-4: a verb and its clitic stay two words, and nouns fold in context.
+
+        A hyphenated clitic is not glued to its verb ("disse-me" -> "disse me", like the
+        spaced "disse me"; "dar-te-ei" keeps its three parts): the hyphen becomes a space
+        later, as anywhere else. A Brazilian noun of PORTUGUESE_NOUNS_AFTER_DETERMINER is
+        written the Portugal way after a determiner of its gender or a preposition ("o
+        controle" -> "o controlo", "em equipe" -> "em equipa"); its verb forms are left
+        as they are ("que tu controles").
+        """
+        for regex in _RE_NOUN_AFTER_DETERMINER.values():
+            text = regex.sub(
+                lambda m: (
+                    m.group(1)
+                    + PORTUGUESE_NOUNS_AFTER_DETERMINER[m.group(2).lower()][0]
+                ),
+                text,
+            )
+        return text
 
     def expand_written_numbers(self, text: str) -> str:
         """Convert Portuguese spelled-out numbers to digits (vinte e tres → 23)."""
@@ -198,3 +279,6 @@ class PortugueseOperators(LanguageOperators):
 
     def get_word_replacements(self) -> dict[str, str]:
         return PORTUGUESE_REPLACEMENTS
+
+    def get_word_replacements_keeping_standard_words(self) -> dict[str, str]:
+        return PORTUGUESE_REPLACEMENTS_KEEPING_STANDARD_WORDS

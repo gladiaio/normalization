@@ -13,6 +13,14 @@ from normalization.languages.english.abbreviations import (
     STREET_WORD,
     TITLES_BEFORE_NAMES,
 )
+from normalization.languages.english.clock_times import (
+    CLOCK_FULL_HOUR_WORDS,
+    CLOCK_MINUTES_BEFORE_HOUR,
+    CLOCK_NAMED_HOURS,
+    CLOCK_RANGE_ENDS,
+    CLOCK_RANGE_STARTS,
+    CLOCK_TIME_PREPOSITIONS,
+)
 from normalization.languages.english.contraction_readings import (
     ADVERBS_BEFORE_PARTICIPLE,
     PARTICIPLES_AFTER_HAD,
@@ -82,6 +90,12 @@ ENGLISH_CONFIG = LanguageConfig(
     regnal_articles=REGNAL_ARTICLES,
     regnal_spelled_ordinals=REGNAL_SPELLED_ORDINALS,
     code="en",
+    clock_range_starts=CLOCK_RANGE_STARTS,
+    clock_range_ends=CLOCK_RANGE_ENDS,
+    clock_time_prepositions=CLOCK_TIME_PREPOSITIONS,
+    clock_full_hour_words=CLOCK_FULL_HOUR_WORDS,
+    clock_named_hours=CLOCK_NAMED_HOURS,
+    clock_minutes_before_hour=CLOCK_MINUTES_BEFORE_HOUR,
     decimal_separator=".",
     decimal_word="point",
     thousand_separator=",",
@@ -159,6 +173,9 @@ ENGLISH_CONFIG = LanguageConfig(
         "mm",
         "mmm",
     ],
+    # Read by remove_hesitation_sounds (gladia-4): sounds that are never a word.
+    # Not "yeah", "yep", "yup", "huh" or "ooh"; not "er", whose lengthened "err" is a verb.
+    hesitation_sounds=["um", "uh", "uhm", "erm", "hm", "mm", "mhm"],
     oclock_word="o'clock",
     # Read by spell_oclock_word_as_written (gladia-4): "five oclock" -> "five o'clock".
     oclock_spellings=["oclock"],

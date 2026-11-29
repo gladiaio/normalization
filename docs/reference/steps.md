@@ -34,6 +34,31 @@ Runs first in the pipeline so that script-level variants (letter forms, native
 digits, vowel marks) are unified before protection, numeric, and symbol steps.
 Skipped when the language does not define ``character_replacements``.
 
+### `apply_folded_sentence_level_replacements_keeping_standard_words`
+
+**Base class:** `TextStep`
+
+Apply multi-word phrase replacements, matching case and accents alike.
+
+Same table as apply_sentence_level_replacements_keeping_standard_words, but a
+phrase matches whatever its case and accents: a phrase written without accents
+matches the accented text (fr "super predateur" matches "super prédateur"), as it
+would once remove_diacritics has run. The text is not folded: only the matched
+phrase is replaced. Applies longest match first. No effect when no table is set.
+
+### `apply_folded_word_replacements_across_words`
+
+**Base class:** `TextStep`
+
+Apply the word-table entries whose key folds to several words.
+
+A key written with a hyphen, a slash or an apostrophe (fr "week-end", da "km/t")
+is split into several words by remove_symbols, so no single token of the word
+stage can match it. Reads the table of
+apply_folded_word_replacements_keeping_standard_words, folded like the text, and
+replaces those keys longest first, between spaces. Runs after the folds of
+text_pre, before the word stage.
+
 ### `apply_sentence_level_replacements`
 
 **Base class:** `TextStep`
@@ -71,6 +96,59 @@ Reads ``operators.config.lowercase_letters`` (tr {'I': 'ı', 'İ': 'i'}), applie
 before ``str.casefold()``, so Turkish 'Irak' gives 'ırak' like 'ırak', and
 'İstanbul' gives 'istanbul' with no combining dot. Placeholders are lowered by
 ``str.casefold()`` alone. With no such letters it is casefold_text.
+
+### `convert_clock_times`
+
+**Base class:** `TextStep`
+
+Write a clock time as the hour, the time colon and two-digit minutes.
+
+One rule for every language, read from its clock time data
+(``clock_time_words_before``, ``clock_time_prepositions``, ``clock_full_hour_cues``,
+``clock_range_starts``, ``clock_range_ends``, ``clock_minutes_joiners``,
+``clock_time_words_after``, ``clock_hour_words``, ``clock_hour_numbers``,
+``clock_named_hours``,
+``clock_full_hour_words``, ``clock_minutes_after_hour``,
+``clock_minutes_before_hour``):
+
+- an hour of 0-23 and two-digit minutes joined by a dot, next to a word that
+  marks a clock time ("12.30 Uhr", "kl. 19.30", "alle 15.45"), as "9:30" is; a
+  preposition that also comes before amounts ("um 2.50 Meter") is not enough;
+- an hour and minutes around a clock hour word ("14h30", "14 heures 30",
+  "zwölf Uhr dreißig" -> "12:30"), digits or words;
+- an hour before a full hour word ("five o clock" -> "5:00");
+- spoken minutes with a fixed meaning: after the hour, next to a clock time word
+  or a clock hour word ("a las tres y media" -> "3:30", "huit heures et quart"
+  -> "8:15"); before the hour ("half past three" -> "3:30", "um halb zehn" ->
+  "9:30"), a one-word phrase only after a clock time word;
+- an hour and minutes said as words after a clock time word ("klokken nitten
+  tredive" -> "19:30"), or a clock hour of 1-12 and its minutes after a
+  preposition ("at eight thirty" -> "8:30"; "ab zwanzig fünfundzwanzig" is a
+  year), unless the words read together are another number (fr "quatre vingt");
+  a joiner may come between them, digits then too (ro "la opt și treizeci",
+  "la 7 și 15" -> "8:30", "7:15"), minutes of 1-9 after a joiner only after a
+  word that only marks a clock time ("la ora opt și trei" -> "8:03");
+- a whole hour after a clock time word or a preposition: with an hour word
+  ("à 8 heures", "um acht Uhr", "at eight o'clock" -> "8:00"), with ".00"
+  ("um 8.00"), alone after a full-hour cue ("a las ocho", "klokken otte"), or
+  named ("à midi" -> "12:00", "by midnight" -> "0:00").
+
+- both ends of a range of hours, between ``clock_range_starts`` and
+  ``clock_range_ends`` ("de 9h à 17h" -> "de 9:00 à 17:00", "from 9 to 5"), or
+  said with a word that only marks a clock time ("de la ora 9 la ora 12"). The
+  ends of a range of numbers are not read on their own ("de la 1 la 10").
+
+A word written after a time goes ("12:30 Uhr" -> "12:30"), so every written
+form of one time meets.
+
+Not read: a time followed by an amount's unit (a currency or "%": "um 3.50
+Euro"), an hour or minutes out of range, an hour word without a clock time word
+or a preposition ("pendant 8 heures", which may be a duration), a named hour
+elsewhere ("le Midi"), a time the language reads as a quantity from the words
+around it (operators.clock_time_is_quantity: ro "la opt zece oameni", "la 8 la
+sută"). Hours and minutes said as words are read with the
+language's number expansion. The colon is the time-colon placeholder, which
+restore_time_colon writes back. Runs before every number step.
 
 ### `convert_comparison_operators_to_words`
 
@@ -165,6 +243,29 @@ whether the words make one number.
 **Base class:** `TextStep`
 
 Convert dots in domains, IPs, versions, file extensions to the language dot word, defined in language config in operator.
+
+### `convert_dots_to_words_in_technical_contexts_keeping_dates_and_sentences`
+
+**Base class:** `TextStep`
+
+Write the dot word only in a technical name, not in a date, a phone number or a sentence.
+
+Before convert_dots_to_words_in_technical_contexts reads what is left, one rule
+for every language:
+
+- a dotted abbreviation loses its dots, in lower case as in upper case
+  ("a.k.a." -> "a k a", "t.ex." -> "t ex", "G.m.b.H." -> "G m b H");
+- two words joined by a dot are a sentence written without its space when the
+  second one starts with a capital ("home.Then", "M.Dupont") or is neither a
+  domain ending nor a file extension ("casa.luego"): the dot becomes a space.
+  A two-letter ending is a country domain ("example.de");
+- three digit groups that form a valid date, D.M.YYYY or DD.MM.YY, are kept
+  apart like a date written with slashes ("24.12.2023" -> "24 12 2023");
+- five groups or more of two digits are a phone number, joined like the
+  spaced form ("06.12.34.56.78" -> "0612345678").
+
+Domains, file names, IP addresses and versions keep the dot word
+("example.com", "report.pdf", "192.168.1.1", "1.2.3").
 
 ### `convert_math_signs_to_words`
 
@@ -323,6 +424,17 @@ Expand contractions (it's -> it is, can't -> cannot).
 
 Delegates to operators.expand_contractions().
 
+### `expand_contractions_and_short_forms`
+
+**Base class:** `TextStep`
+
+Expand contractions and the short forms expand_contractions leaves alone.
+
+Same as expand_contractions, plus the short forms written with an apostrophe inside
+or after a word, or glued to a number (nl "zo'n" -> "zo een", "foto's" -> "fotos",
+"14u30" -> "14 uur 30"), so a later step does not split them into stray letters.
+Delegates to operators.expand_contractions_and_short_forms().
+
 ### `expand_contractions_without_slang`
 
 **Base class:** `TextStep`
@@ -334,6 +446,19 @@ a contraction written without its apostrophe, whatever its case, where it is a
 word or an acronym ('500 BC' -> '500 because', 'SOS' -> 'so is', 'the garden
 shed' -> 'the garden she would'). Delegates to
 operators.expand_contractions_without_slang().
+
+### `expand_dotted_abbreviations`
+
+**Base class:** `TextStep`
+
+Expand abbreviations written with their dot (es 'D. Juan' -> 'don Juan').
+
+Reads ``operators.config.dotted_abbreviations``. An abbreviation is matched
+case-sensitively, as a whole token followed by a space and another word, so
+'Tel. 912 345 678' expands and a sentence-final 'tel.' does not. Runs before the
+dot is removed: without it the abbreviation cannot be told from an ordinary word
+or letter ('da' = gives, 'vitamina D'), which
+apply_word_replacements_keeping_standard_words leaves as they are.
 
 ### `expand_written_numbers_to_digits`
 
@@ -351,6 +476,17 @@ Same as expand_written_numbers_to_digits, except that an ordinal the expansion
 reads (da 'første', 'enogtyvende') becomes an ordinal placeholder, which
 restore_ordinals writes with the language's canonical suffix ('1.', '21.').
 Delegates to operators.expand_written_numbers_protecting_ordinals().
+
+### `expand_written_numbers_to_digits_protecting_ordinals_keeping_emails`
+
+**Base class:** `TextStep`
+
+Convert written numbers to digits, leaving e-mail addresses as they are.
+
+Same as expand_written_numbers_to_digits_protecting_ordinals, run on the text
+between the addresses that protect_email_symbols_keeping_sentence_end holds as
+one token: an expansion that splits letters from digits ("john123" ->
+"john 123") would cut the address apart.
 
 ### `expand_www_abbreviation`
 
@@ -377,6 +513,18 @@ Convert number words back to digits when adjacent to 'dot' (IPs/versions).
 Single-character entries (e.g. 'o') are excluded to avoid false positives
 in non-numeric contexts.
 
+### `fix_dot_adjacent_number_words_matching_folded_words`
+
+**Base class:** `TextStep`
+
+Convert number words back to digits next to the dot word, in folded spelling.
+
+Same as fix_dot_adjacent_number_words ('zero dot one' -> '0 dot 1'), which runs
+after remove_diacritics, but with operators.config.digit_words and the dot word
+folded like the text (casefold, symbols, diacritics), so a digit word written with
+an accent matches (fr "deux point zéro" -> "2 point 0"). Single-character digit
+words are skipped, as there.
+
 ### `fix_one_word_in_numeric_contexts`
 
 **Base class:** `TextStep`
@@ -399,6 +547,8 @@ runs the language's fix with the glued markers taken out, then puts them back
 on the same words ("2 ¶1"). A marker with a space on both sides (a comma or a
 sentence end, "2023, uma pessoa") stays a boundary. When the fix changes the
 number of words, the markers cannot be put back and the text is fixed as is.
+A clock time ("às 3:00 uma pessoa") is not a number next to the word: it is
+held while the fix runs.
 
 ### `fix_version_number_v_prefix`
 
@@ -451,6 +601,18 @@ suffix ('1er'), the same form a digit ordinal ('1re') gets.
 Format '5 45 p m' -> '5:45 pm' and '545 pm' -> '5:45 pm'.
 
 Reads operators.config.am_word and operators.config.pm_word.
+No-op when either is None.
+
+### `format_time_patterns_with_ampm_reading_clock_hours`
+
+**Base class:** `TextStep`
+
+Format '5 45 p m' -> '5:45 pm' and '545 pm' -> '5:45 pm', for a valid clock time only.
+
+Same as format_time_patterns_with_ampm, except that the hour must be 1 to 12
+and the minutes 00 to 59: a year or a count before the word "am" ("in 2020 am
+I right", "the 1950 AM radio") stays a number, where format_time_patterns_with_ampm
+writes "20:20 am". Reads operators.config.am_word and operators.config.pm_word.
 No-op when either is None.
 
 ### `join_hyphenated_compounds`
@@ -529,11 +691,40 @@ ellipsis is still removed, as speech recognition writes one between dictated
 digits ("un. Deux. Trois."), and so is the Arabic comma, for the same reason
 (the typed "٠، ٥، ١" is read as one number too).
 
+### `normalize_time_formats_keeping_quantities`
+
+**Base class:** `TextStep`
+
+Normalize time formats, leaving quantities that look like a time as they are.
+
+Same as normalize_numeric_time_formats, except in a language whose clock times
+convert_clock_times reads, telling them from the quantities said the same way (ro
+"la opt zece oameni", "după trei și jumătate de ani"): there it leaves the text as
+it is. Delegates to operators.normalize_time_formats_keeping_quantities().
+
 ### `protect_decimal_separator`
 
 **Base class:** `ProtectStep`
 
 Protect the decimal separator from being removed by RemoveSymbolsStep.
+
+### `protect_decimal_separator_in_either_convention`
+
+**Base class:** `ProtectStep`
+
+Protect the decimal separator, and the other separator before one or two digits.
+
+Same as protect_decimal_separator, which protects the language's own decimal
+separator between any two digit groups. The other separator ("." when the
+language writes ",", and the reverse) is protected too when one or two digits
+follow it and the number goes no further ("3.5 Prozent" in German): such a
+group cannot be a thousands group, and it would otherwise be read as two
+numbers. Numbers with more groups ("1.2.3", "192.168.1.1") and a number glued
+to a letter ("v1.5") are left alone, and so is one followed by a dot, a day
+and a month ("am 3.5." in German). A clock time ("12.30 Uhr") is held
+before this step runs. This is the rule of the open fix for #53 (PR #62),
+which changes protect_decimal_separator itself; gladia-4 takes it under this
+name so that gladia-3 does not change.
 
 ### `protect_digit_ordinals`
 
@@ -557,6 +748,23 @@ writes the placeholder back with the language's canonical suffix.
 Replace @ and . inside email addresses with placeholders.
 
 A single email match requires protecting two different symbols (@ → EMAIL_AT, . → EMAIL_DOT) in one pass. ProtectStep handles exactly one placeholder per substitution.
+
+### `protect_email_symbols_keeping_sentence_end`
+
+**Base class:** `TextStep`
+
+Hold an e-mail address as one token, its @ and dots as placeholders.
+
+Same placeholders as protect_email_symbols, with two differences:
+
+- the address cannot end with a dot, so the full stop of the sentence after
+  it stays punctuation ("john@example.com. Thanks" -> "... dot com thanks",
+  where protect_email_symbols writes "... dot com dot thanks");
+- the address is lower-cased and its placeholders are glued to its parts, so
+  it is one token, which expand_alphanumeric_codes leaves whole
+  ("JOHN.DOE@EXAMPLE.COM" and "john123@example.com" are not spelled out).
+
+Uses TextStep directly: one match holds two different placeholders.
 
 ### `protect_hyphenated_letter_spelling`
 
@@ -762,6 +970,30 @@ is remove_filler_words.
 **Base class:** `TextStep`
 
 Remove # symbol before numbers (#1 -> 1).
+
+### `remove_hesitation_sounds`
+
+**Base class:** `TextStep`
+
+Remove hesitation sounds (um, euh, äh, øh) and their lengthened forms (ummm, euhhh).
+
+Reads operators.config.hesitation_sounds, the sounds that are never a word of the
+language, or operators.config.filler_words when a language does not set it, or the
+language-neutral sounds ('hmm', 'eee', 'yyy') when it sets neither. Each
+sound also matches its lengthened forms, each letter repeated ('eh' matches 'ehhh'),
+never a shorter form. Runs before remove_diacritics, on the speaker's spelling, so a
+sound is never matched against a word it folds into (da 'øh', es 'está'). A sound
+listed in operators.config.hesitation_units ('mm') is kept after a number, where it is
+the unit ('5 mm').
+
+### `remove_leading_zero_from_clock_times`
+
+**Base class:** `TextStep`
+
+Write the hour of a clock time without its leading zero ("09:30" -> "9:30").
+
+A time is written the same whether it was typed with two hour digits or said
+("nine thirty" -> "9:30"). Runs after restore_time_colon.
 
 ### `remove_letter_spelling_markers`
 
@@ -1055,6 +1287,25 @@ convert_oclock_to_numeric_time, which runs next, reads "five oclock" as it reads
 "five o'clock". No operation when either field is None.
 
 ## Word Steps
+
+### `apply_folded_word_replacements_keeping_standard_words`
+
+**Base class:** `WordStep`
+
+Apply single-word replacements written in natural spelling to the folded words.
+
+Same table as apply_word_replacements_keeping_standard_words, with every key and
+value folded like the text before the word stage (see ``fold_like_text``): a key
+written with a capital, an accent or a "²" matches (es "núm", da "grøntsager",
+"dB", "m²"), and a value never brings back an accent the text lost (es "etcétera"
+-> "etcetera"), while it keeps the letters of the language (da "og så videre"). In
+a language that keeps letters, a word no key matches as spelled is looked up in its
+fully folded form, as the tables were written for gladia-3 (fi "mä" matches "ma"
+-> "minä"). A key written
+with a dot is an abbreviation read with its dot and is left out, and so is a key
+that folds onto a standard word (sv "sånt" onto "sant"). Keys that fold to
+several words ("week-end") are applied by apply_folded_word_replacements_across_words.
+Skips email tokens.
 
 ### `apply_word_replacements`
 

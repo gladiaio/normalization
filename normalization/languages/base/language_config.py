@@ -33,6 +33,12 @@ SpelledOrdinals: TypeAlias = dict[str, str]
 Matched as whole words, case-insensitively. Example (German): {'ersten': '1', 'zweite': '2'}
 """
 
+DottedAbbreviations: TypeAlias = dict[str, str]
+"""Maps an abbreviation written with its dot (or other mark) to its full word.
+Matched case-sensitively, as a whole token followed by another word.
+Example (Spanish): {'D.': 'don', 'Dña.': 'doña', 'Tel.': 'teléfono'}
+"""
+
 CharacterReplacements: TypeAlias = dict[str, str]
 """Maps single characters to their canonical replacement (possibly empty to delete).
 Applied character by character, before any other text step.
@@ -71,6 +77,16 @@ class LanguageConfig:
     None, or a symbol it does not list = the word of ``currency_symbol_to_word``."""
     filler_words: list[str] = field(default_factory=list)
     """Words to ignore during parsing."""
+    hesitation_sounds: list[str] | None = None
+    """The hesitations remove_hesitation_sounds deletes: sounds that are never a word of
+    the language (en 'um', fr 'euh', de 'äh', da 'øh'), written as the speaker writes them,
+    diacritics included. A word with a meaning ('yeah', 'bueno', 'halt', 'bare') is never
+    one, even as a discourse marker. Each entry also matches its lengthened forms ('ehh',
+    'ummm'), never a shorter one. Kept apart from ``filler_words``, which steps of earlier
+    presets read. None = that step reads ``filler_words``."""
+    hesitation_units: list[str] = field(default_factory=lambda: ["mm"])
+    """Hesitations that are also a unit symbol ('mm', the millimetre). remove_hesitation_sounds
+    keeps them after a number ('a 5 mm screw')."""
     oclock_word: str | None = None
     """The word or phrase meaning 'o'clock' in this language (e.g. "o'clock" for English).
     Used by convert_oclock_to_numeric_time. None = step is skipped."""
@@ -92,6 +108,11 @@ class LanguageConfig:
     ``sentence_replacements`` without the entries that rewrite a standard word into
     another word (nl 'checks' -> 'cheques'). Kept apart from ``sentence_replacements``,
     which steps of earlier presets read. None = that step reads ``sentence_replacements``."""
+    dotted_abbreviations: DottedAbbreviations | None = None
+    """Abbreviations written with their dot, expanded while the dot is still there
+    (es 'D. Juan' -> 'don Juan', 'Tel. 912' -> 'teléfono 912'), so the same letters
+    without a dot ('me da igual', 'vitamina D') stay as they are.
+    Used by expand_dotted_abbreviations. None = step is skipped."""
     digit_words: DigitWords | None = None
     """Maps word forms of single digits (0-9) to their digit characters.
     Used by steps that recognize isolated digit words in sequences or
@@ -185,6 +206,62 @@ class LanguageConfig:
     number stays apart ("zwanzig dreißig" -> "20 30"). Read only by
     expand_written_numbers_protecting_ordinals (gladia-4); earlier presets keep the
     expansion as it is."""
+    clock_time_words_before: list[str] | None = None
+    """Words written right before a clock time and nothing else, as typed (da
+    ["klokken", "kl."], it ["alle"]). After one of them, an hour of 0-23 and two-digit
+    minutes joined by a dot ("kl. 19.30") are a time, and so are an hour and minutes
+    said as words ("klokken nitten tredive"). Read by convert_clock_times (gladia-4).
+    None = only the forms that need no such word are read."""
+    clock_time_prepositions: list[str] | None = None
+    """Prepositions often written before a clock time, as typed (de ["um", "bis"],
+    en ["at"]). They also come before amounts and years, so after one of them only
+    spoken minutes with a fixed meaning ("um halb zehn") and a clock hour of 1-12
+    with its minutes said as words ("at eight thirty") are read. Read by
+    convert_clock_times (gladia-4)."""
+    clock_full_hour_cues: list[str] | None = None
+    """Words after which a bare hour is a whole hour, as typed (es ["a las", "a la"],
+    da ["klokken"]): "a las ocho" -> "a las 8:00". Read by convert_clock_times
+    (gladia-4)."""
+    clock_time_words_after: list[str] | None = None
+    """Words written right after a clock time, as typed (de ["Uhr"], nl ["uur"]):
+    "12.30 Uhr" is a time, written "12:30" like "12:30". Read by convert_clock_times
+    (gladia-4)."""
+    clock_hour_words: list[str] | None = None
+    """Words written after the hour, before its minutes or alone (fr ["h", "heures"],
+    de ["Uhr"]): "14h30" -> "14:30", "à 8 heures" -> "à 8:00". Alone, only after a
+    clock time word or a preposition ("pendant 8 heures" is a duration). Read by
+    convert_clock_times (gladia-4)."""
+    clock_range_starts: list[str] | None = None
+    """Words that open a range of hours, as typed (fr ["de", "entre"], de ["von"]):
+    "de 9h à 17h" -> "de 9:00 à 17:00". Read by convert_clock_times (gladia-4)."""
+    clock_range_ends: list[str] | None = None
+    """Words between the two hours of a range, as typed (fr ["à", "et"], de ["bis"]).
+    Read by convert_clock_times (gladia-4)."""
+    clock_minutes_joiners: list[str] | None = None
+    """Words said between the hour and its minutes after a clock time word or a
+    preposition, as typed (ro ["și"]): "la opt și treizeci" -> "la 8:30", like "la opt
+    treizeci". Minutes of 1-9 only after a clock time word ("la ora opt și trei").
+    Read by convert_clock_times (gladia-4)."""
+    clock_hour_numbers: dict[str, int] | None = None
+    """Words read as an hour in a clock time only (es {"una": 1}: "a la una"). Read
+    by convert_clock_times (gladia-4)."""
+    clock_named_hours: dict[str, int] | None = None
+    """Names of an hour, read as that whole hour after a clock time word or a
+    preposition only (fr {"midi": 12, "minuit": 0}: "à midi" -> "à 12:00", "le Midi"
+    stays). Read by convert_clock_times (gladia-4)."""
+    clock_full_hour_words: list[str] | None = None
+    """Words that make the hour before them a full hour ("o clock" in English:
+    "five o clock" -> "5:00"). Read by convert_clock_times (gladia-4)."""
+    clock_minutes_after_hour: dict[str, int] | None = None
+    """Spoken minutes said after the hour, mapped to the minutes they add (negative:
+    take away): fr {"et quart": 15, "moins le quart": -15}, es {"y media": 30}. Read
+    after a clock time word or a clock hour word only ("a las tres y media",
+    "huit heures et quart"). Read by convert_clock_times (gladia-4)."""
+    clock_minutes_before_hour: dict[str, int] | None = None
+    """Spoken minutes said before the hour, mapped to the minutes they add to it
+    (negative: take away): en {"half past": 30, "quarter to": -15}, de {"halb": -30}
+    ("halb zehn" -> "9:30"). A one-word phrase is read after a clock time word only
+    ("um halb zehn"). Read by convert_clock_times (gladia-4)."""
     am_word: str | None = None
     """Canonical AM time designator (e.g. "am" for English).
     Used by am/pm time formatting steps. None = am/pm steps are skipped."""
@@ -284,3 +361,8 @@ class LanguageConfig:
     """Forms of ``currency_words`` that are also ordinary words (en 'real', 'won'; fr
     'livre', 'franc'): written for a symbol or code, but left as they are when spelled
     ('the 3 real problems', 'un livre'). None = every form is read as money."""
+    standard_words_matching_folded_keys: frozenset[str] | None = None
+    """Standard words that a key of the word table spells once folded (sv 'sant', the
+    folded 'sånt'; 'nat', the folded 'nät'). Folded, the text cannot tell them apart,
+    so apply_folded_word_replacements_keeping_standard_words leaves those keys out.
+    None = no key is left out."""
