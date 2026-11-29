@@ -95,6 +95,9 @@ FINNISH_CONFIG = LanguageConfig(
         "aha",
         "aa",
     ],
+    # Read by remove_hesitation_sounds (gladia-4): sounds that are never a word.
+    # Not "tuota", "tota", "niinkun", "tavallaan", "aha" or "aa" (the letter A).
+    hesitation_sounds=["eh", "öö", "hm", "mm", "mhm"],
     digit_words=_FINNISH_DIGIT_WORDS,
     number_words=[
         *_FINNISH_DIGIT_WORDS,

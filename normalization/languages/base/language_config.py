@@ -77,6 +77,16 @@ class LanguageConfig:
     None, or a symbol it does not list = the word of ``currency_symbol_to_word``."""
     filler_words: list[str] = field(default_factory=list)
     """Words to ignore during parsing."""
+    hesitation_sounds: list[str] | None = None
+    """The hesitations remove_hesitation_sounds deletes: sounds that are never a word of
+    the language (en 'um', fr 'euh', de 'äh', da 'øh'), written as the speaker writes them,
+    diacritics included. A word with a meaning ('yeah', 'bueno', 'halt', 'bare') is never
+    one, even as a discourse marker. Each entry also matches its lengthened forms ('ehh',
+    'ummm'), never a shorter one. Kept apart from ``filler_words``, which steps of earlier
+    presets read. None = that step reads ``filler_words``."""
+    hesitation_units: list[str] = field(default_factory=lambda: ["mm"])
+    """Hesitations that are also a unit symbol ('mm', the millimetre). remove_hesitation_sounds
+    keeps them after a number ('a 5 mm screw')."""
     oclock_word: str | None = None
     """The word or phrase meaning 'o'clock' in this language (e.g. "o'clock" for English).
     Used by convert_oclock_to_numeric_time. None = step is skipped."""
@@ -227,6 +237,11 @@ class LanguageConfig:
     clock_range_ends: list[str] | None = None
     """Words between the two hours of a range, as typed (fr ["à", "et"], de ["bis"]).
     Read by convert_clock_times (gladia-4)."""
+    clock_minutes_joiners: list[str] | None = None
+    """Words said between the hour and its minutes after a clock time word or a
+    preposition, as typed (ro ["și"]): "la opt și treizeci" -> "la 8:30", like "la opt
+    treizeci". Minutes of 1-9 only after a clock time word ("la ora opt și trei").
+    Read by convert_clock_times (gladia-4)."""
     clock_hour_numbers: dict[str, int] | None = None
     """Words read as an hour in a clock time only (es {"una": 1}: "a la una"). Read
     by convert_clock_times (gladia-4)."""
@@ -346,3 +361,8 @@ class LanguageConfig:
     """Forms of ``currency_words`` that are also ordinary words (en 'real', 'won'; fr
     'livre', 'franc'): written for a symbol or code, but left as they are when spelled
     ('the 3 real problems', 'un livre'). None = every form is read as money."""
+    standard_words_matching_folded_keys: frozenset[str] | None = None
+    """Standard words that a key of the word table spells once folded (sv 'sant', the
+    folded 'sånt'; 'nat', the folded 'nät'). Folded, the text cannot tell them apart,
+    so apply_folded_word_replacements_keeping_standard_words leaves those keys out.
+    None = no key is left out."""

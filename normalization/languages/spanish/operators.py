@@ -127,6 +127,9 @@ SPANISH_CONFIG = LanguageConfig(
         "este",
         "esta",
     ],
+    # Read by remove_hesitation_sounds (gladia-4): sounds that are never a word.
+    # Not "bueno", "este" (nor "está"), "mujer", "vamos" and the other words.
+    hesitation_sounds=["eh", "ehm", "mm", "mh"],
     sentence_replacements=None,
     digit_words={"cero": "0", **_ONE_TO_NINE},
     number_words=[
