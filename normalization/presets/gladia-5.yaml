@@ -7,6 +7,7 @@ resolve_language_code: true
 # The language modules added after gladia-4 was published. gladia-3 and gladia-4 do not
 # list them, so they keep reading these languages with the default pipeline.
 opt_in_language_modules:
+  - he
   - ru
 
 stages:

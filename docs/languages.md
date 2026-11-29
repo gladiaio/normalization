@@ -16,7 +16,7 @@ A language module added after a preset was published is *opt-in*: only a preset 
 | `es` | Spanish |
 | `fi` | Finnish |
 | `fr` | French |
-| `he` | Hebrew |
+| `he` | Hebrew (`gladia-5` only: spoken numbers, a geresh or gershayim kept inside the word) |
 | `it` | Italian |
 | `nl` | Dutch |
 | `no` | Norwegian |

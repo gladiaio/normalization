@@ -11,7 +11,7 @@ def test_hebrew_is_registered():
 
 @pytest.fixture(scope="module")
 def he():
-    return load_pipeline("gladia-3", "he")
+    return load_pipeline("gladia-5", "he")
 
 
 @pytest.mark.parametrize(
