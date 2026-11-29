@@ -72,6 +72,7 @@ def test_number_switches_are_off_by_default(text: str, expected: str) -> None:
         ("scorul e unu ", "la", ""),
         ("", "la", ", trei oameni"),
         ("", "după", " de ani"),
+        ("", "la", "-1"),
     ],
 )
 def test_is_quantity(before: str, cue: str, after: str) -> None:
@@ -88,6 +89,7 @@ def test_is_quantity(before: str, cue: str, after: str) -> None:
         ("", "la ora", " oameni"),
         ("a ajuns ", "la", " acasă"),
         ("", "", " plecăm"),
+        ("", "la", " și plecăm"),
     ],
 )
 def test_is_not_quantity(before: str, cue: str, after: str) -> None:

@@ -74,6 +74,9 @@ def test_step_is_registered():
         ("ro", "între 8 și 16", "între 8:00 și 16:00"),
         # A range said with a word that only marks a clock time is one of hours.
         ("ro", "de la ora 9 la ora 12", "de la ora 9:00 la ora 12:00"),
+        # A word ending like a plural that is no noun.
+        ("ro", "la opt și plecăm", "la 8:00 și plecăm"),
+        ("ro", "la 8 vii", "la 8:00 vii"),
         # Minutes of up to three words.
         ("es", "las nueve cuarenta y cinco", "las 9:45"),
     ],
@@ -140,6 +143,8 @@ def test_clock_times_are_read(language: str, text: str, expected: str):
         ("ro", "plătim la 1 decembrie"),
         ("ro", "scorul e unu la cinci"),
         ("ro", "la doi, trei oameni"),
+        ("ro", "s-a terminat la 3-0"),
+        ("ro", "la 1/2 din preț"),
         # A range of numbers: neither end is read on its own.
         ("ro", "de la 1 la 10"),
         ("ro", "de la 3 la 4 ani"),

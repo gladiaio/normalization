@@ -118,6 +118,15 @@ _TIMES_OF_DAY = {
 # only the units of time and "persoane" are listed among the "-e" plurals.
 _PLURAL_ENDINGS_AFTER_TIME = ("i", "uri")
 _PLURALS_IN_E = {"ore", "zile", "minute", "secunde", "persoane"}
+# Words ending like an "-i" plural that follow a time and are no noun: "la opt și
+# plecăm", "la opt ai zis", "la 8 vii?".
+_NOT_NOUNS_AFTER_TIME = {
+    "și", "si", "ai", "vii", "mai", "îi", "ii", "îți", "iti", "ți", "ti", "îmi", "imi",
+    "mi", "își", "isi", "și-i", "nici", "fi", "ori",
+}  # fmt: skip
+# A number glued to the next by a dash, a slash or a colon is no whole hour: "la 2-1",
+# "la 1/2", "la 8-16".
+_GLUED_NUMBER = re.compile(r"[-–/:]\d")
 # After "ora"/"orele" ("the hour") a phrase is a time whatever follows it.
 _TIME_ONLY_CUES = {"ora", "orele"}
 # A day of the month after "la" is a date, not a time: "la 1 decembrie".
@@ -169,6 +178,8 @@ class RomanianTimeNormalizer:
             if cue_word == "la" and cue_at > 0 and not b_parts[cue_at - 1][2]:
                 if self._number([b_words[cue_at - 1]]):
                     return True  # "unu la cinci", "de la patru la trei"
+        if _GLUED_NUMBER.match(after):
+            return True
         _, parts, words = _split(f"0{after}")
         if self._amount_follows(words, parts, 0):
             return True
@@ -178,6 +189,10 @@ class RomanianTimeNormalizer:
         following = words[1]
         if following in _MONTHS or self._number([following]):
             return True
+        # "și" and a number the minutes were not read from: "la trei și patru ore".
+        if following in _AND and len(words) > 2 and not parts[1][2]:
+            if self._number([words[2]]):
+                return True
         return (
             not parts[0][2]
             and cue_word not in _TIME_ONLY_CUES
@@ -251,6 +266,8 @@ class RomanianTimeNormalizer:
         if following == "de":
             joined = last + 2 < len(words) and not parts[last + 1][2]
             return joined and words[last + 2] not in _TIMES_OF_DAY
+        if following in _NOT_NOUNS_AFTER_TIME:
+            return False
         return following in _PLURALS_IN_E or counted_noun(
             following, _PLURAL_ENDINGS_AFTER_TIME
         )
