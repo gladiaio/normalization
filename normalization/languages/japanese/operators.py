@@ -1,7 +1,7 @@
 from normalization.languages.base import LanguageConfig, LanguageOperators
 from normalization.languages.japanese.number_normalizer import JapaneseNumberNormalizer
 from normalization.languages.japanese.replacements import JAPANESE_REPLACEMENTS
-from normalization.languages.registry import register_language
+from normalization.languages.registry import register_opt_in_language
 
 # Horizontal Japanese writes numbers with "." for decimals and "," every three
 # digits (公用文作成の考え方, 2022, I-4 イ: "5,000  62,250円  1,254,372人").
@@ -18,7 +18,7 @@ JAPANESE_CONFIG = LanguageConfig(
 )
 
 
-@register_language
+@register_opt_in_language
 class JapaneseOperators(LanguageOperators):
     def __init__(self) -> None:
         super().__init__(JAPANESE_CONFIG)
