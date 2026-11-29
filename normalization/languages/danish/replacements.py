@@ -157,3 +157,18 @@ DANISH_REPLACEMENTS: dict[str, str] = {
     "frk": "frøken",
     "fr": "fru",
 }
+
+# Keys that are also a standard Danish word or name, which a token read without its
+# context cannot tell apart: "ha" (have, the laugh "ha ha"), "mia" and "maks" (first
+# names), "bla" ("bla bla bla"), "medium", "kikker" (binoculars) and the singular
+# "krone" (also a crown). The unit and amount abbreviations are expanded after or
+# before a number, and "bl.a." with its dots, by expand_contractions_and_short_forms.
+_STANDARD_WORDS = frozenset({"ha", "mia", "maks", "bla", "medium", "kikker", "krone"})
+
+DANISH_REPLACEMENTS_KEEPING_STANDARD_WORDS: dict[str, str] = {
+    word: replacement
+    for word, replacement in DANISH_REPLACEMENTS.items()
+    if word not in _STANDARD_WORDS
+}
+"""Read by apply_word_replacements_keeping_standard_words (gladia-4).
+DANISH_REPLACEMENTS, which apply_word_replacements reads, stays as it is."""

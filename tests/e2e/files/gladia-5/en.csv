@@ -1,0 +1,497 @@
+input,expected
+#1 spot,1 spot
+"$1,000,000",1000000 dollars
+$5 and $10,5 dollars and 10 dollars
+$50.75 total,50 dollars 75 total
++1 (619) 981-0181,+16199810181
+05 45 pm,5:45 pm
+05:45pm,5:45 pm
+"1,234.56",1234 point 56
+1.1.1.1,1 dot 1 dot 1 dot 1
+10 a m,10 am
+1012 am,10:12 am
+10:00 pm,10 pm
+10:12 pm,10:12 pm
+10:54 a m,10:54 am
+11 a m,11 am
+1145 pm,11:45 pm
+12 p m,12 pm
+12:34 p m,12:34 pm
+Let's meet at noon o'clock,let us meet at 12:00
+Appointment is at 3 o'clock,appointment is at 3:00
+192.168.1.1,192 dot 168 dot 1 dot 1
+2 < 5,2 less than 5
+3.14,3 point 14
+5 45 p m,5:45 pm
+5 > 3,5 greater than 3
+5 a m,5 am
+5.45 p.m.,5:45 pm
+50°C,50 degrees celsius
+545 pm,5:45 pm
+6 p m,6 pm
+602 am,6:02 am
+6:00 am,6 am
+6:24 am,6:24 am
+9.8 m/s,9 point 8 m/s
+About ¢25,about 25 cents
+About ¢25 cents only,about 25 cents only
+About ¥1000 yen total,about 1000 yen total
+admin+tag@example.com,admin tag at example dot com
+api.endpoint.v2,api dot endpoint dot v 2
+at eleven twenty-five a.m,at 11:25 am
+at French numbers plus three three oh six six two seven three two six four three,at french numbers +330662732643
+at ten o'clock,at 10:00
+at two p.m,at 2 pm
+at two thirty p.m,at 2:30 pm
+bob b-o-b dupov d-u-p-o-v,bob b o b dupov d u p o v
+CAPS@EXAMPLE.COM,caps at example dot com
+Contact john.doe@company.co.uk now,contact john dot doe at company dot co dot uk now
+Contact me at john@example.com please,contact me at john at example dot com please
+example.com,example dot com
+file.txt,file dot txt
+first.last+tag@subdomain.example.com,first dot last tag at subdomain dot example dot com
+francois.dupont@gladia.io,francois dot dupont at gladia dot io
+good bye,goodbye
+he ain't gonna,he is not going to
+hello (yeah) there,hello yeah there
+I have $20 dollars here,i have 20 dollars here
+is +16209113040,is +16209113040
+is one 620 911 3040,is 16209113040
+is plus 33 6 80 63 10 00,is +33680631000
+is plus 330662732643,is +330662732643
+is plus one 620 911 3040,is +16209113040
+It costs £30 pounds,it costs 30 pounds
+It costs €50,it costs 50 euros
+It's 12.5 dollars,it is 12 point 5 dollars
+j o h a n n,j o h a n n
+jane_smith@test.co.uk,jane smith at test dot co dot uk
+john j-o-h-n doe d-o-e,john j o h n doe d o e
+my name is B.O.B,my name is bob
+john.doe@company.org,john dot doe at company dot org
+lemme see,let me see
+my phone number is o 4 5 o 6 4 3 2 1 1 and,my phone number is 0450643211 and
+ninety nine items,99 items
+o 4 5 o 6 4 3 2 1 1,0450643211
+o 4 5 o 6 4 3 2 1 6,0450643216
+o 4 5 o 6 4 3 2 1 o,0450643210
+one apple,1 apple
+one billion dollars,1000000000 dollars
+one hundred,100
+one hundred people,100 people
+one hundred thousand items,100000 items
+one million dollars,1000000 dollars
+One million dollars total,1000000 dollars total
+one thousand dollars,1000 dollars
+one thousand three hundred and thirty seven,1337
+"one, two, three",1 2 3
+Plus 1 16 plus equals one.,+116 plus equals one
+plus 1-619-981-0181,+16199810181
+she ain't gonna,she is not going to
+Temperature is 98.6 degrees,temperature is 98 point 6 degrees
+ten thousand people,10000 people
+test@example.com,test at example dot com
+test@example.com.,test at example dot com
+test@gladia.io.,test at gladia dot io
+That's £100,that is 100 pounds
+The code is ABC123 here,the code is abc 123 here
+The price is $99,the price is 99 dollars
+The price is 99.99,the price is 99 point 99
+The price is €50 euros,the price is 50 euros
+The word [inaudible] is here,the word inaudible is here
+twenty one dogs,21 dogs
+twenty three people,23 people
+twenty two items,22 items
+two hundred items,200 items
+two million people,2000000 people
+two thousand,2000
+two thousand items,2000 items
+user.name@domain.com,user dot name at domain dot com
+user@domain.com,user at domain dot com
+user@sub.domain.example.org,user at sub dot domain dot example dot org
+Version 1.0.0 released,version 1 dot 0 dot 0 released
+version 2.5.1,version 2 dot 5 dot 1
+Visit www.example.com today,visit w w w dot example dot com today
+Look at my v12 motor,look at my v 12 motor
+www.example.com,w w w dot example dot com
+x = 5,x equals 5
+"zip code 92103, U.S.",zip code 92103 us
+£5.50,5 pounds 50
+¥1000,1000 yen
+ø in Danish,o in danish
+€20 or €30,20 euros or 30 euros
+my  name is bob,my name is bob
+thirteen dogs,13 dogs
+fifteen items,15 items
+forty people,40 people
+sixty items,60 items
+seventy two,72
+eighty nine,89
+four hundred,400
+five thousand dollars,5000 dollars
+three thousand five hundred,3500
+two billion people,2000000000 people
+itchys,itches
+cannot,cannot
+peoples,peoples
+telephone,telephone
+talk,talk
+rudolph,rudolf
+pound,pound
+because,because
+solution,solution
+motherfuka,motherfucker
+all right,all right
+paul s,paul s
+40 for point 5,44 point 5
+40 four point 5,44 point 5
+eleventh 2000 and twelve,11th 2012
+eleventh 2 thousand and twelve,11th 2012
+eleventh 2 thousaond and twelve,11th 2012
+25 hundred,2500
+35 hundred,3500
+20 hundred,2000
+20 thirteen,2013
+30 two,32
+20 one,21
+20 twenty,2020
+10 thousand,10000
+"That's fifty.",that is 50
+"where people hit sixty, seventy.",where people hit 60 70
+nonfiction book,non fiction book
+non-fiction book,non fiction book
+the first of May,the 1st of may
+the 1st of May,the 1st of may
+on the third floor,on the 3rd floor
+on the 3rd floor,on the 3rd floor
+the first 2 May,the 1st 2 may
+the 1st 2 May,the 1st 2 may
+May one,may one
+page one,page one
+"He was born on July 4, 1976.",he was born on july 4 1976
+I was born in 1984. Nineteen people came.,i was born in 1984 19 people came
+It takes 2-3 days.,it takes 2 3 days
+in 2020 50 people died,in 2020 50 people died
+I'm 5'10,i am 5 10
+05/02/2024,05 02 2024
+The score was 2:1.,the score was 2 1
+Call 06 12 34 56 78.,call 0612345678
+zero six 12 34 56 78,0612345678
+one two three four,1234
+Call 555-123-4567.,call 5551234567
+fifty-three zero zero,5300
+"$1,200,000,000",1200000000 dollars
+"£2,500,000,000 was spent",2500000000 pounds was spent
+"1.234,56",1234 point 56
+500-1000 euros,500 1000 euros
+10-15 %,10 15 percent
+1990-1995,1990 1995
+Call 555-1234.,call 555 1234
+"1,2,3",1 2 3
+"1, 2, 3",1 2 3
+I have 1 dog,i have one dog
+I have one dog,i have one dog
+1:1 meeting,1 1 meeting
+one to one meeting,1 to 1 meeting
+1 to 1,1 to 1
+The score was 2-1.,the score was 2 1
+the score was two to one,the score was 2 to 1
+"chapters 1, 4 and 7",chapters 1 4 and 7
+page 1,page one
+the V sign,the v sign
+Louis XIV,louis 14th
+it was Louis V,it was louis 5th
+The V sign,the v sign
+An X-ray showed it,an x ray showed it
+Super Bowl LVIII,super bowl 58
+born in MCMLXXXIV,born in 1984
+Then I went home.,then i went home
+YOU AND I,you and i
+send me your CV,send me your cv
+a 2 v 2 game,a 2 v 2 game
+5 v 3,5 v 3
+version v2.0,version v2 point 0
+version v 2.0,version v2 point 0
+I AM HERE AND IT IS FINE,i am here and it is fine
+"NASA, Nasa and nasa",nasa nasa and nasa
+U.S.A.,usa
+MP3,mp 3
+mp3,mp 3
+flight AF447,flight af 447
+flight AF 447,flight af 447
+code A1B2,code a 1 b 2
+iPhone15,iphone 15
+500 BC,500 bc
+500 bc,500 bc
+they sent an SOS,they sent an sos
+they sent an sos,they sent an sos
+she is an RN,she is an rn
+the letter U,the letter u
+the garden shed is old,the garden shed is old
+he lets me drive,he lets me drive
+i dont know,i do not know
+i don't know,i do not know
+Malcolm X,malcolm x
+read chapter V now,read chapter 5 now
+Chapter V,chapter 5
+Henry V,henry 5th
+Charles X,charles 10th
+Elizabeth I,elizabeth 1st
+John Paul II,john paul 2nd
+WORLD WAR II,world war 2
+World War II,world war 2
+after World War I,after world war one
+after World War 1,after world war one
+"act III, scene I",act 3 scene one
+"act 3, scene 1",act 3 scene one
+season V,season 5
+vitamin C,vitamin c
+plan B,plan b
+Henry the Fifth,henry 5th
+Henry 5th,henry 5th
+Elizabeth the First,elizabeth 1st
+Louis the Fourteenth,louis 14th
+it's been a long day,it has been a long day
+it has been a long day,it has been a long day
+he’s never been there,he has never been there
+she's got a car,she has got a car
+it's called a ferry,it is called a ferry
+it's made of wood,it is made of wood
+he'd gone home,he had gone home
+he had gone home,he had gone home
+she'd already finished,she had already finished
+you'd better go,you had better go
+I'd need a hand,i would need a hand
+he'd come along,he would come along
+five oclock,5:00
+five o'clock,5:00
+I can't swim,i cannot swim
+I cannot swim,i cannot swim
+I could not swim,i could not swim
+we need to talk,we need to talk
+we talked,we talked
+the solution,the solution
+the solutions,the solutions
+many peoples,many peoples
+ten tonnes,10 tonnes
+fire fire,fire fire
+"turn right, they are all right-handed",turn right they are all right handed
+alright then,all right then
+all right then,all right then
+because I said so,because i said so
+'cause I said so,because i said so
+the cause of it,the cause of it
+on Main St.,on main street
+10 Downing St,10 downing street
+Main St. and Oak Ave,main street and oak ave
+St. Paul is here,saint paul is here
+I went to St. Louis,i went to saint louis
+a rep from sales,a rep from sales
+Rep. Smith voted,representative smith voted
+Gen. Patton,general patton
+gen z,gen z
+Gen Z shoppers,gen z shoppers
+the .gov site,the gov site
+Dr. Smith,doctor smith
+it is minus two outside,it is minus 2 outside
+the temperature is minus five,the temperature is minus 5
+ten minus three,10 minus 3
+at this point two people left,at this point 2 people left
+my point one is this,my point one is this
+he tested positive five days ago,he tested positive 5 days ago
+I'm positive one of them did it,i am positive one of them did it
+two point five,2 point 5
+2.5,2 point 5
+five and six,5 and 6
+5 and 6,5 and 6
+between five and ten,between 5 and 10
+two and three people,2 and 3 people
+one and two,1 and 2
+1 and 2,1 and 2
+"chapters one, four and seven",chapters 1 4 and 7
+one hundred and five,105
+two thousand and twelve,2012
+one and a half hours,1 point 5 hours
+1.5 hours,1 point 5 hours
+one point five,1 point 5
+1.5,1 point 5
+twenty-one-year-old,21 year old
+21-year-old,21 year old
+twenty-four-hour service,24 hour service
+a three-year-old child,a 3 year old child
+a 3-year-old child,a 3 year old child
+I gave him one dollar,i gave him 1 dollar
+I gave him 1 dollar,i gave him 1 dollar
+$1,1 dollar
+one euro,1 euro
+€1,1 euro
+£1,1 pound
+one pound,1 pound
+two dollars,2 dollars
+$2,2 dollars
+one percent of the people,1 percent of the people
+1% of the people,1 percent of the people
+one per cent,1 percent
+No. 1 in the charts,number one in the charts
+no. 1,number one
+number one in the charts,number one in the charts
+St.Louis,saint louis
+42nd St,42nd street
+I'm at No. 10 Downing St,i am at number 10 downing street
+he'd read it,he would read it
+1 per cent,1 percent
+5 per cent,5 percent
+five per cent,5 percent
+I gave him one dollar.,i gave him 1 dollar
+I gave him $1.,i gave him 1 dollar
+"It is one percent, they say",it is 1 percent they say
+"It is 1%, they say",it is 1 percent they say
+The temperature is minus five.,the temperature is minus 5
+at this point two.,at this point 2
+It is one point five.,it is 1 point 5
+between one hundred and two hundred,between 100 and 200
+between 100 and 200,between 100 and 200
+two hundred and fifty thousand,250000
+Visit St. Louis,visit saint louis
+cuz I said so,because i said so
+point five,0 point 5
+.5,0 point 5
+0.5,0 point 5
+zero point five,0 point 5
+it is point five percent,it is 0 point 5 percent
+it is .5 percent,it is 0 point 5 percent
+£5,5 pounds
+5 pounds,5 pounds
+five pounds,5 pounds
+5 pound,5 pounds
+five pound,5 pounds
+$1M,1000000 dollars
+$1 million,1000000 dollars
+"1,000,000 dollars",1000000 dollars
+$20k,20000 dollars
+one dollar and one cent,1 dollar 1
+$1.01,1 dollar 1
+1 dollar 1 cent,1 dollar 1
+West Point two years ago,west point 2 years ago
+nought point five,0 point 5
+under § 230,under 230
+10 ¤ 20,10 20
+the ¶ sign starts a paragraph,the sign starts a paragraph
+John's car is red,johns car is red
+John’s car is red,johns car is red
+he said 'yes' to me,he said yes to me
+25 °C,25 degrees celsius
+25°C,25 degrees celsius
+twenty five degrees Celsius,25 degrees celsius
+it is 30 °F outside,it is 30 degrees fahrenheit outside
+it is -5 degrees,it is minus 5 degrees
+it is minus five degrees,it is minus 5 degrees
+5 + 5,5 plus 5
+6 × 7 = 42,6 times 7 equals 42
+>50 people,greater than 50 people
+the pages 10-12,the pages 10 12
+two plus two is four,2 plus 2 is 4
+bring a plus one,bring a plus one
+C plus plus,c plus plus
+R&D,r and d
+AT&T,at and t
+I code in C++ and C#,i code in c plus plus and c sharp
+№ 5,no 5
+ﬁve people,5 people
+x²,x 2
+한국어,한국어
+e-mail,email
+send me an email,send me an email
+good-bye,goodbye
+a T-shirt,a tshirt
+a well-known fact,a well known fact
+3 $,3 dollars
+$ 5,5 dollars
+10 yen,10 yen
+15 euro,15 euros
+100 USD,100 dollars
+₹500,500 rupees
+it costs five dollars fifty,it costs 5 dollars 50
+twenty pounds fifty,20 pounds 50
+"€5,50",5 euros 50
+$5.50,5 dollars 50
+five dollars and fifty cents,5 dollars 50
+$1.2 billion,1200000000 dollars
+1.2 billion dollars,1200000000 dollars
+$0.99,99 cents
+Rs. 500,500 rupees
+A$50,50 dollars
+one point two billion dollars,1200000000 dollars
+no one won the game,no one won the game
+the 3 real problems,the 3 real problems
+a polka dot,a polka dot
+I went home.Then I slept,i went home then i slept
+a.k.a. Bob,a k a bob
+JOHN.DOE@EXAMPLE.COM,john dot doe at example dot com
+write to john@example.com. Thanks,write to john at example dot com thanks
+john123@example.com,john123 at example dot com
+at eight thirty,at 8:30
+half past three,3:30
+quarter past five,5:15
+quarter to four,3:45
+five o clock,5:00
+the 1950 AM radio,the 1950 am radio
+in 2020 am I right,in 2020 am i right
+Rates are at 5.25 percent.,rates are at 5 point 25 percent
+We meet at half past one.,we meet at 1:30
+Trading at 12.50 a share.,trading at 12 point 50 a share
+See you at 8 o'clock.,see you at 8:00
+See you at eight o'clock.,see you at 8:00
+See you at 8:00.,see you at 8:00
+See you at 8.00.,see you at 8:00
+Lunch at noon.,lunch at 12:00
+Lunch at 12:00.,lunch at 12:00
+Be home by midnight.,be home by 0:00
+Be home by 0:00.,be home by 0:00
+He worked eight hours.,he worked 8 hours
+at noon o'clock,at 12:00
+We work from 9 to 5.,we work from 9:00 to 5:00
+We work from 9:00 to 5:00.,we work from 9:00 to 5:00
+from nine to five,from 9:00 to 5:00
+from 3 to 4 years,from 3 to 4 years
+between 2 and 3 percent,between 2 and 3 percent
+rate it from 1 to 10.,rate it from one to 10
+a 5 mm screw,a 5 mm screw
+35 mm film,35 mm film
+did you go? yeah.,did you go yeah
+yeah,yeah
+yep I did,yep i did
+yup that is right,yup that is right
+huh,huh
+yeah yeah yeah,yeah yeah yeah
+"erm, well",well
+"ummm, I think so",i think so
+"Hmmm, maybe",maybe
+"Uhh, mmm, okay",ok
+it costs 50 uh dollars,it costs 50 dollars
+2.5 mm of rain,2 point 5 mm of rain
+five mm wide,5 mm wide
+"mm, I see",i see
+about 40 000 people,about 40000 people
+"about 40,000 people",about 40000 people
+in 2020 50 people died,in 2020 50 people died
+It measures 29¾ inches by 24½ inches.,it measures 29 3/4 inches by 24 1/2 inches
+It measures 29 3/4 inches by 24 1/2 inches.,it measures 29 3/4 inches by 24 1/2 inches
+The 802.11n standard works at 2.4GHz.,the 802 11 n standard works at 2 point 4ghz
+The 802-11n standard works at 2.4GHz.,the 802 11 n standard works at 2 point 4ghz
+In 2020 50 000 people moved.,in 2020 50000 people moved
+call 620 911 3040,call 6209113040
+Add 3/4 cup of sugar.,add 3/4 cup of sugar
+Add 3 / 4 cup of sugar.,add 3/4 cup of sugar
+Add ¾ cup of sugar.,add 3/4 cup of sugar
+Add three quarters of a cup.,add 3/4 of a cup
+Add three fourths of a cup.,add 3/4 of a cup
+It measures twenty-nine and three quarters inches.,it measures 29 3/4 inches
+It measures 29 3 / 4 inches.,it measures 29 3/4 inches
+½ and ⅓ and ⅞,1/2 and 1/3 and 7/8
+Two thirds of them voted.,2/3 of them voted
+It is a quarter past three.,it is 3:15
+Open 24/7.,open 24 7
+Born on 03/05/2024.,born on 03 05 2024
+The score was 2-1.,the score was 2 1
+on 12/03,on 12 03
+7/8 of an inch,7/8 of an inch

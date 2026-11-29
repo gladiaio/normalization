@@ -43,3 +43,30 @@ class ReplaceCurrencyStep(TextStep):
             text = before.sub(rf"\1 {word}", text)
             text = after.sub(rf"\1 {word}", text)
         return text
+
+
+@register_step
+class ReplaceCurrencyWithSingularAfterOneStep(TextStep):
+    """Replace currency symbols with their words next to amounts, singular after 1.
+
+    Same as replace_currency, except that an amount of exactly 1 takes the singular
+    of ``operators.config.currency_symbol_to_singular_word`` ("$1" -> "1 dollar", as
+    "one dollar" and "1 dollar" are read), where replace_currency writes "1 dollars".
+    A symbol without a singular keeps the word of ``currency_symbol_to_word``.
+    """
+
+    name = "replace_currency_with_singular_after_one"
+
+    def __call__(self, text: str, operators: LanguageOperators) -> str:
+        singulars = operators.config.currency_symbol_to_singular_word or {}
+        for symbol, word in operators.config.currency_symbol_to_word.items():
+            singular = singulars.get(symbol, word)
+            before, after = _make_currency_patterns(symbol)
+
+            def _replace(match: re.Match[str], word: str = word, singular=singular):
+                amount = match.group(1)
+                return f"{amount} {singular if amount == '1' else word}"
+
+            text = before.sub(_replace, text)
+            text = after.sub(_replace, text)
+        return text
