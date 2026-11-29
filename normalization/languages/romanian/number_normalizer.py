@@ -237,6 +237,38 @@ _NOT_LINKING = {
     "fapt", "asemenea", "obicei", "ce", "când", "cand",
 }  # fmt: skip
 
+# Read with read_ordinal_contexts (gladia-4) only.
+# "de-al"/"de-a" before an ordinal, as "al"/"a" ("cel de-al doilea" = "cel de-al 2-lea").
+_ORDINAL_ARTICLES = ("al", "a")
+_ORDINAL_ARTICLES_AFTER_DE = ("de-al", "de-a")
+# Nouns after which "întâi" is the ordinal 1 ("Liga întâi", "clasa întâi", "pe întâi"
+# for the first of the month); elsewhere it is mostly the adverb "first" ("mai întâi").
+_NOUNS_BEFORE_INTAI = {
+    "liga", "clasa", "clasă", "etajul", "capitolul", "volumul", "anul", "locul",
+    "premiul", "gradul", "divizia", "rândul", "randul", "pe",
+}  # fmt: skip
+# Read with keep_de_before_non_nouns (gladia-4) only: the linking "de" is dropped only
+# before a counted noun, which after a number from 20 up is a plural ("de oameni", "de
+# grade", "de locuri") or a unit ("de euro", "de kg"). A verb ("de făcut"), an adverb
+# ("de sus") or a name ("de Crăciun") keeps it.
+_PLURAL_ENDINGS = ("i", "e", "uri")
+_UNIT_NOUNS = {
+    "euro", "ron", "usd", "kg", "g", "mg", "km", "m", "cm", "mm", "l", "ml", "ha", "mp",
+    "gb", "mb", "kb", "kw", "kwh",
+}  # fmt: skip
+_NOT_NOUNS = {
+    "aici", "azi", "astăzi", "astazi", "ieri", "mâine", "maine", "aproape", "departe",
+    "atunci", "deci", "bine", "foarte",
+}  # fmt: skip
+
+
+def counted_noun(word: str, endings: tuple[str, ...] = _PLURAL_ENDINGS) -> bool:
+    """Whether the casefolded ``word`` reads as a counted noun: a unit, or a word with a
+    plural ending that is not one of the adverbs ending like one ("aici", "mâine")."""
+    if word in _UNIT_NOUNS:
+        return True
+    return word not in _NOT_NOUNS and word.endswith(endings) and word.isalpha()
+
 
 def _alternation(words: dict[str, int]) -> str:
     """Regex alternation of the words, longest first."""
@@ -274,8 +306,18 @@ class RomanianNumberNormalizer:
         self,
         currency_symbol_to_word: dict[str, str] | None = None,
         decimal_word: str = "virgula",
+        read_ordinal_contexts: bool = False,
+        keep_de_before_non_nouns: bool = False,
     ) -> None:
+        """``read_ordinal_contexts`` and ``keep_de_before_non_nouns`` are gladia-4's: an
+        ordinal after "de-al"/"de-a" and "întâi" after a noun ("Liga întâi") are read, and
+        the linking "de" is dropped only before a counted noun ("am 20 de făcut")."""
         self._decimal = decimal_word
+        self._ordinal_articles = _ORDINAL_ARTICLES + (
+            _ORDINAL_ARTICLES_AFTER_DE if read_ordinal_contexts else ()
+        )
+        self._read_intai_after_nouns = read_ordinal_contexts
+        self._keep_de_before_non_nouns = keep_de_before_non_nouns
         self._currency: list[tuple[re.Pattern[str], re.Pattern[str], str]] = []
         for symbol, word in (currency_symbol_to_word or {}).items():
             sym = re.escape(symbol)
@@ -309,17 +351,22 @@ class RomanianNumberNormalizer:
                 limit < len(tokens) and not parts[limit - 1][2] and not parts[limit][0]
             ):
                 limit += 1
-            if i > 0 and cores[i - 1] in ("al", "a") and not parts[i - 1][2]:
+            if i > 0 and cores[i - 1] in self._ordinal_articles and not parts[i - 1][2]:
                 ordinal = self._ordinal(cores[i:limit])
                 if ordinal:
                     value, length = ordinal
                     output.append(f"{lead}{value}{parts[i + length - 1][2]}")
                     i += length
                     continue
-            if (
-                cores[i] in ("întâi", "intai")
-                and i + 1 < limit
-                and cores[i + 1] in _MONTHS
+            if cores[i] in ("întâi", "intai") and (
+                (i + 1 < limit and cores[i + 1] in _MONTHS)
+                or (
+                    self._read_intai_after_nouns
+                    and i > 0
+                    and not parts[i - 1][2]
+                    and not lead
+                    and cores[i - 1] in _NOUNS_BEFORE_INTAI
+                )
             ):
                 output.append(f"{lead}1{trail}")  # "întâi decembrie" = "1 decembrie"
                 i += 1
@@ -337,7 +384,7 @@ class RomanianNumberNormalizer:
             else:
                 output.append(tokens[i])
                 i += 1
-        text = " ".join(self._drop_linking_de(output))
+        text = " ".join(self._drop_linking_de(output, self._keep_de_before_non_nouns))
         # Currency after the numbers are digits, a symbol after its amount first, as Romanian
         # writes it: "cinci € 2 kilograme" and "5 € 2 kilograme" are "5 euro 2 kilograme".
         for before, after, word in self._currency:
@@ -406,10 +453,20 @@ class RomanianNumberNormalizer:
         return self._parse(words)
 
     @staticmethod
-    def _drop_linking_de(tokens: list[str]) -> list[str]:
-        """Drop the ``de`` that links a number of at least 20 (or ending in 00) to its noun."""
+    def _drop_linking_de(
+        tokens: list[str], only_before_counted_nouns: bool = False
+    ) -> list[str]:
+        """Drop the ``de`` that links a number of at least 20 (or ending in 00) to its noun.
+
+        With ``only_before_counted_nouns``, only when the next word reads as a counted noun.
+        """
         out: list[str] = []
         for i, token in enumerate(tokens):
+            following = (
+                _fold(_EDGE.match(tokens[i + 1]).group(2))  # type: ignore[union-attr]
+                if i < len(tokens) - 1
+                else ""
+            )
             if (
                 token.casefold() == "de"
                 and 0 < i < len(tokens) - 1
@@ -417,7 +474,8 @@ class RomanianNumberNormalizer:
                 and out[-1].isdigit()
                 and (int(out[-1]) % 100 == 0 or int(out[-1]) % 100 >= 20)
                 and tokens[i + 1][:1].isalpha()
-                and _fold(_EDGE.match(tokens[i + 1]).group(2)) not in _NOT_LINKING  # type: ignore[union-attr]
+                and following not in _NOT_LINKING
+                and (not only_before_counted_nouns or counted_noun(following))
             ):
                 continue
             out.append(token)
