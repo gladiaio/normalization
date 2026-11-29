@@ -29,6 +29,7 @@ from normalization.languages.dutch.roman_numerals import (
 )
 from normalization.languages.dutch.sentence_replacements import (
     DUTCH_SENTENCE_REPLACEMENTS,
+    DUTCH_SENTENCE_REPLACEMENTS_KEEPING_STANDARD_WORDS,
 )
 from normalization.languages.registry import register_language
 
@@ -45,6 +46,29 @@ _RE_TEMPORAL_S = re.compile(
 )
 _RE_CLITIC_S = re.compile(rf"(?<!\w){_APOST}s\b", re.IGNORECASE)
 _RE_CLITIC_TRNKM = re.compile(rf"(?<!\w){_APOST}([trnkm])\b", re.IGNORECASE)
+
+# Short forms read by expand_contractions_and_short_forms (gladia-4) only.
+# "dat's", "da's" (dat is), "wat's", "hoe's": the 's glued to these words is the verb.
+_IS_HOSTS = r"dat|da|wat|het|dit|die|hier|daar|waar|hoe|wie"
+_RE_S_IS = re.compile(rf"\b({_IS_HOSTS}){_APOST}s\b", re.IGNORECASE)
+# Any other 's glued to a word is a plural or a genitive (foto's, baby's, Jan's).
+_RE_GLUED_S = re.compile(rf"(?<=\w){_APOST}s\b")
+# 's before a word in -s, or joined to a name by a hyphen, is the old genitive "des"
+# ('s zomers, 's maandags, 's werelds, 's-Hertogenbosch), not only before the times of
+# day _RE_TEMPORAL_S knows. Before any other word it stays the verb ("dat 's goed").
+# Words in -s that "is" often precedes ("dat 's niks", "hij 's thuis") are left out.
+_IS_BEFORE = r"iets|niets|niks|thuis|alles|ergens|nergens|anders|eens|pas"
+_RE_LEADING_S = re.compile(
+    rf"(?<!\w){_APOST}s(?:\s+(?!(?:{_IS_BEFORE})\b)(?=\w+s\b)|-(?=\w))",
+    re.IGNORECASE,
+)
+# A clitic glued to the word before it (da'k, is't, heb'm, zag'r, is'n): the same
+# expansion as after a space. Not after a single letter, so "d'r" is left alone.
+_RE_GLUED_CLITIC = re.compile(rf"(?<=\w\w){_APOST}([trnkm])\b", re.IGNORECASE)
+_RE_N_FORMS = re.compile(rf"(?<!\w)(zo|m|z){_APOST}n\b", re.IGNORECASE)
+_N_FORM_TO_WORDS = {"zo": "zo een", "m": "mijn", "z": "zijn"}
+# "14u30", "8u": u is the hour (uur), not the pronoun "u".
+_RE_HOUR_U = re.compile(r"\b([01]?\d|2[0-4])u([0-5]\d)?\b", re.IGNORECASE)
 
 _CLITIC_LETTER_TO_WORD = {
     "t": "het",
@@ -144,7 +168,13 @@ DUTCH_CONFIG = LanguageConfig(
         "oké",
         "uh",
     ],
+    # Read by remove_hesitation_sounds (gladia-4): sounds that are never a word.
+    # Not "o" (the letter), "nou", "allee", "oké", or the interjections "ah", "hè".
+    hesitation_sounds=["eh", "ehm", "euh", "uh", "uhm", "hm", "mm", "mhm"],
     sentence_replacements=DUTCH_SENTENCE_REPLACEMENTS,
+    sentence_replacements_keeping_standard_words=(
+        DUTCH_SENTENCE_REPLACEMENTS_KEEPING_STANDARD_WORDS
+    ),
     digit_words=_DUTCH_DIGIT_WORDS,
     number_words=[
         *_DUTCH_DIGIT_WORDS,
@@ -237,7 +267,40 @@ class DutchOperators(LanguageOperators):
         text = _RE_CLITIC_TRNKM.sub(_clitic_sub, text)
         return text
 
+    def expand_contractions_and_short_forms(self, text: str) -> str:
+        """expand_contractions, plus the short forms it splits into stray letters.
+
+        "14u30" -> "14 uur 30", "8u" -> "8 uur"; "dat's" -> "dat is"; "foto's" ->
+        "fotos", "Jan's" -> "Jans"; "'s zomers" -> "des zomers" (but "dat 's goed" ->
+        "dat is goed"); "zo'n" -> "zo een", "m'n" -> "mijn", "z'n" -> "zijn"; a clitic
+        glued to the word before it as after a space ("da'k" -> "da ik", "is't" ->
+        "is het"). The clitics 't, 'k, 'n, 'r, 'm after a space are then expanded as
+        in expand_contractions.
+        """
+
+        def _hour_sub(m: re.Match[str]) -> str:
+            return (
+                f"{m.group(1)} uur {m.group(2)}" if m.group(2) else f"{m.group(1)} uur"
+            )
+
+        text = _RE_HOUR_U.sub(_hour_sub, text)
+        text = _RE_S_IS.sub(r"\1 is", text)
+        text = _RE_GLUED_S.sub("s", text)
+        text = _RE_LEADING_S.sub("des ", text)
+        text = _RE_N_FORMS.sub(lambda m: _N_FORM_TO_WORDS[m.group(1).lower()], text)
+        text = _RE_GLUED_CLITIC.sub(
+            lambda m: f" {_CLITIC_LETTER_TO_WORD[m.group(1).lower()]}", text
+        )
+        return self.expand_contractions(text)
+
     def get_word_replacements(self) -> dict[str, str]:
         from normalization.languages.dutch.replacements import DUTCH_REPLACEMENTS
 
         return DUTCH_REPLACEMENTS
+
+    def get_word_replacements_keeping_standard_words(self) -> dict[str, str]:
+        from normalization.languages.dutch.replacements import (
+            DUTCH_REPLACEMENTS_KEEPING_STANDARD_WORDS,
+        )
+
+        return DUTCH_REPLACEMENTS_KEEPING_STANDARD_WORDS

@@ -13,7 +13,14 @@ _RE_LETTER_WORD = re.compile(r"[^\W\d_]+")
 _RE_WHITESPACE = re.compile(r"\s+")
 _RE_DIGITS = re.compile(r"\d+")
 
-_DEFAULT_CONFIG = LanguageConfig(code="default")
+_DEFAULT_CONFIG = LanguageConfig(
+    code="default",
+    # Read by remove_hesitation_sounds (gladia-4) only, for every language without a
+    # module: sounds that are a word in none of them, each also matching its lengthened
+    # forms ("hmmm", "eeee"). Letters repeated three times, so a letter or a two-letter
+    # word is never matched.
+    hesitation_sounds=["hmm", "mhm", "mmm", "eee", "yyy"],
+)
 
 
 class LanguageOperators:
@@ -57,9 +64,42 @@ class LanguageOperators:
         """
         return text
 
+    def expand_contractions_and_short_forms(self, text: str) -> str:
+        """
+        Expand contractions like expand_contractions, plus the short forms written with
+        an apostrophe or glued to a number that expand_contractions leaves alone
+        (nl "zo'n" -> "zo een", "foto's" -> "fotos", "14u30" -> "14 uur 30").
+
+        Only a language with such short forms overrides this; the rest expand as
+        expand_contractions_without_slang does.
+        """
+        return self.expand_contractions_without_slang(text)
+
     def normalize_numeric_time_formats(self, text: str) -> str:
         """Normalize numeric time formats (e.g. 05:45pm -> 5:45 pm). No-op by default."""
         return text
+
+    def normalize_time_formats_keeping_quantities(self, text: str) -> str:
+        """
+        Normalize time formats like normalize_numeric_time_formats, leaving the quantities
+        a time-like phrase can also be (ro "la opt zece oameni") as they are.
+
+        Only a language whose time reading tells times from quantities overrides this;
+        the rest normalize as usual.
+        """
+        return self.normalize_numeric_time_formats(text)
+
+    def clock_time_is_quantity(self, before: str, cue: str, after: str) -> bool:
+        """
+        Whether a clock time that convert_clock_times (gladia-4) found after ``cue`` is
+        rather a quantity said the same way, from the text ``before`` the cue and the
+        text ``after`` the time (ro "la opt zece oameni", "a crescut la trei și
+        jumătate"). ``cue`` is empty when the time has none.
+
+        Only a language whose clock cues also come before amounts often enough to need
+        it overrides this; the rest read every clock time the step finds.
+        """
+        return False
 
     def fix_one_word_in_numeric_contexts(self, text: str) -> str:
         """

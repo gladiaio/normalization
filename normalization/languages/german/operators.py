@@ -17,7 +17,10 @@ from normalization.languages.german.ordinals import (
     ORDINAL_SUFFIXES,
     SPELLED_ORDINALS,
 )
-from normalization.languages.german.replacements import GERMAN_REPLACEMENTS
+from normalization.languages.german.replacements import (
+    GERMAN_REPLACEMENTS,
+    GERMAN_REPLACEMENTS_KEEPING_STANDARD_WORDS,
+)
 from normalization.languages.german.roman_numerals import (
     NUMERAL_NOUNS,
     REGNAL_ARTICLES,
@@ -98,6 +101,9 @@ GERMAN_CONFIG = LanguageConfig(
     currency_subunit_words=["cent", "cents", "rappen"],
     currency_and_words=["und"],
     filler_words=["äh", "ähm", "hm", "also", "naja", "halt"],
+    # Read by remove_hesitation_sounds (gladia-4): sounds that are never a word.
+    # Not "halt", "also", "naja", or "eh" (anyway).
+    hesitation_sounds=["äh", "ähm", "öh", "öhm", "ehm", "hm", "mm", "mhm"],
     sentence_replacements=GERMAN_SENTENCE_REPLACEMENTS,
     digit_words=_GERMAN_DIGIT_WORDS,
     number_words=[
@@ -177,6 +183,9 @@ class GermanOperators(LanguageOperators):
 
     def get_word_replacements(self) -> dict[str, str]:
         return GERMAN_REPLACEMENTS
+
+    def get_word_replacements_keeping_standard_words(self) -> dict[str, str]:
+        return GERMAN_REPLACEMENTS_KEEPING_STANDARD_WORDS
 
     def expand_written_numbers(self, text: str) -> str:
         return self._number_normalizer(text)
