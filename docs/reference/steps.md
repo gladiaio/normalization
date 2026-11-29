@@ -105,7 +105,7 @@ Write a clock time as the hour, the time colon and two-digit minutes.
 
 One rule for every language, read from its clock time data
 (``clock_time_words_before``, ``clock_time_prepositions``, ``clock_full_hour_cues``,
-``clock_range_starts``, ``clock_range_ends``,
+``clock_range_starts``, ``clock_range_ends``, ``clock_minutes_joiners``,
 ``clock_time_words_after``, ``clock_hour_words``, ``clock_hour_numbers``,
 ``clock_named_hours``,
 ``clock_full_hour_words``, ``clock_minutes_after_hour``,
@@ -125,13 +125,18 @@ One rule for every language, read from its clock time data
   tredive" -> "19:30"), or a clock hour of 1-12 and its minutes after a
   preposition ("at eight thirty" -> "8:30"; "ab zwanzig fünfundzwanzig" is a
   year), unless the words read together are another number (fr "quatre vingt");
+  a joiner may come between them, digits then too (ro "la opt și treizeci",
+  "la 7 și 15" -> "8:30", "7:15"), minutes of 1-9 after a joiner only after a
+  word that only marks a clock time ("la ora opt și trei" -> "8:03");
 - a whole hour after a clock time word or a preposition: with an hour word
   ("à 8 heures", "um acht Uhr", "at eight o'clock" -> "8:00"), with ".00"
   ("um 8.00"), alone after a full-hour cue ("a las ocho", "klokken otte"), or
   named ("à midi" -> "12:00", "by midnight" -> "0:00").
 
 - both ends of a range of hours, between ``clock_range_starts`` and
-  ``clock_range_ends`` ("de 9h à 17h" -> "de 9:00 à 17:00", "from 9 to 5").
+  ``clock_range_ends`` ("de 9h à 17h" -> "de 9:00 à 17:00", "from 9 to 5"), or
+  said with a word that only marks a clock time ("de la ora 9 la ora 12"). The
+  ends of a range of numbers are not read on their own ("de la 1 la 10").
 
 A word written after a time goes ("12:30 Uhr" -> "12:30"), so every written
 form of one time meets.
@@ -139,7 +144,9 @@ form of one time meets.
 Not read: a time followed by an amount's unit (a currency or "%": "um 3.50
 Euro"), an hour or minutes out of range, an hour word without a clock time word
 or a preposition ("pendant 8 heures", which may be a duration), a named hour
-elsewhere ("le Midi"). Hours and minutes said as words are read with the
+elsewhere ("le Midi"), a time the language reads as a quantity from the words
+around it (operators.clock_time_is_quantity: ro "la opt zece oameni", "la 8 la
+sută"). Hours and minutes said as words are read with the
 language's number expansion. The colon is the time-colon placeholder, which
 restore_time_colon writes back. Runs before every number step.
 
@@ -690,10 +697,10 @@ digits ("un. Deux. Trois."), and so is the Arabic comma, for the same reason
 
 Normalize time formats, leaving quantities that look like a time as they are.
 
-Same as normalize_numeric_time_formats, except that a language can tell a time from
-a quantity said the same way (ro "la opt zece oameni", "după trei și jumătate de
-ani"), and read a time the same whichever way it is written ("la opt și treizeci",
-"la 8:30"). Delegates to operators.normalize_time_formats_keeping_quantities().
+Same as normalize_numeric_time_formats, except in a language whose clock times
+convert_clock_times reads, telling them from the quantities said the same way (ro
+"la opt zece oameni", "după trei și jumătate de ani"): there it leaves the text as
+it is. Delegates to operators.normalize_time_formats_keeping_quantities().
 
 ### `protect_decimal_separator`
 
