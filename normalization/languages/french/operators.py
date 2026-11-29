@@ -21,7 +21,10 @@ from normalization.languages.french.ordinals import (
     ORDINAL_SUFFIXES,
     SPELLED_ORDINALS,
 )
-from normalization.languages.french.replacements import FRENCH_REPLACEMENTS
+from normalization.languages.french.replacements import (
+    FRENCH_REPLACEMENTS,
+    FRENCH_REPLACEMENTS_KEEPING_STANDARD_WORDS,
+)
 from normalization.languages.french.roman_numerals import (
     NUMERAL_NOUNS,
     REGNAL_ARTICLES,
@@ -32,6 +35,7 @@ from normalization.languages.french.roman_numerals import (
 )
 from normalization.languages.french.sentence_replacements import (
     FRENCH_SENTENCE_REPLACEMENTS,
+    FRENCH_SENTENCE_REPLACEMENTS_KEEPING_STANDARD_WORDS,
 )
 from normalization.languages.registry import register_language
 
@@ -111,6 +115,9 @@ FRENCH_CONFIG = LanguageConfig(
     hesitation_sounds=["euh", "heu", "hum", "hm", "mhm"],
     digit_words=_FRENCH_DIGIT_WORDS,
     sentence_replacements=FRENCH_SENTENCE_REPLACEMENTS,
+    sentence_replacements_keeping_standard_words=(
+        FRENCH_SENTENCE_REPLACEMENTS_KEEPING_STANDARD_WORDS
+    ),
     number_words=[
         "zéro",
         "un",
@@ -203,6 +210,26 @@ FRENCH_CONFIG = LanguageConfig(
     ],
 )
 
+# Read by expand_contractions_and_short_forms (gladia-4) only.
+# "M." and "MM." before a capitalised name are the titles "monsieur" and "messieurs",
+# which the word table cannot see once the dot is gone. "M" without a dot, or not before
+# a name ("la lettre M"), stays a letter.
+_RE_TITLE_BEFORE_NAME = re.compile(r"\b(MM?)\.(?=\s+[A-ZÀ-ÖØ-Þ])")
+_TITLES = {"M": "monsieur", "MM": "messieurs"}
+# "pour 100" / "pour cent" is percent after a number ("20 pour cent", "vingt pour 100");
+# elsewhere it is "for a hundred" ("de la place pour 100 personnes").
+_NUMBER = "|".join(
+    sorted(
+        (re.escape(word) for word in FRENCH_CONFIG.number_words or []),
+        key=lambda word: len(word),
+        reverse=True,
+    )
+)
+_RE_PERCENT_AFTER_NUMBER = re.compile(
+    rf"\b(\d+|{_NUMBER})\s+pour\s+(?:100|cent)\b", re.IGNORECASE
+)
+_PERCENT_WORD = FRENCH_CONFIG.symbols_to_words["%"]
+
 
 @register_language
 class FrenchOperators(LanguageOperators):
@@ -244,5 +271,20 @@ class FrenchOperators(LanguageOperators):
         """
         return self._number_normalizer(text)
 
+    def expand_contractions_and_short_forms(self, text: str) -> str:
+        """expand_contractions, plus the titles written with a dot and the percent.
+
+        "M." and "MM." before a capitalised name become "monsieur" and "messieurs" ("M.
+        Dupont" meets "Monsieur Dupont" and "Mr Dupont"); "pour 100" and "pour cent"
+        after a number become "pourcent" ("20 pour 100" meets "20 %"), and stay as they
+        are anywhere else ("de la place pour 100 personnes").
+        """
+        text = _RE_TITLE_BEFORE_NAME.sub(lambda m: _TITLES[m.group(1)], text)
+        text = _RE_PERCENT_AFTER_NUMBER.sub(rf"\1 {_PERCENT_WORD}", text)
+        return self.expand_contractions(text)
+
     def get_word_replacements(self) -> dict[str, str]:
         return FRENCH_REPLACEMENTS
+
+    def get_word_replacements_keeping_standard_words(self) -> dict[str, str]:
+        return FRENCH_REPLACEMENTS_KEEPING_STANDARD_WORDS

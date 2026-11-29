@@ -34,6 +34,31 @@ Runs first in the pipeline so that script-level variants (letter forms, native
 digits, vowel marks) are unified before protection, numeric, and symbol steps.
 Skipped when the language does not define ``character_replacements``.
 
+### `apply_folded_sentence_level_replacements_keeping_standard_words`
+
+**Base class:** `TextStep`
+
+Apply multi-word phrase replacements, matching case and accents alike.
+
+Same table as apply_sentence_level_replacements_keeping_standard_words, but a
+phrase matches whatever its case and accents: a phrase written without accents
+matches the accented text (fr "super predateur" matches "super prédateur"), as it
+would once remove_diacritics has run. The text is not folded: only the matched
+phrase is replaced. Applies longest match first. No effect when no table is set.
+
+### `apply_folded_word_replacements_across_words`
+
+**Base class:** `TextStep`
+
+Apply the word-table entries whose key folds to several words.
+
+A key written with a hyphen, a slash or an apostrophe (fr "week-end", da "km/t")
+is split into several words by remove_symbols, so no single token of the word
+stage can match it. Reads the table of
+apply_folded_word_replacements_keeping_standard_words, folded like the text, and
+replaces those keys longest first, between spaces. Runs after the folds of
+text_pre, before the word stage.
+
 ### `apply_sentence_level_replacements`
 
 **Base class:** `TextStep`
@@ -80,7 +105,7 @@ Write a clock time as the hour, the time colon and two-digit minutes.
 
 One rule for every language, read from its clock time data
 (``clock_time_words_before``, ``clock_time_prepositions``, ``clock_full_hour_cues``,
-``clock_range_starts``, ``clock_range_ends``,
+``clock_range_starts``, ``clock_range_ends``, ``clock_minutes_joiners``,
 ``clock_time_words_after``, ``clock_hour_words``, ``clock_hour_numbers``,
 ``clock_named_hours``,
 ``clock_full_hour_words``, ``clock_minutes_after_hour``,
@@ -100,13 +125,18 @@ One rule for every language, read from its clock time data
   tredive" -> "19:30"), or a clock hour of 1-12 and its minutes after a
   preposition ("at eight thirty" -> "8:30"; "ab zwanzig fünfundzwanzig" is a
   year), unless the words read together are another number (fr "quatre vingt");
+  a joiner may come between them, digits then too (ro "la opt și treizeci",
+  "la 7 și 15" -> "8:30", "7:15"), minutes of 1-9 after a joiner only after a
+  word that only marks a clock time ("la ora opt și trei" -> "8:03");
 - a whole hour after a clock time word or a preposition: with an hour word
   ("à 8 heures", "um acht Uhr", "at eight o'clock" -> "8:00"), with ".00"
   ("um 8.00"), alone after a full-hour cue ("a las ocho", "klokken otte"), or
   named ("à midi" -> "12:00", "by midnight" -> "0:00").
 
 - both ends of a range of hours, between ``clock_range_starts`` and
-  ``clock_range_ends`` ("de 9h à 17h" -> "de 9:00 à 17:00", "from 9 to 5").
+  ``clock_range_ends`` ("de 9h à 17h" -> "de 9:00 à 17:00", "from 9 to 5"), or
+  said with a word that only marks a clock time ("de la ora 9 la ora 12"). The
+  ends of a range of numbers are not read on their own ("de la 1 la 10").
 
 A word written after a time goes ("12:30 Uhr" -> "12:30"), so every written
 form of one time meets.
@@ -114,7 +144,9 @@ form of one time meets.
 Not read: a time followed by an amount's unit (a currency or "%": "um 3.50
 Euro"), an hour or minutes out of range, an hour word without a clock time word
 or a preposition ("pendant 8 heures", which may be a duration), a named hour
-elsewhere ("le Midi"). Hours and minutes said as words are read with the
+elsewhere ("le Midi"), a time the language reads as a quantity from the words
+around it (operators.clock_time_is_quantity: ro "la opt zece oameni", "la 8 la
+sută"). Hours and minutes said as words are read with the
 language's number expansion. The colon is the time-colon placeholder, which
 restore_time_colon writes back. Runs before every number step.
 
@@ -481,6 +513,18 @@ Convert number words back to digits when adjacent to 'dot' (IPs/versions).
 Single-character entries (e.g. 'o') are excluded to avoid false positives
 in non-numeric contexts.
 
+### `fix_dot_adjacent_number_words_matching_folded_words`
+
+**Base class:** `TextStep`
+
+Convert number words back to digits next to the dot word, in folded spelling.
+
+Same as fix_dot_adjacent_number_words ('zero dot one' -> '0 dot 1'), which runs
+after remove_diacritics, but with operators.config.digit_words and the dot word
+folded like the text (casefold, symbols, diacritics), so a digit word written with
+an accent matches (fr "deux point zéro" -> "2 point 0"). Single-character digit
+words are skipped, as there.
+
 ### `fix_one_word_in_numeric_contexts`
 
 **Base class:** `TextStep`
@@ -646,6 +690,17 @@ removes it, and the digit words are read as the one number "123"). A dot or an
 ellipsis is still removed, as speech recognition writes one between dictated
 digits ("un. Deux. Trois."), and so is the Arabic comma, for the same reason
 (the typed "٠، ٥، ١" is read as one number too).
+
+### `normalize_time_formats_keeping_quantities`
+
+**Base class:** `TextStep`
+
+Normalize time formats, leaving quantities that look like a time as they are.
+
+Same as normalize_numeric_time_formats, except in a language whose clock times
+convert_clock_times reads, telling them from the quantities said the same way (ro
+"la opt zece oameni", "după trei și jumătate de ani"): there it leaves the text as
+it is. Delegates to operators.normalize_time_formats_keeping_quantities().
 
 ### `protect_decimal_separator`
 
@@ -1232,6 +1287,25 @@ convert_oclock_to_numeric_time, which runs next, reads "five oclock" as it reads
 "five o'clock". No operation when either field is None.
 
 ## Word Steps
+
+### `apply_folded_word_replacements_keeping_standard_words`
+
+**Base class:** `WordStep`
+
+Apply single-word replacements written in natural spelling to the folded words.
+
+Same table as apply_word_replacements_keeping_standard_words, with every key and
+value folded like the text before the word stage (see ``fold_like_text``): a key
+written with a capital, an accent or a "²" matches (es "núm", da "grøntsager",
+"dB", "m²"), and a value never brings back an accent the text lost (es "etcétera"
+-> "etcetera"), while it keeps the letters of the language (da "og så videre"). In
+a language that keeps letters, a word no key matches as spelled is looked up in its
+fully folded form, as the tables were written for gladia-3 (fi "mä" matches "ma"
+-> "minä"). A key written
+with a dot is an abbreviation read with its dot and is left out, and so is a key
+that folds onto a standard word (sv "sånt" onto "sant"). Keys that fold to
+several words ("week-end") are applied by apply_folded_word_replacements_across_words.
+Skips email tokens.
 
 ### `apply_word_replacements`
 

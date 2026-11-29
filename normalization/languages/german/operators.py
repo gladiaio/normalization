@@ -17,7 +17,10 @@ from normalization.languages.german.ordinals import (
     ORDINAL_SUFFIXES,
     SPELLED_ORDINALS,
 )
-from normalization.languages.german.replacements import GERMAN_REPLACEMENTS
+from normalization.languages.german.replacements import (
+    GERMAN_REPLACEMENTS,
+    GERMAN_REPLACEMENTS_KEEPING_STANDARD_WORDS,
+)
 from normalization.languages.german.roman_numerals import (
     NUMERAL_NOUNS,
     REGNAL_ARTICLES,
@@ -180,6 +183,9 @@ class GermanOperators(LanguageOperators):
 
     def get_word_replacements(self) -> dict[str, str]:
         return GERMAN_REPLACEMENTS
+
+    def get_word_replacements_keeping_standard_words(self) -> dict[str, str]:
+        return GERMAN_REPLACEMENTS_KEEPING_STANDARD_WORDS
 
     def expand_written_numbers(self, text: str) -> str:
         return self._number_normalizer(text)
