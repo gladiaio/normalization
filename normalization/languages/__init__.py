@@ -1,5 +1,6 @@
 from . import (
     arabic,
+    bengali,
     catalan,
     czech,
     danish,
@@ -9,8 +10,10 @@ from . import (
     french,
     german,
     hebrew,
+    hindi,
     hungarian,
     italian,
+    japanese,
     norwegian,
     polish,
     portuguese,
@@ -28,6 +31,7 @@ register_language(LanguageOperators)
 
 __all__ = [
     "arabic",
+    "bengali",
     "catalan",
     "czech",
     "danish",
@@ -37,8 +41,10 @@ __all__ = [
     "french",
     "german",
     "hebrew",
+    "hindi",
     "hungarian",
     "italian",
+    "japanese",
     "norwegian",
     "polish",
     "portuguese",

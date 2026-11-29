@@ -1,8 +1,12 @@
 import unicodedata
 
+import pytest
+
 from normalization.languages.base import LanguageOperators
+from normalization.languages.registry import get_language_registry
 from normalization.steps.text.remove_symbols import RemoveSymbolsStep
 from normalization.steps.text.remove_symbols_keeping_combining_marks import (
+    RemoveSymbolsKeepingCombiningMarksInSymbolWordsStep,
     RemoveSymbolsKeepingCombiningMarksStep,
 )
 
@@ -31,3 +35,20 @@ def test_otherwise_it_is_remove_symbols(operators: LanguageOperators):
     assert RemoveSymbolsKeepingCombiningMarksStep()(text, operators) == (
         RemoveSymbolsStep()(text, operators)
     )
+
+
+# --- gladia-5: the percent word keeps its marks ---
+
+
+@pytest.mark.parametrize(
+    ("language", "text", "expected"),
+    [
+        ("hi", "50% लोग", "50 प्रतिशत लोग"),
+        ("bn", "50% মানুষ", "50 শতাংশ মানুষ"),
+        ("en", "50%, really", "50 percent  really"),
+    ],
+)
+def test_percent_word_keeps_its_marks(language: str, text: str, expected: str) -> None:
+    operators = get_language_registry()[language]()
+    step = RemoveSymbolsKeepingCombiningMarksInSymbolWordsStep()
+    assert step(text, operators) == expected

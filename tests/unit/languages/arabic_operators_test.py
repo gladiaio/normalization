@@ -155,6 +155,8 @@ def test_pipeline_collapses_digit_word_sequences(pipeline) -> None:
         ("سماء", "سماء"),  # word-final ء
         ("ميول", "ميول"),  # a plain ي before و
         ("ءوس", "ءوس"),  # a hamza that starts a word
+        ("مئوية", "مئوية"),  # the و of a relative adjective in -وي
+        ("رئوي", "رئوي"),
     ],
 )
 def test_fold_spelling_variants_writes_the_hamza_on_waw(
