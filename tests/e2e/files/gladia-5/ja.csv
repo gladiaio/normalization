@@ -38,3 +38,5 @@ input,expected
 なった,なった
 ｺﾛｺﾛ,ころころ
 三ヶ月,3か月
+taro@example.jp,taro あっと example どっと jp
+taro アット example ドット jp,taro あっと example どっと jp

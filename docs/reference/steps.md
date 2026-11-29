@@ -807,6 +807,25 @@ before this step runs. This is the rule of the open fix for #53 (PR #62),
 which changes protect_decimal_separator itself; gladia-4 takes it under this
 name so that gladia-3 does not change.
 
+### `protect_decimal_separator_in_either_convention_keeping_dotted_dates`
+
+**Base class:** `ProtectStep`
+
+protect_decimal_separator_in_either_convention, leaving a day and a month
+written with dots alone, as protect_decimal_separator_keeping_dotted_dates does.
+
+### `protect_decimal_separator_keeping_dotted_dates`
+
+**Base class:** `ProtectStep`
+
+protect_decimal_separator, leaving a day and a month written with dots alone.
+
+In a language whose decimal separator is ".", a day and a month written with a
+dot after each (cs "dne 3.5. přijde", pl "3.5. rano") are a date when the next
+word starts with a small letter or a digit: they keep their dots, and read as
+two numbers like "3. 5.". A decimal before a sentence end ("6.5. Then") is still
+a decimal.
+
 ### `protect_digit_ordinals`
 
 **Base class:** `TextStep`

@@ -11,10 +11,12 @@ JAPANESE_CONFIG = LanguageConfig(
     decimal_separator=".",
     thousand_separator=",",
     # Katakana loanword readings, as in an e-mail address read aloud.
+    # Written in hiragana, the form fold_spelling_variants gives the same words spoken
+    # ("アット" -> "あっと"): the words are written into the text after that fold.
     symbols_to_words={
-        "@": "アット",
-        ".": "ドット",
-        "+": "プラス",
+        "@": "あっと",
+        ".": "どっと",
+        "+": "ぷらす",
     },
 )
 
