@@ -1,0 +1,131 @@
+input,expected
+ti euro,10 euro
+2 < 5,2 mindre end 5
+50°C,50 grader celsius
+Det koster €50,det koster 50 euro
+en og tyve kroner,21 kroner
+10 kr,10 kroner
+øh hej,hej
+test@example.com,test snabel a example punktum com
+x = 5,x er lig med 5
+"1.234,56",1234 komma 56
+"3,14",3 komma 14
+en million,1000000
+ping pong,ping pong
+handikap,handicap
+dvs,det vil sige
+pct,procent
+selv om,selv om
+til lykke,tillykke
+første,1.
+enogtyvende,21.
+tusinde,1000
+den første maj,den 1. maj
+den 1. maj,den 1. maj
+den 1ste maj,den 1. maj
+for første gang,for 1. gang
+for 1. gang,for 1. gang
+på tredje sal,på 3. sal
+på 3. sal,på 3. sal
+på 3dje sal,på 3. sal
+den tyvende maj,den 20. maj
+den 20ende maj,den 20. maj
+den enogtyvende maj,den 21. maj
+den 21. maj,den 21. maj
+den første maj 2024,den 1. maj 2024
+den 1. maj 2024,den 1. maj 2024
+den første 2 maj,den 1. 2 maj
+jeg har 3.,jeg har 3
+1 2 3,123
+ring til 12 34 56 78,ring til 12345678
+den 2en dag,den 2. dag
+den 1. 2 maj,den 1. 2 maj
+den 1 maj,den 1 maj
+to tre gange,2 3 gange
+192.168.1.1,192 punktum 168 punktum 1 punktum 1
+"10,000 mennesker",10000 mennesker
+nitten fireogfirs,1984
+Han blev født i nitten fireogfirs.,han blev født i 1984
+tyve til tredive kroner,20 til 30 kroner
+"5, 6 stykker",5 6 stykker
+"fem, seks stykker",5 6 stykker
+vi går hjem,vi går hjem
+VI GÅR HJEM,vi går hjem
+80kg,80 kilogram
+80 kg,80 kilogram
+TV,tv
+plan B,plan b
+Christian X,christian 10.
+Christian den tiende,christian 10.
+KAPITEL VI,kapitel 6
+§ 3,3
+20 °C,20 grader celsius
+-5 grader,minus 5 grader
+to plus to er fire,2 plus 2 er 4
+Mads & Monopolet,mads og monopolet
+hår,hår
+jeg har hår,jeg har hår
+"Øh, jeg kommer",jeg kommer
+fem dollars,5 dollar
+50 DKK,50 kroner
+"€ 5,50",5 euro 50
+kr. 20,20 kroner
+20 kr.,20 kroner
+det sidste punktum,det sidste punktum
+kl. 19.30,klokken 19:30
+klokken nitten tredive,klokken 19:30
+05.05.2020,05 05 2020
+jeg vil ha det,jeg vil ha det
+ha ha ha,ha ha ha
+bla bla bla,bla bla bla
+mia er min søster,mia er min søster
+min ven Maks,min ven maks
+et medium glas,et medium glas
+en kikker,en kikker
+en krone,1 krone
+gården er på 5 ha,gården er på 5 hektar
+gården er på fem ha,gården er på 5 hektar
+det koster 3 mia. kroner,det koster 3000000000 kroner
+det koster tre milliarder kroner,det koster 3000000000 kroner
+maks 50 km,maksimum 50 kilometer
+"bl.a. fordi det regner","blandt andet fordi det regner"
+for resten af året,for resten af året
+for resten af dagen,for resten af dagen
+forresten er det koldt,for resten er det koldt
+han er stadig væk,han er stadig væk
+bilen er stadig væk,bilen er stadig væk
+han er stadigvæk syg,han er stadig væk syg
+han gjorde det selv om morgenen,han gjorde det selv om morgenen
+selv om aftenen,selv om aftenen
+selvom det regner,selv om det regner
+nitten hundrede og halvfems,1990
+nitten hundrede fem og firs,1985
+i nitten hundrede og halvfems,i 1990
+to tusind og tyve,2020
+to tusinde og treogtyve,2023
+tusind og et par,1000 og et par
+fem tusind og seks tusind,5000 og 6000
+én og tyve,21
+"tyve, tredive personer",20 30 personer
+"tyve, tredive, fyrre",20 30 40
+"fem, ti minutter",fem 10 minutter
+5 mm regn,5 mm regn
+jeg kan ikke nå det,jeg kan ikke nå det
+du skal nå bussen,du skal nå bussen
+det er altså ikke rigtigt,det er altså ikke rigtigt
+oh la la,oh la la
+nå frem i tide,nå frem i tide
+det er altså sandt,det er altså sandt
+kan du nå at spise,kan du nå at spise
+"øh, jeg ved det ikke",jeg ved det ikke
+"øhm, modstanden er 10 ohm",modstanden er 10 ohm
+"æbler, pærer osv.",æbler pærer og så videre
+jeg køber grøntsager,jeg køber grønsager
+lejligheden er på 80 m²,lejligheden er på 80 kvadratmeter
+han kørte 50 km/t,han kørte 50 kilometer i timen
+Vi ses klokken otte.,vi ses klokken 8:00
+Vi ses klokken 8.,vi ses klokken 8:00
+Vi ses kl. 8.00.,vi ses klokken 8:00
+Vi ses klokken 8:00.,vi ses klokken 8:00
+åbent fra 9 til 17,åbent fra 9:00 til 17:00
+åbent fra 9:00 til 17:00,åbent fra 9:00 til 17:00
