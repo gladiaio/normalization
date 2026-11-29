@@ -639,7 +639,9 @@ For the folds that read a letter with its neighbours, which a table of
 single characters (``character_replacements``) cannot do: Arabic writes a
 hamza before ``و`` on its waw seat (``مسئول`` and ``رءوس`` as ``مسؤول``,
 ``رؤوس``); Hindi and Bengali write a nasal consonant before a consonant of its
-class as anusvara (``केन्द्रीय`` -> ``केंद्रीय``). Runs after the compatibility fold and before
+class as anusvara (``केन्द्रीय`` -> ``केंद्रीय``); Japanese writes katakana as
+hiragana, expands ``々``, drops a word-final ``ー`` and writes the counter ``ヶ``
+as ``か`` (``コンピューター`` and ``コンピュータ`` -> ``こんぴゅーた``). Runs after the compatibility fold and before
 apply_character_replacements, which folds each seat to its letter. A no-op
 for a language that does not override the operator method.
 
@@ -804,6 +806,25 @@ and a month ("am 3.5." in German). A clock time ("12.30 Uhr") is held
 before this step runs. This is the rule of the open fix for #53 (PR #62),
 which changes protect_decimal_separator itself; gladia-4 takes it under this
 name so that gladia-3 does not change.
+
+### `protect_decimal_separator_in_either_convention_keeping_dotted_dates`
+
+**Base class:** `ProtectStep`
+
+protect_decimal_separator_in_either_convention, leaving a day and a month
+written with dots alone, as protect_decimal_separator_keeping_dotted_dates does.
+
+### `protect_decimal_separator_keeping_dotted_dates`
+
+**Base class:** `ProtectStep`
+
+protect_decimal_separator, leaving a day and a month written with dots alone.
+
+In a language whose decimal separator is ".", a day and a month written with a
+dot after each (cs "dne 3.5. přijde", pl "3.5. rano") are a date when the next
+word starts with a small letter or a digit: they keep their dots, and read as
+two numbers like "3. 5.". A decimal before a sentence end ("6.5. Then") is still
+a decimal.
 
 ### `protect_digit_ordinals`
 
