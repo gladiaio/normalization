@@ -20,6 +20,7 @@ A language module added after a preset was published is *opt-in*: only a preset 
 | `he` | Hebrew (`gladia-5` only: spoken numbers, a geresh or gershayim kept inside the word) |
 | `hi` | Hindi (`gladia-5` only: spoken numbers, nukta, nasal and chandrabindu spellings folded) |
 | `it` | Italian |
+| `ja` | Japanese (`gladia-5` only: kanji numerals read as digits, katakana and hiragana read alike) |
 | `nl` | Dutch |
 | `no` | Norwegian |
 | `ru` | Russian (`gladia-5` only: numbers, units, era and year abbreviations, percent, hesitation sounds) |

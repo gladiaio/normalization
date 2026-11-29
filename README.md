@@ -155,6 +155,7 @@ Pipelines are defined declaratively in **YAML presets**. Each preset lists the s
 | `he` | Hebrew (`gladia-5` only: spoken numbers) |
 | `hi` | Hindi (`gladia-5` only: spoken numbers, nukta, nasal and chandrabindu spellings folded) |
 | `it` | Italian  |
+| `ja` | Japanese (`gladia-5` only: kanji numerals) |
 | `nl` | Dutch    |
 | `no` | Norwegian |
 | `pt` | Portuguese |
