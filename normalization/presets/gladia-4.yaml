@@ -54,8 +54,8 @@ stages:
     # These steps rely on original casing (degree symbols, acronyms) or must
     # run before contractions alter token boundaries.
     - remove_hash_before_numbers
-    # Leaves a quantity said like a time as it is (ro "la opt zece oameni") and reads a
-    # time the same whichever way it is written (ro "la opt și treizeci", "la 8:30").
+    # normalize_numeric_time_formats, except in Romanian, whose clock times
+    # convert_clock_times reads with its quantity guard (ro "la opt zece oameni").
     - normalize_time_formats_keeping_quantities
     # Reads "20 °C", "20°C" and "20 ºC" alike, with the plural after any number but 1,
     # and "1° maggio" as an ordinal in the languages that write ordinals with "º".

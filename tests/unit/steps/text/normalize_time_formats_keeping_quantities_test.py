@@ -18,17 +18,11 @@ def test_step_is_registered() -> None:
 
 
 @pytest.mark.parametrize(
-    ("text", "expected"),
-    [
-        ("la opt zece oameni", "la opt zece oameni"),
-        ("după trei și jumătate de ani", "după trei și jumătate de ani"),
-        ("la opt și treizeci", "la 8:30"),
-        ("la 8:00", "la 8"),
-    ],
+    "text", ["la opt zece oameni", "la opt și treizeci", "la 8:00", "08:30"]
 )
-def test_romanian_keeps_quantities(text: str, expected: str) -> None:
+def test_romanian_leaves_times_to_convert_clock_times(text: str) -> None:
     step = NormalizeTimeFormatsKeepingQuantitiesStep()
-    assert step(text, RomanianOperators()) == expected
+    assert step(text, RomanianOperators()) == text
 
 
 @pytest.mark.parametrize(

@@ -57,32 +57,43 @@ def test_number_switches_are_off_by_default(text: str, expected: str) -> None:
 
 
 @pytest.mark.parametrize(
-    ("text", "expected"),
+    ("before", "cue", "after"),
     [
-        ("la opt zece oameni", "la opt zece oameni"),
-        ("după trei și jumătate de ani", "după trei și jumătate de ani"),
-        ("costă la trei și douăzeci", "costă la trei și douăzeci"),
-        ("la opt și treizeci", "la 8:30"),
-        ("la opt și treizeci și cinci", "la 8:35"),
-        ("e opt și treizeci", "e 8:30"),
-        ("după trei și douăzeci de minute", "după trei și douăzeci de minute"),
-        ("la opt și zece dimineața", "la 8:10 dimineața"),
-        ("la opt și jumătate de dimineață", "la 8:30 de dimineață"),
-        ("la ora opt zece oameni", "la ora 8:10 oameni"),
-        ("la 8:00", "la 8"),
-        ("08:30", "8:30"),
-        (f"la 08{_COLON}00", "la 8"),
-        (f"la 8{_COLON}30", f"la 8{_COLON}30"),
-        ("08:30:15", "08:30:15"),
-        ("8:00 - 16:00", "8:00 - 16:00"),
-        ("8:00-16:00", "8:00-16:00"),
-        ("la trei și patru ore", "la trei și patru ore"),
-        ("la ora opt și trei", "la ora 8:03"),
-        ("după opt și douăzeci plecăm", "după 8:20 plecăm"),
+        ("", "la", " zece oameni"),
+        ("", "la", " de mașini"),
+        ("am venit ", "la", " oameni"),
+        ("", "la", " la sută"),
+        ("", "la", "% baterie"),
+        ("", "la", " lei"),
+        ("inflația a crescut ", "la", ""),
+        ("costă ", "la", ""),
+        ("a scăzut ", "de la", " la trei"),
+        ("plătim ", "la", " decembrie"),
+        ("scorul e unu ", "la", ""),
+        ("", "la", ", trei oameni"),
+        ("", "după", " de ani"),
+        ("", "la", "-1"),
     ],
 )
-def test_keep_quantities(text: str, expected: str) -> None:
-    assert RomanianTimeNormalizer(keep_quantities=True)(text) == expected
+def test_is_quantity(before: str, cue: str, after: str) -> None:
+    assert RomanianTimeNormalizer().is_quantity(before, cue, after)
+
+
+@pytest.mark.parametrize(
+    ("before", "cue", "after"),
+    [
+        ("ne vedem ", "la", ""),
+        ("ne vedem ", "la", " seara"),
+        ("", "la", " de dimineață"),
+        ("", "la", "."),
+        ("", "la ora", " oameni"),
+        ("a ajuns ", "la", " acasă"),
+        ("", "", " plecăm"),
+        ("", "la", " și plecăm"),
+    ],
+)
+def test_is_not_quantity(before: str, cue: str, after: str) -> None:
+    assert not RomanianTimeNormalizer().is_quantity(before, cue, after)
 
 
 @pytest.mark.parametrize(
@@ -91,7 +102,8 @@ def test_keep_quantities(text: str, expected: str) -> None:
         ("la opt zece oameni", "la 8:10 oameni"),
         ("la opt și treizeci", "la opt și treizeci"),
         ("la 8:00", "la 8:00"),
+        (f"la 8{_COLON}00", f"la 8{_COLON}00"),
     ],
 )
-def test_time_switch_is_off_by_default(text: str, expected: str) -> None:
+def test_gladia_3_reading_is_unchanged(text: str, expected: str) -> None:
     assert RomanianTimeNormalizer()(text) == expected

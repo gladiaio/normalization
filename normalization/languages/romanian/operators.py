@@ -1,5 +1,15 @@
 from normalization.languages.base import LanguageConfig, LanguageOperators
 from normalization.languages.registry import register_language
+from normalization.languages.romanian.clock_times import (
+    CLOCK_FULL_HOUR_CUES,
+    CLOCK_HOUR_NUMBERS,
+    CLOCK_MINUTES_AFTER_HOUR,
+    CLOCK_MINUTES_JOINERS,
+    CLOCK_RANGE_ENDS,
+    CLOCK_RANGE_STARTS,
+    CLOCK_TIME_PREPOSITIONS,
+    CLOCK_TIME_WORDS_BEFORE,
+)
 from normalization.languages.romanian.number_normalizer import (
     NUMBER_WORDS,
     RomanianNumberNormalizer,
@@ -126,6 +136,14 @@ ROMANIAN_CONFIG = LanguageConfig(
     letter_variants={"ş": "ș", "ţ": "ț"},
     # The decimal word is written folded above, which gladia-3 reads.
     inserted_word_spellings={"virgula": "virgulă"},
+    clock_time_words_before=CLOCK_TIME_WORDS_BEFORE,
+    clock_time_prepositions=CLOCK_TIME_PREPOSITIONS,
+    clock_full_hour_cues=CLOCK_FULL_HOUR_CUES,
+    clock_minutes_joiners=CLOCK_MINUTES_JOINERS,
+    clock_hour_numbers=CLOCK_HOUR_NUMBERS,
+    clock_minutes_after_hour=CLOCK_MINUTES_AFTER_HOUR,
+    clock_range_starts=CLOCK_RANGE_STARTS,
+    clock_range_ends=CLOCK_RANGE_ENDS,
 )
 
 
@@ -137,9 +155,6 @@ class RomanianOperators(LanguageOperators):
         self._number_normalizer = RomanianNumberNormalizer(
             ROMANIAN_CONFIG.currency_symbol_to_word,
             ROMANIAN_CONFIG.decimal_word or "virgula",
-        )
-        self._time_normalizer_keeping_quantities = RomanianTimeNormalizer(
-            keep_quantities=True
         )
         # gladia-4 writes currency symbols with convert_currency_symbols_to_words, after
         # the whole amount, and agrees the word with it: its expansion leaves them.
@@ -160,11 +175,15 @@ class RomanianOperators(LanguageOperators):
         return self._time_normalizer(text)
 
     def normalize_time_formats_keeping_quantities(self, text: str) -> str:
-        """normalize_numeric_time_formats for gladia-4: a quantity after "la"/"după" is
-        left alone ("la opt zece oameni", "după trei și jumătate de ani"), any minutes are
-        read after a cue and "și" ("la opt și treizeci" → "la 8:30"), and a written time
-        loses its leading zero and ":00" ("08:30" → "8:30", "la 8:00" → "la 8")."""
-        return self._time_normalizer_keeping_quantities(text)
+        """No-op: in gladia-4, convert_clock_times reads Romanian clock times from the
+        clock time data, as in every language, and asks clock_time_is_quantity which
+        of them are quantities."""
+        return text
+
+    def clock_time_is_quantity(self, before: str, cue: str, after: str) -> bool:
+        """A quantity said like a time ("la opt zece oameni", "după trei și jumătate de
+        ani", "costă la trei și douăzeci", "la 8 la sută", "la 1 decembrie")."""
+        return self._time_normalizer.is_quantity(before, cue, after)
 
     def expand_written_numbers(self, text: str) -> str:
         """Convert Romanian spelled-out numbers to digits (e.g. douăzeci și cinci → 25)."""
