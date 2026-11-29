@@ -1813,11 +1813,15 @@ ENGLISH_WORDS_FOLDED_BY_GLADIA_3: frozenset[str] = frozenset(
 
 # gladia-4's word table. "alright" is written "all right", the other way round from
 # gladia-3's phrase table, which also joined "all right-handed" into "alright handed".
+# Keys that are also a standard word: "mm", the millimetre. remove_hesitation_sounds
+# keeps "mm" only after a number ("a 5 mm screw"), where it is the unit, not "hmm".
+_STANDARD_WORDS = frozenset({"mm"})
+
 ENGLISH_REPLACEMENTS_KEEPING_STANDARD_WORDS: dict[str, str] = {
     **{
         key: value
         for key, value in ENGLISH_REPLACEMENTS.items()
-        if key not in ENGLISH_WORDS_FOLDED_BY_GLADIA_3
+        if key not in ENGLISH_WORDS_FOLDED_BY_GLADIA_3 and key not in _STANDARD_WORDS
     },
     "alright": "all right",
     # "because" stays itself; its spoken short forms meet it (gladia-3 wrote "cuz").

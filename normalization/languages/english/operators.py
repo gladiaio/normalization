@@ -173,6 +173,9 @@ ENGLISH_CONFIG = LanguageConfig(
         "mm",
         "mmm",
     ],
+    # Read by remove_hesitation_sounds (gladia-4): sounds that are never a word.
+    # Not "yeah", "yep", "yup", "huh" or "ooh"; not "er", whose lengthened "err" is a verb.
+    hesitation_sounds=["um", "uh", "uhm", "erm", "hm", "mm", "mhm"],
     oclock_word="o'clock",
     # Read by spell_oclock_word_as_written (gladia-4): "five oclock" -> "five o'clock".
     oclock_spellings=["oclock"],

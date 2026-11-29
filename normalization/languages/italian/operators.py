@@ -112,6 +112,9 @@ ITALIAN_CONFIG = LanguageConfig(
         "magari",
         "praticamente",
     ],
+    # Read by remove_hesitation_sounds (gladia-4): sounds that are never a word.
+    # Not "allora", "tipo", "magari", "cioè" and the other discourse markers.
+    hesitation_sounds=["eh", "ehm", "mm", "mh"],
     sentence_replacements=ITALIAN_SENTENCE_REPLACEMENTS,
     digit_words={"zero": "0", **_ONE_TO_NINE},
     number_words=[
@@ -218,9 +221,18 @@ class ItalianOperators(LanguageOperators):
         self._number_normalizer = ItalianNumberNormalizer(
             ITALIAN_CONFIG.digit_words or {}
         )
+        self._number_normalizer_reading_elisions = ItalianNumberNormalizer(
+            ITALIAN_CONFIG.digit_words or {}, read_elided_numbers=True
+        )
 
     def get_word_replacements(self) -> dict[str, str]:
         return ITALIAN_REPLACEMENTS
 
     def expand_written_numbers(self, text: str) -> str:
         return self._number_normalizer(text)
+
+    def expand_written_numbers_protecting_ordinals(self, text: str) -> str:
+        """expand_written_numbers for gladia-4, which also reads a number after an elided
+        article ("l'otto marzo" -> "l' 8 marzo"), an elided numeral ("vent'anni" -> "20
+        anni") and digits before a scale word ("25 mila" -> "25000")."""
+        return self._number_normalizer_reading_elisions(text)
