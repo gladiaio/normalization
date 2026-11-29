@@ -113,10 +113,23 @@ def test_remove_spaces_within_digit_sequences(
 @pytest.mark.parametrize(
     ("text", "expected", "gladia_3"),
     [
-        ("80kg", "80 K G", "8 0 K G"),
-        ("ABC123", "A B C 123", "A B C 1 2 3"),
+        ("80kg", "80 kg", "8 0 K G"),
+        ("ABC123", "ABC 123", "A B C 1 2 3"),
         ("A1B22", "A 1 B 22", "A 1 B 2 2"),
-        ("the 1990s", "the 1990 S", "the 1 9 9 0 S"),
+        ("the 1990s", "the 1990 s", "the 1 9 9 0 S"),
+        ("1min30", "1 min 30", "1 M I N 3 0"),
+        ("iPhone15", "iPhone 15", "I P H O N E 1 5"),
+        # A word is left whole, in capitals too.
+        ("NASA and Nasa", "NASA and Nasa", "N A S A and Nasa"),
+        ("WARSZAWA i KRAKÓW", "WARSZAWA i KRAKÓW", "W A R S Z A W A i KRAKÓW"),
+        # Letters of any spaced script; never a script written without spaces.
+        ("5år", "5 år", "5år"),
+        ("70кг", "70 кг", "70кг"),
+        ("iPhone15を買った", "iPhone15を買った", "iPhone15を買った"),
+        # Ordinals, fractions and e-mail addresses are left whole.
+        ("the 1st", "the 1st", "the 1st"),
+        ("2½ years", "2½ years", "2½ years"),
+        ("jan123@example.com", "jan123@example.com", "J A N 1 2 3@example.com"),
     ],
 )
 def test_expand_alphanumeric_codes_keeping_digit_runs(

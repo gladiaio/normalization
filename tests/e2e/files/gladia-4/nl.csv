@@ -1,16 +1,16 @@
 input,expected
-tien euro,10 euros
+tien euro,10 euro
 2 < 5,2 kleiner dan 5
 50°C,50 graden celsius
-ca kost €50,ca kost 50 euros
+ca kost €50,ca kost 50 euro
 "1.234,56",1234 komma 56
 dertien appels,13 appels
 kollega zegt hallo,collega zegt hallo
 ge weet da,je weet dat
 ik zeg 't zo,ik zeg het zo
-honderd euro,100 euros
-vijf dollar,5 dollars
-honderd euro's,100 euros
+honderd euro,100 euro
+vijf dollar,5 dollar
+honderd euro's,100 euro
 "3,14",3 komma 14
 192.168.1.1,192 punt 168 punt 1 punt 1
 test@example.com,test apenstaartje example punt com
@@ -22,7 +22,7 @@ mein  naam is Bob,mein naam is bob
 twee duizend,2000
 's ochtends vroeg,des ochtends vroeg
 ping pong,ping pong
-vijf en twintig euro,25 euros
+vijf en twintig euro,25 euro
 drie appels,3 appels
 twintig,20
 twee honderd,200
@@ -50,4 +50,88 @@ de eerste 2 mei,de 1e 2 mei
 twee drie dagen,2 3 dagen
 negentien vierentachtig,1984
 Hij is geboren in negentien vierentachtig.,hij is geboren in 1984
-twintig tot dertig euro,20 tot 30 euros
+de V van Victor,de v van victor
+Lodewijk XIV,lodewijk 14e
+De V van Victor,de v van victor
+Willem III,willem 3e
+Willem de Derde,willem 3e
+twintig tot dertig euro,20 tot 30 euro
+§ 5,5
+20 °C,20 graden celsius
+1 °C,1 graad celsius
+-5 graden,min 5 graden
+vijf plus vijf,5 plus 5
+Jansen & Zonen,jansen en zonen
+e-mail,email
+vijf euro vijftig,5 euro 50
+"€ 5,50",5 euro 50
+"€5,50",5 euro 50
+"€ 19,99",19 euro 99
+£5,5 pond
+5 ponden,5 pond
+dat is een goed punt,dat is een goed punt
+15.30 uur,15:30
+om 14u30,om 14:30
+24.12.2023,24 12 2023
+We komen om 8 uur.,we komen om 8:00
+We komen om acht uur.,we komen om 8:00
+We komen om 8:00.,we komen om 8:00
+We komen om 8.00.,we komen om 8:00
+We komen om 8.00 uur.,we komen om 8:00
+om 14:30,om 14:30
+om 14.30 uur,om 14:30
+Hij werkte 8 uur lang.,hij werkte 8 uur lang
+open van 9 tot 17 uur,open van 9:00 tot 17:00
+open van 9:00 tot 17:00,open van 9:00 tot 17:00
+foto's,fotos
+auto's,autos
+baby's,babys
+Jan's fiets,jans fiets
+de foto’s van Jan,de fotos van jan
+'s zomers,des zomers
+'s maandags,des maandags
+ik doe dat 's avonds,ik doe dat des avonds
+dat 's goed,dat is goed
+'s-Hertogenbosch,des hertogenbosch
+zo'n ding,zo een ding
+m'n boek,mijn boek
+z'n auto,zijn auto
+dat's goed,dat is goed
+da's waar,dat is waar
+vitamine K en vitamine T,vitamine k en vitamine t
+T-shirt,t shirt
+de TV,de tv
+KLM vlucht KL 1234,klm vlucht kl 1234
+om 8u,om 8:00
+de letter k,de letter k
+de R van Rudolf,de r van rudolf
+Vitamine U,vitamine u
+de letter s,de letter s
+'k weet het niet,ik weet het niet
+'t is koud,het is koud
+Ik heb uw brief ontvangen.,ik heb uw brief ontvangen
+Is dat van u?,is dat van u
+Kunt u mij helpen?,kunt u mij helpen
+Zij aan zij,zij aan zij
+Wat het ook zij.,wat het ook zij
+1 pond aardappelen,1 pond aardappelen
+5 pond gehakt,5 pond gehakt
+het kost £5,het kost 5 pond
+het kost vijf pond,het kost 5 pond
+check de checks,check de checks
+we gaan naar Den Haag,we gaan naar den haag
+dat boek is de mijne,dat boek is de mijne
+da'k het weet,dat ik het weet
+is't goed?,is het goed
+ik heb'm gezien,ik heb hem gezien
+dat 's niks,dat is niks
+hij 's thuis,hij is thuis
+5 mm dik,5 mm dik
+150 mm neerslag,150 mm neerslag
+bloedgroep O,bloedgroep o
+de letter o,de letter o
+Dat is nou eenmaal zo.,dat is nou eenmaal zo
+nou ja,nou ja
+de allee is lang,de allee is lang
+oké dat is goed,oke dat is goed
+"Euh, ik weet het niet",ik weet het niet
