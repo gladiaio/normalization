@@ -1,4 +1,8 @@
 from normalization.languages.base import LanguageConfig, LanguageOperators
+from normalization.languages.polish.clock_times import (
+    CLOCK_DOTTED_TIME_PREPOSITIONS,
+    MEASURE_WORDS,
+)
 from normalization.languages.registry import register_language
 
 # ą ć ę ł ń ó ś ź ż are letters of the Polish alphabet: 'łaska' (grace) is not 'laska' (cane).
@@ -30,6 +34,8 @@ POLISH_CONFIG = LanguageConfig(
     currency_symbols={"zł": "PLN"},
     currency_subunit_words=["grosz", "grosze", "groszy"],
     currency_and_words=["i"],
+    clock_dotted_time_prepositions=CLOCK_DOTTED_TIME_PREPOSITIONS,
+    measure_words=MEASURE_WORDS,
 )
 
 

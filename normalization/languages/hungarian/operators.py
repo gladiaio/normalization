@@ -1,4 +1,5 @@
 from normalization.languages.base import LanguageConfig, LanguageOperators
+from normalization.languages.hungarian.clock_times import CLOCK_DOTTED_TIME_SUFFIXES
 from normalization.languages.registry import register_language
 
 # The Hungarian vowels with a mark are letters of their own: 'kör', 'kor' and 'kőr' differ.
@@ -18,6 +19,7 @@ HUNGARIAN_CONFIG = LanguageConfig(
     },
     currency_word_variants={"euro": "EUR"},
     currency_symbols={"Ft": "HUF"},
+    clock_dotted_time_suffixes=CLOCK_DOTTED_TIME_SUFFIXES,
 )
 
 

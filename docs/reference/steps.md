@@ -154,19 +154,22 @@ restore_time_colon writes back. Runs before every number step.
 
 **Base class:** `TextStep`
 
-convert_clock_times, with more clock time cues and dotted times after a time
-preposition.
+convert_clock_times, with more clock time cues, dotted times after a time
+preposition, and dotted times before a temporal suffix.
 
 - The cues of ``clock_time_prepositions_added`` count as prepositions and those of
   ``clock_full_hour_cues_added`` as full-hour cues (nl "rond 12 uur" -> "rond
   12:00"; es "hacia las 8", it "verso le 8", pt "por volta das 8" -> "8:00").
-- After a preposition of ``clock_dotted_time_prepositions`` (nl "om", de "um"), an
-  hour of 0-23, a dot and two-digit minutes of 00-59 is a clock time ("om 11.35"
-  -> "om 11:35", like "om 11:35 uur"), unless an amount or a measure follows: a
-  currency, a percent, a unit symbol or a word of ``measure_words`` ("um 2.50
-  Meter", "om 3.50 euro" stay numbers). The list holds only the prepositions that
-  mark a time (not nl "tot", de "bis"), in languages whose decimal separator is a
-  comma.
+- After a preposition of ``clock_dotted_time_prepositions`` (nl "om", de "um",
+  pl "o", tr "saat"), an hour of 0-23, a dot and two-digit minutes of 00-59 is a
+  clock time ("om 11.35" -> "om 11:35", like "om 11:35 uur"), unless an amount or a
+  measure follows: a currency, a percent, a unit symbol or a word of
+  ``measure_words`` ("um 2.50 Meter", "om 3.50 euro" stay numbers). The list holds
+  only the prepositions that mark a time (not nl "tot", de "bis"), in languages
+  whose decimal separator is a comma.
+- Before a suffix of ``clock_dotted_time_suffixes`` joined by a hyphen or space
+  (hu "-kor": "8.15-kor" -> "8:15 kor"), an hour of 0-23, a dot and two-digit
+  minutes of 00-59 is a clock time, keeping the suffix.
 
 A bare hour with an hour word is read after a cue only, as before ("het duurde 12
 uur" stays). convert_clock_times reads none of these.
