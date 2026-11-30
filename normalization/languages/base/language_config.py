@@ -289,6 +289,10 @@ class LanguageConfig:
     """Units written after a number ('meter', 'kilo'): a dotted number before one is a
     measure, not a clock time. Read by convert_clock_times_with_added_cues (gladia-5).
     None = only the unit symbols."""
+    clock_dotted_time_suffixes: list[str] | None = None
+    """Temporal suffixes written right after a dotted 'H.MM' with a hyphen or space
+    (hu ['kor']: '8.15-kor' -> '8:15 kor'), keeping the suffix. Read by
+    convert_clock_times_with_added_cues (gladia-5) only. None = none."""
     am_word: str | None = None
     """Canonical AM time designator (e.g. "am" for English).
     Used by am/pm time formatting steps. None = am/pm steps are skipped."""

@@ -1,5 +1,9 @@
 from normalization.languages.base import LanguageConfig, LanguageOperators
 from normalization.languages.registry import register_language
+from normalization.languages.turkish.clock_times import (
+    CLOCK_DOTTED_TIME_PREPOSITIONS,
+    MEASURE_WORDS,
+)
 
 # Only the data that gladia-4's steps read. The fields that gladia-3's steps read keep
 # the values of the language-neutral fallback, which gladia-3 used for Turkish before
@@ -22,6 +26,8 @@ TURKISH_CONFIG = LanguageConfig(
     currency_word_variants={"avro": "EUR"},
     currency_symbols={"TL": "TRY"},
     currency_subunit_words=["kuruş"],
+    clock_dotted_time_prepositions=CLOCK_DOTTED_TIME_PREPOSITIONS,
+    measure_words=MEASURE_WORDS,
 )
 
 
