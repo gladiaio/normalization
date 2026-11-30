@@ -58,3 +58,20 @@ def test_millimetre_is_not_a_filler_after_a_number() -> None:
     ru = load_pipeline("gladia-5", "ru")
     assert ru.normalize("5 мм") == ru.normalize("пять миллиметров") == "5 миллиметров"
     assert ru.normalize("мм ну я думаю") == "ну я думаю"
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("в III веке до н.э. и является", "в 3 веке до нашей эры и является"),
+        ("в III веке до н. э. и является", "в 3 веке до нашей эры и является"),
+        ("в 79 г. н.э.", "в 79 г нашей эры"),
+        ("в 79 году н.э.", "в 79 г нашей эры"),
+        ("в I в. н.э.", "в i в нашей эры"),
+        ("3 тыс. до н.э.", "3 тыс до нашей эры"),
+        ("и т.д. и т.п., т.е. так", "и т д и т п т е так"),
+    ],
+)
+def test_dotted_era_and_abbreviations_gladia5(text: str, expected: str) -> None:
+    ru = load_pipeline("gladia-5", "ru")
+    assert ru.normalize(text) == expected
