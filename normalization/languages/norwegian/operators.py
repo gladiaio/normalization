@@ -13,6 +13,8 @@ from normalization.languages.norwegian.number_normalizer import (
 )
 from normalization.languages.norwegian.ordinals import (
     CANONICAL_SUFFIX,
+    DOTTED_ORDINAL_WORDS_AFTER,
+    DOTTED_ORDINAL_WORDS_BEFORE,
     ORDINAL_SUFFIXES,
     SPELLED_ORDINALS,
 )
@@ -44,6 +46,15 @@ _NORWEGIAN_DIGIT_WORDS: dict[str, str] = {
 }
 
 NORWEGIAN_CONFIG = LanguageConfig(
+    # gladia-5 (read_spoken_fractions): the words that say a fraction's denominator
+    # after a number, and the word between a whole number and its fraction.
+    fraction_denominator_words={
+        "fjerdedel": 4,
+        "fjerdedeler": 4,
+        "tredjedel": 3,
+        "tredjedeler": 3,
+    },
+    fraction_whole_joiners=["og"],
     numeral_nouns=NUMERAL_NOUNS,
     regnal_names=REGNAL_NAMES,
     roman_shaped_words=ROMAN_SHAPED_WORDS,
@@ -150,8 +161,12 @@ NORWEGIAN_CONFIG = LanguageConfig(
     ],
     plus_word="plus",
     digit_ordinal_suffixes=ORDINAL_SUFFIXES,
+    dotted_ordinal_words_after=DOTTED_ORDINAL_WORDS_AFTER,
+    dotted_ordinal_words_before=DOTTED_ORDINAL_WORDS_BEFORE,
     canonical_ordinal_suffix=CANONICAL_SUFFIX,
     spelled_ordinals=SPELLED_ORDINALS,
+    # gladia-5: the Norwegian "km/t" and "km/h" meet as "km/h".
+    unit_abbreviation_variants={"km/t": "km/h"},
     degree_words={
         "°": ("grad", "grader"),
         "°C": ("grad celsius", "grader celsius"),

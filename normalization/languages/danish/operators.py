@@ -9,7 +9,12 @@ from normalization.languages.danish.clock_times import (
     CLOCK_TIME_WORDS_BEFORE,
 )
 from normalization.languages.danish.number_normalizer import DanishNumberNormalizer
-from normalization.languages.danish.ordinals import CANONICAL_SUFFIX, ORDINAL_SUFFIXES
+from normalization.languages.danish.ordinals import (
+    CANONICAL_SUFFIX,
+    DOTTED_ORDINAL_WORDS_AFTER,
+    DOTTED_ORDINAL_WORDS_BEFORE,
+    ORDINAL_SUFFIXES,
+)
 from normalization.languages.danish.roman_numerals import (
     NUMERAL_NOUNS,
     REGNAL_ARTICLES,
@@ -39,6 +44,15 @@ _DANISH_DIGIT_WORDS: dict[str, str] = {
 }
 
 DANISH_CONFIG = LanguageConfig(
+    # gladia-5 (read_spoken_fractions): the words that say a fraction's denominator
+    # after a number, and the word between a whole number and its fraction.
+    fraction_denominator_words={
+        "fjerdedel": 4,
+        "fjerdedele": 4,
+        "tredjedel": 3,
+        "tredjedele": 3,
+    },
+    fraction_whole_joiners=["og"],
     numeral_nouns=NUMERAL_NOUNS,
     regnal_names=REGNAL_NAMES,
     roman_shaped_words=ROMAN_SHAPED_WORDS,
@@ -145,7 +159,11 @@ DANISH_CONFIG = LanguageConfig(
         DANISH_SENTENCE_REPLACEMENTS_KEEPING_STANDARD_WORDS
     ),
     digit_ordinal_suffixes=ORDINAL_SUFFIXES,
+    dotted_ordinal_words_after=DOTTED_ORDINAL_WORDS_AFTER,
+    dotted_ordinal_words_before=DOTTED_ORDINAL_WORDS_BEFORE,
     canonical_ordinal_suffix=CANONICAL_SUFFIX,
+    # gladia-5: "km/h" is read as the Danish "km/t" ("kilometer i timen").
+    unit_abbreviation_variants={"km/h": "km/t"},
     degree_words={
         "°": ("grad", "grader"),
         "°C": ("grad celsius", "grader celsius"),

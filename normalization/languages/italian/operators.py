@@ -1,6 +1,7 @@
 from normalization.languages.base import LanguageConfig, LanguageOperators
 from normalization.languages.italian.clock_times import (
     CLOCK_FULL_HOUR_CUES,
+    CLOCK_FULL_HOUR_CUES_ADDED,
     CLOCK_HOUR_NUMBERS,
     CLOCK_MINUTES_AFTER_HOUR,
     CLOCK_NAMED_HOURS,
@@ -54,6 +55,7 @@ ITALIAN_CONFIG = LanguageConfig(
     clock_range_ends=CLOCK_RANGE_ENDS,
     clock_time_words_before=CLOCK_TIME_WORDS_BEFORE,
     clock_time_prepositions=CLOCK_TIME_PREPOSITIONS,
+    clock_full_hour_cues_added=CLOCK_FULL_HOUR_CUES_ADDED,
     clock_full_hour_cues=CLOCK_FULL_HOUR_CUES,
     clock_hour_numbers=CLOCK_HOUR_NUMBERS,
     clock_named_hours=CLOCK_NAMED_HOURS,

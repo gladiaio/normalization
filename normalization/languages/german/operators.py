@@ -3,6 +3,7 @@ import re
 from normalization.constants.protectors import ordinal_placeholder
 from normalization.languages.base import LanguageConfig, LanguageOperators
 from normalization.languages.german.clock_times import (
+    CLOCK_DOTTED_TIME_PREPOSITIONS,
     CLOCK_HOUR_WORDS,
     CLOCK_MINUTES_BEFORE_HOUR,
     CLOCK_NAMED_HOURS,
@@ -10,10 +11,13 @@ from normalization.languages.german.clock_times import (
     CLOCK_RANGE_STARTS,
     CLOCK_TIME_PREPOSITIONS,
     CLOCK_TIME_WORDS_AFTER,
+    MEASURE_WORDS,
 )
 from normalization.languages.german.number_normalizer import GermanNumberNormalizer
 from normalization.languages.german.ordinals import (
     CANONICAL_SUFFIX,
+    DOTTED_ORDINAL_WORDS_AFTER,
+    DOTTED_ORDINAL_WORDS_BEFORE,
     ORDINAL_SUFFIXES,
     SPELLED_ORDINALS,
 )
@@ -49,6 +53,10 @@ _GERMAN_DIGIT_WORDS: dict[str, str] = {
 }
 
 GERMAN_CONFIG = LanguageConfig(
+    # gladia-5 (read_spoken_fractions): the words that say a fraction's denominator
+    # after a number, and the word between a whole number and its fraction.
+    fraction_denominator_words={"Viertel": 4, "Drittel": 3, "Achtel": 8},
+    fraction_whole_joiners=["und"],
     numeral_nouns=NUMERAL_NOUNS,
     regnal_names=REGNAL_NAMES,
     roman_shaped_words=ROMAN_SHAPED_WORDS,
@@ -59,6 +67,8 @@ GERMAN_CONFIG = LanguageConfig(
     clock_range_starts=CLOCK_RANGE_STARTS,
     clock_range_ends=CLOCK_RANGE_ENDS,
     clock_time_prepositions=CLOCK_TIME_PREPOSITIONS,
+    clock_dotted_time_prepositions=CLOCK_DOTTED_TIME_PREPOSITIONS,
+    measure_words=MEASURE_WORDS,
     clock_time_words_after=CLOCK_TIME_WORDS_AFTER,
     clock_hour_words=CLOCK_HOUR_WORDS,
     clock_named_hours=CLOCK_NAMED_HOURS,
@@ -137,6 +147,8 @@ GERMAN_CONFIG = LanguageConfig(
     ],
     plus_word="plus",
     digit_ordinal_suffixes=ORDINAL_SUFFIXES,
+    dotted_ordinal_words_after=DOTTED_ORDINAL_WORDS_AFTER,
+    dotted_ordinal_words_before=DOTTED_ORDINAL_WORDS_BEFORE,
     canonical_ordinal_suffix=CANONICAL_SUFFIX,
     spelled_ordinals=SPELLED_ORDINALS,
     degree_words={

@@ -8,6 +8,7 @@ from normalization.languages.spanish.abbreviations import (
 )
 from normalization.languages.spanish.clock_times import (
     CLOCK_FULL_HOUR_CUES,
+    CLOCK_FULL_HOUR_CUES_ADDED,
     CLOCK_HOUR_NUMBERS,
     CLOCK_HOUR_WORDS,
     CLOCK_MINUTES_AFTER_HOUR,
@@ -50,6 +51,10 @@ _ONE_TO_NINE: dict[str, str] = {
 }
 
 SPANISH_CONFIG = LanguageConfig(
+    # gladia-5 (read_spoken_fractions): the words that say a fraction's denominator
+    # after a number, and the word between a whole number and its fraction.
+    fraction_denominator_words={"tercios": 3},
+    fraction_whole_joiners=["y"],
     numeral_nouns=NUMERAL_NOUNS,
     regnal_names=REGNAL_NAMES,
     roman_shaped_words=ROMAN_SHAPED_WORDS,
@@ -61,6 +66,7 @@ SPANISH_CONFIG = LanguageConfig(
     clock_range_ends=CLOCK_RANGE_ENDS,
     clock_time_words_before=CLOCK_TIME_WORDS_BEFORE,
     clock_time_prepositions=CLOCK_TIME_PREPOSITIONS,
+    clock_full_hour_cues_added=CLOCK_FULL_HOUR_CUES_ADDED,
     clock_full_hour_cues=CLOCK_FULL_HOUR_CUES,
     clock_time_words_after=CLOCK_TIME_WORDS_AFTER,
     clock_hour_words=CLOCK_HOUR_WORDS,

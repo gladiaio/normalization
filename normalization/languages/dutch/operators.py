@@ -5,13 +5,16 @@ from normalization.languages.base import (
     LanguageOperators,
 )
 from normalization.languages.dutch.clock_times import (
+    CLOCK_DOTTED_TIME_PREPOSITIONS,
     CLOCK_HOUR_WORDS,
     CLOCK_MINUTES_BEFORE_HOUR,
     CLOCK_NAMED_HOURS,
     CLOCK_RANGE_ENDS,
     CLOCK_RANGE_STARTS,
     CLOCK_TIME_PREPOSITIONS,
+    CLOCK_TIME_PREPOSITIONS_ADDED,
     CLOCK_TIME_WORDS_AFTER,
+    MEASURE_WORDS,
 )
 from normalization.languages.dutch.number_normalizer import DutchNumberNormalizer
 from normalization.languages.dutch.ordinals import (
@@ -92,6 +95,10 @@ _DUTCH_DIGIT_WORDS: dict[str, str] = {
 }
 
 DUTCH_CONFIG = LanguageConfig(
+    # gladia-5 (read_spoken_fractions): the words that say a fraction's denominator
+    # after a number, and the word between a whole number and its fraction.
+    fraction_denominator_words={"kwart": 4},
+    fraction_whole_joiners=["en"],
     numeral_nouns=NUMERAL_NOUNS,
     regnal_names=REGNAL_NAMES,
     roman_shaped_words=ROMAN_SHAPED_WORDS,
@@ -102,6 +109,9 @@ DUTCH_CONFIG = LanguageConfig(
     clock_range_starts=CLOCK_RANGE_STARTS,
     clock_range_ends=CLOCK_RANGE_ENDS,
     clock_time_prepositions=CLOCK_TIME_PREPOSITIONS,
+    clock_time_prepositions_added=CLOCK_TIME_PREPOSITIONS_ADDED,
+    clock_dotted_time_prepositions=CLOCK_DOTTED_TIME_PREPOSITIONS,
+    measure_words=MEASURE_WORDS,
     clock_time_words_after=CLOCK_TIME_WORDS_AFTER,
     clock_hour_words=CLOCK_HOUR_WORDS,
     clock_named_hours=CLOCK_NAMED_HOURS,

@@ -5,6 +5,7 @@ from normalization.languages.base import (
     LanguageOperators,
 )
 from normalization.languages.french.clock_times import (
+    CLOCK_DOTTED_TIME_PREPOSITIONS,
     CLOCK_HOUR_NUMBERS,
     CLOCK_HOUR_WORDS,
     CLOCK_MINUTES_AFTER_HOUR,
@@ -13,6 +14,7 @@ from normalization.languages.french.clock_times import (
     CLOCK_RANGE_STARTS,
     CLOCK_TIME_PREPOSITIONS,
     CLOCK_TIME_WORDS_AFTER,
+    MEASURE_WORDS,
 )
 from normalization.languages.french.number_normalizer import FrenchNumberNormalizer
 from normalization.languages.french.ordinals import (
@@ -54,6 +56,10 @@ _FRENCH_DIGIT_WORDS: dict[str, str] = {
 }
 
 FRENCH_CONFIG = LanguageConfig(
+    # gladia-5 (read_spoken_fractions): the words that say a fraction's denominator
+    # after a number, and the word between a whole number and its fraction.
+    fraction_denominator_words={"quart": 4, "quarts": 4, "tiers": 3},
+    fraction_whole_joiners=["et"],
     numeral_nouns=NUMERAL_NOUNS,
     regnal_names=REGNAL_NAMES,
     roman_shaped_words=ROMAN_SHAPED_WORDS,
@@ -64,6 +70,8 @@ FRENCH_CONFIG = LanguageConfig(
     clock_range_starts=CLOCK_RANGE_STARTS,
     clock_range_ends=CLOCK_RANGE_ENDS,
     clock_time_prepositions=CLOCK_TIME_PREPOSITIONS,
+    clock_dotted_time_prepositions=CLOCK_DOTTED_TIME_PREPOSITIONS,
+    measure_words=MEASURE_WORDS,
     clock_time_words_after=CLOCK_TIME_WORDS_AFTER,
     clock_hour_words=CLOCK_HOUR_WORDS,
     clock_hour_numbers=CLOCK_HOUR_NUMBERS,

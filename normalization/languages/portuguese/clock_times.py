@@ -20,3 +20,6 @@ CLOCK_MINUTES_AFTER_HOUR: dict[str, int] = {"e meia": 30, "e um quarto": 15}
 CLOCK_RANGE_STARTS: list[str] = ["das", "da", "entre as"]
 # Words between the two hours of a range, as typed.
 CLOCK_RANGE_ENDS: list[str] = ["às", "à", "e as"]
+
+# gladia-5 (convert_clock_times_with_added_cues): "por volta das 8" is a whole hour.
+CLOCK_FULL_HOUR_CUES_ADDED: list[str] = ["por volta das", "por volta da"]

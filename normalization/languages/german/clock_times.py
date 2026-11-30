@@ -19,3 +19,23 @@ CLOCK_MINUTES_BEFORE_HOUR: dict[str, int] = {
 CLOCK_RANGE_STARTS: list[str] = ["von", "zwischen"]
 # Words between the two hours of a range, as typed.
 CLOCK_RANGE_ENDS: list[str] = ["bis", "und"]
+
+# gladia-5 (convert_clock_times_with_added_cues): a dotted "H.MM" after "um", "gegen" is a
+# clock time unless a measure follows ("um 2.50 Meter").
+CLOCK_DOTTED_TIME_PREPOSITIONS: list[str] = ["um", "gegen"]
+MEASURE_WORDS: list[str] = [
+    "Meter",
+    "Kilometer",
+    "Zentimeter",
+    "Millimeter",
+    "Kilo",
+    "Kilogramm",
+    "Gramm",
+    "Liter",
+    "Prozent",
+    "Prozentpunkte",
+    "Grad",
+    "Sekunden",
+    "Minuten",
+    "Punkte",
+]

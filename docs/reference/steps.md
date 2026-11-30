@@ -150,6 +150,27 @@ sută"). Hours and minutes said as words are read with the
 language's number expansion. The colon is the time-colon placeholder, which
 restore_time_colon writes back. Runs before every number step.
 
+### `convert_clock_times_with_added_cues`
+
+**Base class:** `TextStep`
+
+convert_clock_times, with more clock time cues and dotted times after a time
+preposition.
+
+- The cues of ``clock_time_prepositions_added`` count as prepositions and those of
+  ``clock_full_hour_cues_added`` as full-hour cues (nl "rond 12 uur" -> "rond
+  12:00"; es "hacia las 8", it "verso le 8", pt "por volta das 8" -> "8:00").
+- After a preposition of ``clock_dotted_time_prepositions`` (nl "om", de "um"), an
+  hour of 0-23, a dot and two-digit minutes of 00-59 is a clock time ("om 11.35"
+  -> "om 11:35", like "om 11:35 uur"), unless an amount or a measure follows: a
+  currency, a percent, a unit symbol or a word of ``measure_words`` ("um 2.50
+  Meter", "om 3.50 euro" stay numbers). The list holds only the prepositions that
+  mark a time (not nl "tot", de "bis"), in languages whose decimal separator is a
+  comma.
+
+A bare hour with an hour word is read after a cue only, as before ("het duurde 12
+uur" stays). convert_clock_times reads none of these.
+
 ### `convert_comparison_operators_to_words`
 
 **Base class:** `TextStep`
@@ -435,6 +456,20 @@ or after a word, or glued to a number (nl "zo'n" -> "zo een", "foto's" -> "fotos
 "14u30" -> "14 uur 30"), so a later step does not split them into stray letters.
 Delegates to operators.expand_contractions_and_short_forms().
 
+### `expand_contractions_and_short_forms_keeping_regional_spellings`
+
+**Base class:** `TextStep`
+
+Expand contractions and short forms, and leave a word's regional spelling as it
+is.
+
+Same as expand_contractions_and_short_forms, except that no word is respelled from
+the words around it: pt 'equipe' and 'controle' stay as written after any word
+('a equipe', 'era equipe'), where expand_contractions_and_short_forms writes them
+'equipa' and 'controlo' after a determiner or a preposition only, so one noun came
+out in two spellings. Delegates to
+operators.expand_contractions_and_short_forms_keeping_regional_spellings().
+
 ### `expand_contractions_without_slang`
 
 **Base class:** `TextStep`
@@ -594,6 +629,33 @@ expand_written_numbers_to_digits, so a compound the expansion reads
 restore_ordinals writes the placeholder as digits plus the language's canonical
 suffix ('1er'), the same form a digit ordinal ('1re') gets.
 
+### `fold_spelling_variants`
+
+**Base class:** `TextStep`
+
+Write the spellings of one word that differ by convention one way. Delegates to operators.fold_spelling_variants().
+
+For the folds that read a letter with its neighbours, which a table of
+single characters (``character_replacements``) cannot do: Arabic writes a
+hamza before ``و`` on its waw seat (``مسئول`` and ``رءوس`` as ``مسؤول``,
+``رؤوس``); Hindi and Bengali write a nasal consonant before a consonant of its
+class as anusvara (``केन्द्रीय`` -> ``केंद्रीय``); Japanese writes katakana as
+hiragana, expands ``々``, drops a word-final ``ー`` and writes the counter ``ヶ``
+as ``か`` (``コンピューター`` and ``コンピュータ`` -> ``こんぴゅーた``). Runs after the compatibility fold and before
+apply_character_replacements, which folds each seat to its letter. A no-op
+for a language that does not override the operator method.
+
+### `fold_unit_abbreviation_variants`
+
+**Base class:** `TextStep`
+
+Write each spelling of a unit abbreviation the one way the language reads it.
+
+Reads ``operators.config.unit_abbreviation_variants`` (da 'km/h' -> 'km/t', which
+the Danish word table reads as 'kilometer i timen'; no and sv 'km/t' -> 'km/h'),
+whatever the case, as a whole token. Runs before protect_unit_slash, which holds
+'km/h' as it is.
+
 ### `format_time_patterns_with_ampm`
 
 **Base class:** `TextStep`
@@ -632,6 +694,25 @@ Any other hyphen between two letters is left to remove_symbols, which writes a
 space: 'well-known' meets 'well known', 'Jean-Pierre' meets 'Jean Pierre', and the
 clitics written with a hyphen (pt 'diga-me', ro 's-a') stay apart. Matched in any
 case, as whole words.
+
+### `join_thousands_groups_written_with_spaces`
+
+**Base class:** `TextStep`
+
+Join a number written with a space between its thousands, in every language.
+
+'40 000', '1 234 567' and '10 000,5' are one number, as '40.000' and '40,000' are:
+a first group of 1 to 3 digits, then groups of exactly 3 digits, each after one
+space. Only digits typed in the text are read, before the number words are
+expanded, so two numbers said one after the other stay apart ('zwanzig dreihundert'
+-> '20 300'), and so do a year and a number ('in 2020 50 people', 'en 1976 300
+personas': the first group has four digits) and any run of groups that is not one
+number with thousands ('620 911 3040' is left to the digit collapse). A group of
+four digits or more before a number with thousands stays apart from it ('en 2019
+40 000 personas' -> 'en 2019 40000 personas'). Runs after
+fold_compatibility_characters, which writes a no-break space as a space.
+gladia-4 joins a thousands space only in the languages whose thousands separator
+is a space (remove_spaces_within_digit_sequences).
 
 ### `join_words_at_apostrophes`
 
@@ -726,6 +807,25 @@ before this step runs. This is the rule of the open fix for #53 (PR #62),
 which changes protect_decimal_separator itself; gladia-4 takes it under this
 name so that gladia-3 does not change.
 
+### `protect_decimal_separator_in_either_convention_keeping_dotted_dates`
+
+**Base class:** `ProtectStep`
+
+protect_decimal_separator_in_either_convention, leaving a day and a month
+written with dots alone, as protect_decimal_separator_keeping_dotted_dates does.
+
+### `protect_decimal_separator_keeping_dotted_dates`
+
+**Base class:** `ProtectStep`
+
+protect_decimal_separator, leaving a day and a month written with dots alone.
+
+In a language whose decimal separator is ".", a day and a month written with a
+dot after each (cs "dne 3.5. přijde", pl "3.5. rano") are a date when the next
+word starts with a small letter or a digit: they keep their dots, and read as
+two numbers like "3. 5.". A decimal before a sentence end ("6.5. Then") is still
+a decimal.
+
 ### `protect_digit_ordinals`
 
 **Base class:** `TextStep`
@@ -740,6 +840,31 @@ counts before another word: '3. maj' is an ordinal, a sentence-final '3.' is not
 Runs before expand_alphanumeric_codes, which would space the suffix out letter by
 letter, and before remove_diacritics, which turns 'º' into 'o'. restore_ordinals
 writes the placeholder back with the language's canonical suffix.
+
+### `protect_digit_ordinals_reading_sentence_ends`
+
+**Base class:** `TextStep`
+
+Hold digit ordinals, and read a number followed by a dot as a sentence end
+unless a cue says it is an ordinal.
+
+Same as protect_digit_ordinals for a suffix with letters (fr '2ème', da '1ste').
+A suffix with no letter (da, de, no '1.') is an ordinal only when the number has
+at most three digits and one of these holds:
+
+- the next word is in ``operators.config.dotted_ordinal_words_after``, whatever its
+  case: a month or a noun an ordinal is written before ('am 1. Mai', 'den 2.
+  Verdenskrig');
+- the word before the number is in ``operators.config.dotted_ordinal_words_before``:
+  an article or a contracted preposition ('die 2. Frau', 'im 20. Jahrhundert');
+- the next word starts with a small letter ('på 11. pladsen', 'Ludwig XIV. war')
+  or a digit ('am 1. 2. Mai').
+
+Otherwise the dot ends a sentence: 'Han kom i 1976. Det var godt.' and 'Er wurde
+25. Dann ...' keep the bare number, like 'Han kom i 1976, det var godt.'. A year
+is never an ordinal, so a text written in small letters ('i 1976. det var') reads
+the same. protect_digit_ordinals reads every '1.' before a word as an ordinal.
+Uses TextStep directly, as protect_digit_ordinals does.
 
 ### `protect_email_symbols`
 
@@ -765,6 +890,23 @@ Same placeholders as protect_email_symbols, with two differences:
   ("JOHN.DOE@EXAMPLE.COM" and "john123@example.com" are not spelled out).
 
 Uses TextStep directly: one match holds two different placeholders.
+
+### `protect_fractions`
+
+**Base class:** `TextStep`
+
+Hold a typed fraction as a fraction placeholder ('3/4', '3 / 4' -> the fraction
+3/4), which restore_fractions writes back as '3/4'.
+
+A fraction is two groups of 1 to 3 digits around one slash, with or without spaces,
+that no letter, other slash or decimal group touches, with no leading zero and a
+numerator smaller than the denominator: '3/4', '1/2 kg', '18/20' and the fraction
+of '29 3/4' are held. A day and month or a ratio ('02/05', '12/03', '24/7'), a date
+of three groups ('03/05/2024', '5/5-2020'), a unit ('km/h', 'l/100') and a longer
+number ('2020/2021') are left to the steps after, which keep their parts apart. A
+score or a range with a hyphen ('2-1') is not
+read. Runs after split_vulgar_fractions_from_whole_numbers, which writes '¾' as
+'3/4'. Uses TextStep directly: the placeholder carries both numbers.
 
 ### `protect_hyphenated_letter_spelling`
 
@@ -902,6 +1044,21 @@ convert_uppercase_roman_numerals_to_digits writes the numeral as that ordinal
 Runs after the number expansion and fold_spelled_ordinals, which write the other
 spelled ordinals as ordinals ('Fifth' -> '5th', 'Vierzehnte' -> '14.').
 
+### `read_spoken_fractions`
+
+**Base class:** `TextStep`
+
+Read a spoken fraction as the fraction placeholder restore_fractions writes '3/4'.
+
+Reads ``operators.config.fraction_denominator_words`` (en 'quarters' -> 4, fr
+'tiers' -> 3, de 'Viertel' -> 4): a number the expansion wrote in digits, then one of
+those words, is a fraction when the number is smaller than the denominator ('3
+quarters' -> '3/4', from 'three quarters'). A fraction word with no number before it
+stays a word (fr 'un quart d'heure', en 'a quarter past'). Then a whole number, a
+word of ``operators.config.fraction_whole_joiners`` and a fraction lose the joiner
+('29 and 3/4' -> '29 3/4'), as '29¾' is written. Runs after the number expansion.
+None = step is skipped.
+
 ### `remove_acronym_periods`
 
 **Base class:** `TextStep`
@@ -964,6 +1121,17 @@ filler when its fully folded form is in the list as written, exactly as with
 remove_filler_words after remove_diacritics: da 'øh' is removed, and an entry
 written with a kept letter (no 'nå') still matches nothing. Without kept letters it
 is remove_filler_words.
+
+### `remove_format_characters`
+
+**Base class:** `TextStep`
+
+Remove the invisible format characters (Unicode category Cf).
+
+A direction mark, a zero-width space or joiner, a byte order mark or a soft
+hyphen is a display hint, not a letter, so a word that carries one meets the
+same word without it (``\u200fمرحبا`` -> ``مرحبا``, ``مرحبا\u200bبك`` ->
+``مرحبابك``). Runs first, in every language.
 
 ### `remove_hash_before_numbers`
 
@@ -1113,6 +1281,17 @@ remove_symbols, except that:
   sign): remove_diacritics_keeping_letters removes or keeps each one with its letter.
 - a geresh or gershayim between two Hebrew letters is removed ('צה"ל' -> 'צהל').
 
+### `remove_symbols_keeping_combining_marks_in_symbol_words`
+
+**Base class:** `TextStep`
+
+remove_symbols_keeping_combining_marks, keeping the marks of the percent word too.
+
+remove_symbols writes ``%`` after a number as the language's word after the marks
+of the text were set aside, so the marks of that word became spaces (hi ``50%`` ->
+``50 प रत शत``). This step writes the word first: hi ``50%`` -> ``50 प्रतिशत``, like
+the spoken ``पचास प्रतिशत``.
+
 ### `remove_thousand_separators`
 
 **Base class:** `TextStep`
@@ -1202,6 +1381,17 @@ A symbol without a singular keeps the word of ``currency_symbol_to_word``.
 
 Restore XDECIMALX placeholder with the language-specific decimal word.
 
+### `restore_decimal_separator_with_word_or_separator`
+
+**Base class:** `RestoreStep`
+
+Restore XDECIMALX placeholder with the decimal word, or with the separator.
+
+A language with no decimal word gets its own decimal separator back ("6.5"
+and "6,5" both give "6.5" in a language that writes "."), where
+restore_decimal_separator_with_word writes a space and the decimal reads as
+two numbers ("6 5").
+
 ### `restore_email_at_symbol_with_word`
 
 **Base class:** `TextStep`
@@ -1219,6 +1409,14 @@ Restore XDOTX placeholder with the language-specific 'dot' word.
 
 When no word is configured for '.', restores the original '.' character
 so that placeholders never leak into the final output.
+
+### `restore_fractions`
+
+**Base class:** `TextStep`
+
+Write each fraction placeholder as its numerator, a slash and its denominator
+('xfrcxdxex' -> '3/4'). Runs last, so no later step can remove the slash.
+Uses TextStep directly: the digits come from the placeholder.
 
 ### `restore_number_list_commas`
 
@@ -1257,6 +1455,16 @@ Restore § placeholder back to colon.
 
 Restore ‡ placeholder with the language-specific decimal word.
 
+### `restore_unit_decimal_with_word_or_separator`
+
+**Base class:** `RestoreStep`
+
+Restore ‡ placeholder with the decimal word, or with the separator.
+
+A language with no decimal word gets its own decimal separator back
+("9.8 m/s" stays "9.8 m/s"), as restore_decimal_separator_with_word_or_separator
+does for the other decimals, where restore_unit_decimal_as_word writes "9 8".
+
 ### `restore_unit_slash`
 
 **Base class:** `RestoreStep`
@@ -1285,6 +1493,34 @@ Rewrite the other spellings of the o'clock word to it (en 'oclock' -> "o'clock")
 Reads operators.config.oclock_spellings and operators.config.oclock_word, so that
 convert_oclock_to_numeric_time, which runs next, reads "five oclock" as it reads
 "five o'clock". No operation when either field is None.
+
+### `split_dotted_codes_glued_to_letters`
+
+**Base class:** `TextStep`
+
+Read a dotted code glued to a letter as a code, not as a decimal.
+
+'802.11n' is written '802 11n', so it meets '802-11n', '802 11n' and '802 11 n'
+(all '802 11 n' once expand_alphanumeric_codes_keeping_digit_runs splits the
+letter), where the decimal steps read it '802 coma 11n'. The shape of the code
+is its whole test: three digits or more, a dot, two digits or more but not
+exactly three, then one or two small letters ending the token. A decimal with a
+unit ('2.4GHz', '3.5m', '12.5kg'), a number with a dot between thousands glued to
+its unit ('100.000km') and a dotted number with no letter ('802.11') keep their
+reading.
+
+### `split_vulgar_fractions_from_whole_numbers`
+
+**Base class:** `TextStep`
+
+Write a vulgar fraction character as its digits and a slash, apart from a whole
+number before it.
+
+'29¾', '29 ¾' and '29 3/4' are written '29 3/4', and the fraction slash between
+digits ('3⁄4') as '/': protect_fractions then holds '3/4' whole, so the three
+spellings of one number give '29 3/4'. Runs before fold_compatibility_characters, whose NFKC
+turns '29¾' into '293⁄4', where the whole number and the numerator can no longer
+be told apart.
 
 ## Word Steps
 

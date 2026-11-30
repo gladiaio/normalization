@@ -7,10 +7,14 @@ They live together in this file to keep the dependency explicit.
 import re
 
 from normalization.constants.protectors import (
+    FRACTION_PLACEHOLDER_END,
+    FRACTION_PLACEHOLDER_PREFIX,
+    FRACTION_PLACEHOLDER_SEPARATOR,
     ORDINAL_DIGIT_LETTERS,
     ORDINAL_PLACEHOLDER_END,
     ORDINAL_PLACEHOLDER_PREFIX,
     ProtectPlaceholder,
+    fraction_placeholder,
     ordinal_placeholder,
     ordinal_placeholder_digits,
 )
@@ -265,6 +269,23 @@ class RestoreUnitDecimalAsWordStep(RestoreStep):
         return f" {operators.config.decimal_word} "
 
 
+@register_step
+class RestoreUnitDecimalWithWordOrSeparatorStep(RestoreUnitDecimalAsWordStep):
+    """Restore ‡ placeholder with the decimal word, or with the separator.
+
+    A language with no decimal word gets its own decimal separator back
+    ("9.8 m/s" stays "9.8 m/s"), as restore_decimal_separator_with_word_or_separator
+    does for the other decimals, where restore_unit_decimal_as_word writes "9 8".
+    """
+
+    name = "restore_unit_decimal_with_word_or_separator"
+
+    def _replacement(self, operators: LanguageOperators) -> str:
+        if operators.config.decimal_word is None:
+            return operators.config.decimal_separator
+        return super()._replacement(operators)
+
+
 # ---------------------------------------------------------------------------
 # Number separator commas  (1, 2, 3 -> 1 ¤ 2 ¤ 3)
 # ---------------------------------------------------------------------------
@@ -470,6 +491,66 @@ class ProtectDecimalSeparatorInEitherConventionStep(ProtectDecimalSeparatorStep)
         return other_decimal.sub(rf"\1{self.placeholder.value}\2", text)
 
 
+# A day and a month written with dots ("3.5." in "dne 3.5. přijde") that a decimal
+# protect step read as a decimal, the language's own separator being ".": the last
+# dot is followed by a word that starts with a small letter or a digit (not a sentence
+# end), or protect_number_separators_keeping_numbers_apart already made it a separator
+# before a year ("3.5. 2020" -> "3.5 ¶ 2020").
+_RE_DOTTED_DAY_MONTH = re.compile(
+    rf"(?<![\d.,])(\d{{1,2}}){ProtectPlaceholder.DECIMAL_SEPARATOR.value}(\d{{1,2}})"
+    rf"(?=\.\s+(?:\d|[^\W\d_])|(\s*{ProtectPlaceholder.NUMBER_LIST_COMMA.value}\s*\d{{4}}(?!\d)))"
+)
+
+
+_LAST_DAY = 31
+_LAST_MONTH = 12
+
+
+def _keep_dotted_day_month(text: str) -> str:
+    """Give back the dot of a day and a month a decimal protect step held."""
+
+    def keep(match: re.Match[str]) -> str:
+        day, month = int(match.group(1)), int(match.group(2))
+        if not (1 <= day <= _LAST_DAY and 1 <= month <= _LAST_MONTH):
+            return match.group(0)
+        after = text[match.end() + 1 :].lstrip()
+        if match.group(3) or after[:1].isdigit() or after[:1].islower():
+            return f"{match.group(1)}.{match.group(2)}"
+        return match.group(0)
+
+    return _RE_DOTTED_DAY_MONTH.sub(keep, text)
+
+
+@register_step
+class ProtectDecimalSeparatorKeepingDottedDatesStep(ProtectDecimalSeparatorStep):
+    """protect_decimal_separator, leaving a day and a month written with dots alone.
+
+    In a language whose decimal separator is ".", a day and a month written with a
+    dot after each (cs "dne 3.5. přijde", pl "3.5. rano") are a date when the next
+    word starts with a small letter or a digit: they keep their dots, and read as
+    two numbers like "3. 5.". A decimal before a sentence end ("6.5. Then") is still
+    a decimal.
+    """
+
+    name = "protect_decimal_separator_keeping_dotted_dates"
+
+    def __call__(self, text: str, operators: LanguageOperators) -> str:
+        return _keep_dotted_day_month(super().__call__(text, operators))
+
+
+@register_step
+class ProtectDecimalSeparatorInEitherConventionKeepingDottedDatesStep(
+    ProtectDecimalSeparatorInEitherConventionStep
+):
+    """protect_decimal_separator_in_either_convention, leaving a day and a month
+    written with dots alone, as protect_decimal_separator_keeping_dotted_dates does."""
+
+    name = "protect_decimal_separator_in_either_convention_keeping_dotted_dates"
+
+    def __call__(self, text: str, operators: LanguageOperators) -> str:
+        return _keep_dotted_day_month(super().__call__(text, operators))
+
+
 @register_step
 class RestoreDecimalSeparatorWithWordStep(RestoreStep):
     """Restore XDECIMALX placeholder with the language-specific decimal word."""
@@ -481,6 +562,26 @@ class RestoreDecimalSeparatorWithWordStep(RestoreStep):
         if operators.config.decimal_word is None:
             return " "
         return f" {operators.config.decimal_word} "
+
+
+@register_step
+class RestoreDecimalSeparatorWithWordOrSeparatorStep(
+    RestoreDecimalSeparatorWithWordStep
+):
+    """Restore XDECIMALX placeholder with the decimal word, or with the separator.
+
+    A language with no decimal word gets its own decimal separator back ("6.5"
+    and "6,5" both give "6.5" in a language that writes "."), where
+    restore_decimal_separator_with_word writes a space and the decimal reads as
+    two numbers ("6 5").
+    """
+
+    name = "restore_decimal_separator_with_word_or_separator"
+
+    def _replacement(self, operators: LanguageOperators) -> str:
+        if operators.config.decimal_word is None:
+            return operators.config.decimal_separator
+        return super()._replacement(operators)
 
 
 # ---------------------------------------------------------------------------
@@ -588,6 +689,82 @@ class ProtectDigitOrdinalsStep(TextStep):
         return pattern.sub(lambda m: ordinal_placeholder(m.group(1)), text)
 
 
+# Most digits of a number read as an ordinal before a dot: "1976." is a year that ends
+# a sentence, whatever the word after it.
+_MAX_DOTTED_ORDINAL_DIGITS = 3
+_RE_LAST_WORD = re.compile(r"(\w+)\W*$")
+
+
+@register_step
+class ProtectDigitOrdinalsReadingSentenceEndsStep(TextStep):
+    """Hold digit ordinals, and read a number followed by a dot as a sentence end
+    unless a cue says it is an ordinal.
+
+    Same as protect_digit_ordinals for a suffix with letters (fr '2ème', da '1ste').
+    A suffix with no letter (da, de, no '1.') is an ordinal only when the number has
+    at most three digits and one of these holds:
+
+    - the next word is in ``operators.config.dotted_ordinal_words_after``, whatever its
+      case: a month or a noun an ordinal is written before ('am 1. Mai', 'den 2.
+      Verdenskrig');
+    - the word before the number is in ``operators.config.dotted_ordinal_words_before``:
+      an article or a contracted preposition ('die 2. Frau', 'im 20. Jahrhundert');
+    - the next word starts with a small letter ('på 11. pladsen', 'Ludwig XIV. war')
+      or a digit ('am 1. 2. Mai').
+
+    Otherwise the dot ends a sentence: 'Han kom i 1976. Det var godt.' and 'Er wurde
+    25. Dann ...' keep the bare number, like 'Han kom i 1976, det var godt.'. A year
+    is never an ordinal, so a text written in small letters ('i 1976. det var') reads
+    the same. protect_digit_ordinals reads every '1.' before a word as an ordinal.
+    Uses TextStep directly, as protect_digit_ordinals does.
+    """
+
+    name = "protect_digit_ordinals_reading_sentence_ends"
+
+    def __call__(self, text: str, operators: LanguageOperators) -> str:
+        config = operators.config
+        suffixes = config.digit_ordinal_suffixes
+        if not suffixes:
+            return text
+        after = {w.casefold() for w in config.dotted_ordinal_words_after or []}
+        before = {w.casefold() for w in config.dotted_ordinal_words_before or []}
+        lettered: list[str] = []
+        bare: list[str] = []
+        for suffix in sorted(suffixes, key=lambda s: len(s), reverse=True):
+            if any(c.isalpha() for c in suffix):
+                lettered.append(rf"{re.escape(suffix)}(?!\w)")
+            else:
+                bare.append(re.escape(suffix))
+        alternatives = []
+        if lettered:
+            alternatives.append(rf"(?P<lettered>{'|'.join(lettered)})")
+        if bare:
+            alternatives.append(rf"(?:{'|'.join(bare)})(?=\s+(?P<next>\w+))")
+        pattern = re.compile(
+            rf"(?<![\w.,])(?P<digits>\d+)(?:{'|'.join(alternatives)})", re.IGNORECASE
+        )
+
+        def _is_ordinal(match: re.Match[str]) -> bool:
+            if match.groupdict().get("lettered"):
+                return True
+            if len(match["digits"]) > _MAX_DOTTED_ORDINAL_DIGITS:
+                return False
+            following = match["next"]
+            if following.casefold() in after:
+                return True
+            previous = _RE_LAST_WORD.search(match.string[: match.start()])
+            if previous and previous.group(1).casefold() in before:
+                return True
+            return following[0].isdigit() or following[0].islower()
+
+        return pattern.sub(
+            lambda m: (
+                ordinal_placeholder(m["digits"]) if _is_ordinal(m) else m.group(0)
+            ),
+            text,
+        )
+
+
 @register_step
 class RestoreOrdinalsStep(TextStep):
     """Write each ordinal placeholder as digits plus the language's canonical suffix.
@@ -624,3 +801,75 @@ class RestoreOrdinalsStep(TextStep):
             return digits + _suffix(digits)
 
         return _RE_ORDINAL_PLACEHOLDER.sub(_restore, text)
+
+
+# ---------------------------------------------------------------------------
+# Fractions  (3/4, 3 / 4 -> xfrcxdxex -> 3/4)
+# ---------------------------------------------------------------------------
+
+# A typed fraction: two groups of 1 to 3 digits around a slash, spaces allowed, that no
+# other digit, letter, slash, hyphen or decimal group touches ("03/05/2024" and
+# "5/5-2020" are dates).
+_RE_TYPED_FRACTION = re.compile(
+    r"(?<![\w/.,])(\d{1,3})\s*/\s*(\d{1,3})(?![\w/]|\s*[/\-\u2013]\s*\d|[.,]\d)"
+)
+_RE_SLASH_BEFORE = re.compile(r"/\s*$")
+_RE_FRACTION_PLACEHOLDER = re.compile(
+    rf"{FRACTION_PLACEHOLDER_PREFIX}([{ORDINAL_DIGIT_LETTERS}]+)"
+    rf"{FRACTION_PLACEHOLDER_SEPARATOR}([{ORDINAL_DIGIT_LETTERS}]+)"
+    rf"{FRACTION_PLACEHOLDER_END}"
+)
+
+
+@register_step
+class ProtectFractionsStep(TextStep):
+    """Hold a typed fraction as a fraction placeholder ('3/4', '3 / 4' -> the fraction
+    3/4), which restore_fractions writes back as '3/4'.
+
+    A fraction is two groups of 1 to 3 digits around one slash, with or without spaces,
+    that no letter, other slash or decimal group touches, with no leading zero and a
+    numerator smaller than the denominator: '3/4', '1/2 kg', '18/20' and the fraction
+    of '29 3/4' are held. A day and month or a ratio ('02/05', '12/03', '24/7'), a date
+    of three groups ('03/05/2024', '5/5-2020'), a unit ('km/h', 'l/100') and a longer
+    number ('2020/2021') are left to the steps after, which keep their parts apart. A
+    score or a range with a hyphen ('2-1') is not
+    read. Runs after split_vulgar_fractions_from_whole_numbers, which writes '¾' as
+    '3/4'. Uses TextStep directly: the placeholder carries both numbers.
+    """
+
+    name = "protect_fractions"
+
+    def __call__(self, text: str, operators: LanguageOperators) -> str:
+        def _hold(match: re.Match[str]) -> str:
+            if _RE_SLASH_BEFORE.search(match.string[: match.start()]):
+                return match.group(0)
+            numerator, denominator = match.group(1), match.group(2)
+            # A group with a leading zero, or a numerator not below the denominator,
+            # is a date, a time or a ratio ("02/05", "24/7", "12/03"), not a fraction.
+            if numerator.startswith("0") or denominator.startswith("0"):
+                return match.group(0)
+            if int(numerator) >= int(denominator):
+                return match.group(0)
+            return fraction_placeholder(match.group(1), match.group(2))
+
+        return _RE_TYPED_FRACTION.sub(_hold, text)
+
+
+@register_step
+class RestoreFractionsStep(TextStep):
+    """Write each fraction placeholder as its numerator, a slash and its denominator
+    ('xfrcxdxex' -> '3/4'). Runs last, so no later step can remove the slash.
+    Uses TextStep directly: the digits come from the placeholder."""
+
+    name = "restore_fractions"
+
+    def __call__(self, text: str, operators: LanguageOperators) -> str:
+        if FRACTION_PLACEHOLDER_PREFIX not in text:
+            return text
+        return _RE_FRACTION_PLACEHOLDER.sub(
+            lambda m: (
+                f"{ordinal_placeholder_digits(m.group(1))}/"
+                f"{ordinal_placeholder_digits(m.group(2))}"
+            ),
+            text,
+        )

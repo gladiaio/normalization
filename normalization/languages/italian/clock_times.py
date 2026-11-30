@@ -22,3 +22,6 @@ CLOCK_MINUTES_AFTER_HOUR: dict[str, int] = {
 CLOCK_RANGE_STARTS: list[str] = ["dalle", "dall'", "tra le", "fra le"]
 # Words between the two hours of a range, as typed.
 CLOCK_RANGE_ENDS: list[str] = ["alle", "all'", "e le"]
+
+# gladia-5 (convert_clock_times_with_added_cues): "verso le 8" is a whole hour.
+CLOCK_FULL_HOUR_CUES_ADDED: list[str] = ["verso le", "verso l'"]

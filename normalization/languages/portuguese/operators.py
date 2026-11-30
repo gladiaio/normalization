@@ -4,6 +4,7 @@ from normalization.languages.base import LanguageConfig, LanguageOperators
 from normalization.languages.portuguese.clitics import merge_hyphenated_clitics
 from normalization.languages.portuguese.clock_times import (
     CLOCK_FULL_HOUR_CUES,
+    CLOCK_FULL_HOUR_CUES_ADDED,
     CLOCK_HOUR_NUMBERS,
     CLOCK_HOUR_WORDS,
     CLOCK_MINUTES_AFTER_HOUR,
@@ -66,6 +67,7 @@ PORTUGUESE_CONFIG = LanguageConfig(
     clock_range_ends=CLOCK_RANGE_ENDS,
     clock_time_words_before=CLOCK_TIME_WORDS_BEFORE,
     clock_time_prepositions=CLOCK_TIME_PREPOSITIONS,
+    clock_full_hour_cues_added=CLOCK_FULL_HOUR_CUES_ADDED,
     clock_full_hour_cues=CLOCK_FULL_HOUR_CUES,
     clock_time_words_after=CLOCK_TIME_WORDS_AFTER,
     clock_hour_words=CLOCK_HOUR_WORDS,
@@ -257,6 +259,19 @@ class PortugueseOperators(LanguageOperators):
                 ),
                 text,
             )
+        return text
+
+    def expand_contractions_and_short_forms_keeping_regional_spellings(
+        self, text: str
+    ) -> str:
+        """gladia-5: a verb and its clitic stay two words, and no noun is respelled.
+
+        The nouns of PORTUGUESE_NOUNS_AFTER_DETERMINER keep the spelling they are
+        written with wherever they stand: folding them after a determiner only gave one
+        noun two spellings ("a equipe" -> "a equipa", "era equipe" kept), and they
+        cannot be folded everywhere, as the same spellings are verb forms ("que ele
+        equipe", "que tu controles").
+        """
         return text
 
     def expand_written_numbers(self, text: str) -> str:

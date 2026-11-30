@@ -137,6 +137,18 @@ class LanguageConfig:
     before another word, so a sentence-final number ('ich habe 3.') is not read as an
     ordinal. Kept apart from ``ordinal_suffixes``, which steps of earlier presets read.
     None = step is skipped (English writes both 'first' and '1st' as '1st')."""
+    dotted_ordinal_words_after: list[str] | None = None
+    """Words that make a number followed by a dot an ordinal when they come right after
+    it, whatever their case: the months and the nouns an ordinal is often written
+    before (de 'Mai', 'Platz'; da 'Verdenskrig'). Read by
+    protect_digit_ordinals_reading_sentence_ends (gladia-5). None = only its other cues
+    are read."""
+    dotted_ordinal_words_before: list[str] | None = None
+    """Words that make a number followed by a dot an ordinal when they come right before
+    it: the articles and contracted prepositions an ordinal follows (de 'der', 'am',
+    'zum'), so 'die 2. Frau' is an ordinal though 'Frau' starts with a capital. Read by
+    protect_digit_ordinals_reading_sentence_ends (gladia-5). None = only its other cues
+    are read."""
     canonical_ordinal_suffix: str | None = None
     """The one suffix every ordinal of this language is written with, glued to its digits
     (fr 'e': '2e'; da '.': '2.'; sv ':a': '2:a'). Read by restore_ordinals.
@@ -262,6 +274,21 @@ class LanguageConfig:
     (negative: take away): en {"half past": 30, "quarter to": -15}, de {"halb": -30}
     ("halb zehn" -> "9:30"). A one-word phrase is read after a clock time word only
     ("um halb zehn"). Read by convert_clock_times (gladia-4)."""
+    clock_time_prepositions_added: list[str] | None = None
+    """More prepositions read like ``clock_time_prepositions`` (nl 'rond'). Read by
+    convert_clock_times_with_added_cues (gladia-5) only. None = none."""
+    clock_full_hour_cues_added: list[str] | None = None
+    """More cues read like ``clock_full_hour_cues`` (es 'hacia las', it 'verso le', pt
+    'por volta das'). Read by convert_clock_times_with_added_cues (gladia-5) only.
+    None = none."""
+    clock_dotted_time_prepositions: list[str] | None = None
+    """Prepositions after which a dotted 'H.MM' is a clock time unless an amount or a
+    measure follows (nl 'om', de 'um'). Read by convert_clock_times_with_added_cues
+    (gladia-5). None = a dotted time needs a word that only marks a clock time."""
+    measure_words: list[str] | None = None
+    """Units written after a number ('meter', 'kilo'): a dotted number before one is a
+    measure, not a clock time. Read by convert_clock_times_with_added_cues (gladia-5).
+    None = only the unit symbols."""
     am_word: str | None = None
     """Canonical AM time designator (e.g. "am" for English).
     Used by am/pm time formatting steps. None = am/pm steps are skipped."""
@@ -366,3 +393,15 @@ class LanguageConfig:
     folded 'sånt'; 'nat', the folded 'nät'). Folded, the text cannot tell them apart,
     so apply_folded_word_replacements_keeping_standard_words leaves those keys out.
     None = no key is left out."""
+    fraction_denominator_words: dict[str, int] | None = None
+    """Words that say the denominator of a fraction after its numerator, with that
+    denominator (en 'quarters' -> 4, 'thirds' -> 3; de 'Viertel' -> 4). Only words that
+    mean a fraction after a number. Read by read_spoken_fractions (gladia-5).
+    None = step is skipped."""
+    fraction_whole_joiners: list[str] | None = None
+    """Words between a whole number and its fraction (en 'and': '29 and 3/4' -> '29 3/4').
+    Read by read_spoken_fractions (gladia-5). None = none."""
+    unit_abbreviation_variants: dict[str, str] | None = None
+    """Spellings of one unit abbreviation -> the one the language reads (da 'km/h' ->
+    'km/t', which the word table reads as 'kilometer i timen'; no 'km/t' -> 'km/h').
+    Read by fold_unit_abbreviation_variants (gladia-5). None = step is skipped."""
