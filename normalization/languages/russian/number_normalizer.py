@@ -102,9 +102,14 @@ _PERCENT_WORD = "процентов"
 
 # Written scales after an integer and their value. "тыс." before an era is the
 # millennium ("3 тыс. до н. э."), not a thousand, and is left alone.
+# convert_dots_to_words_in_technical_contexts_keeping_dates_and_sentences strips
+# the periods from "н.э." into "н э" before number normalization runs, so the era
+# pattern accepts both dotted ("н.э.", "н. э.") and space-separated ("н э") forms.
+_ERA_ABBR = r"н(?:\.\s?|\s+)э\b\.?"
+
 _SCALES: tuple[tuple[str, int], ...] = (
     (
-        r"тыс\.?(?!\s*(?:до\s+)?(?:н\.\s?э|нашей\s+эры))"
+        rf"тыс\.?(?!\s*(?:до\s+)?(?:{_ERA_ABBR}|нашей\s+эры))"
         r"|тысяч(?:а|и|у|ей|ам|ами|ах)?",
         1_000,
     ),
@@ -116,7 +121,7 @@ _ERA_EXPANSION = "нашей эры"
 # "н. э." after a year ("79 г.", "79 году", "79"), a century ("I в.", "веке")
 # or "до". Without such a word before it, "Н. Э." can be a person's initials.
 _RE_ERA = re.compile(
-    r"(?P<before>(?:\d|\b(?:до|г|гг|в|вв|год\w*|век\w*))\.?\s+)н\.\s?э\b\.?",
+    rf"(?P<before>(?:\d|\b(?:до|г|гг|в|вв|год\w*|век\w*))\.?\s+){_ERA_ABBR}",
     re.IGNORECASE,
 )
 

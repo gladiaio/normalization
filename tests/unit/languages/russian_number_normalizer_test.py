@@ -100,6 +100,7 @@ def test_words_without_a_number_are_not_folded(
         ("3 млрд", "3000000000"),
         # "тыс." before an era is a millennium, not a thousand.
         ("3 тыс. до н. э.", "3 тыс. до нашей эры"),
+        ("3 тыс. до н э", "3 тыс. до нашей эры"),
         ("3 тысячелетие", "3 тысячелетие"),
         # A number word after the scale: kept apart, never merged into 2000500.
         ("2 тысячи пятьсот", "2 тысячи 500"),
@@ -117,10 +118,13 @@ def test_scales_after_an_integer(
         ("в 79 году н. э.", "в 79 г нашей эры"),
         ("в 79 г. н. э.", "в 79 г. нашей эры"),
         ("в 79 н.э.", "в 79 нашей эры"),
+        ("в 79 н э", "в 79 нашей эры"),
         ("до н. э.", "до нашей эры"),
+        ("до н э", "до нашей эры"),
         ("в I в. н. э.", "в I в. нашей эры"),
         # Initials, not an era: nothing before them is a year, a century or "до".
         ("им. Н. Э. Баумана", "им. Н. Э. Баумана"),
+        ("им. н э Баумана", "им. н э Баумана"),
     ],
 )
 def test_era(normalizer: RussianNumberNormalizer, text: str, expected: str):
