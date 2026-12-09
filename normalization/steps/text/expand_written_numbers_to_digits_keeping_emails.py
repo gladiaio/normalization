@@ -2,6 +2,7 @@ import re
 
 from normalization.constants.protectors import ProtectPlaceholder
 from normalization.languages.base import LanguageOperators
+from normalization.steps.base import TextStep
 from normalization.steps.registry import register_step
 from normalization.steps.text.expand_written_numbers_to_digits_protecting_ordinals import (
     ExpandWrittenNumbersToDigitsProtectingOrdinalsStep,
@@ -45,3 +46,20 @@ class ExpandWrittenNumbersToDigitsKeepingEmailsStep(
         leading = text[: len(text) - len(text.lstrip())]
         trailing = text[len(text.rstrip()) :]
         return leading + super().__call__(text.strip(), operators) + trailing
+
+
+_RE_SPLIT_HELD_EMAIL = re.compile(f"({_RE_HELD_EMAIL.pattern})", _RE_HELD_EMAIL.flags)
+
+
+@register_step
+class ExpandCompoundCardinalsKeepingEmailsStep(TextStep):
+    """Convert unambiguous compound cardinals in languages providing an operator."""
+
+    name = "expand_compound_cardinals_keeping_emails"
+
+    def __call__(self, text: str, operators: LanguageOperators) -> str:
+        pieces = _RE_SPLIT_HELD_EMAIL.split(text)
+        return "".join(
+            piece if i % 2 else operators.expand_compound_cardinals(piece)
+            for i, piece in enumerate(pieces)
+        )

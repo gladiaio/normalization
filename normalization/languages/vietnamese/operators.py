@@ -2,6 +2,9 @@ import unicodedata
 
 from normalization.languages.base import LanguageConfig, LanguageOperators
 from normalization.languages.registry import register_language
+from normalization.languages.vietnamese.number_normalizer import (
+    expand_compound_cardinals,
+)
 
 # Vietnamese writes every vowel with its tone (grave, acute, hook, tilde, dot below) and
 # ă â ê ô ơ ư đ are letters of their own: 'bán', 'bạn', 'bàn' and 'ban' are four words.
@@ -31,6 +34,9 @@ VIETNAMESE_CONFIG = LanguageConfig(
 class VietnameseOperators(LanguageOperators):
     def __init__(self) -> None:
         super().__init__(VIETNAMESE_CONFIG)
+
+    def expand_compound_cardinals(self, text: str) -> str:
+        return expand_compound_cardinals(text)
 
     def get_word_replacements(self) -> dict[str, str]:
         from normalization.languages.vietnamese.replacements import (
