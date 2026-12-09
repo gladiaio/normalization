@@ -437,6 +437,12 @@ a letter of another script (Japanese 'iPhone15を', Arabic) is left as it is, an
 ('1st'), fractions and superscripts ('2½', 'm²'), e-mail addresses and tokens
 holding a protection marker.
 
+### `expand_compound_cardinals_keeping_emails`
+
+**Base class:** `TextStep`
+
+Convert unambiguous compound cardinals in languages providing an operator.
+
 ### `expand_contractions`
 
 **Base class:** `TextStep`
