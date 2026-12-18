@@ -68,9 +68,11 @@ def _compound(words: list[str]) -> int | None:
         previous_scale, start = scale, end + 1
     if start == len(words):
         return total
-    if start and words[start:] == ["năm"]:
-        return None  # "bốn nghìn năm" can mean four thousand years.
-    group = _small(words[start:])
+    tail = words[start:]
+    if start and len(tail) == 1 and tail[0] in _DIGITS:
+        # A bare tail can be shorthand ("một triệu hai") or text ("bốn nghìn năm").
+        return None
+    group = _small(tail)
     return total + group if group is not None else None
 
 

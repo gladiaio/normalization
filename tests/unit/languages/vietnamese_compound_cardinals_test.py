@@ -16,6 +16,8 @@ _COMPOUNDS = [
     ("bốn nghìn hai trăm đồng", "4200 đồng"),
     ("bốn ngàn hai trăm đồng", "4200 đồng"),
     ("một triệu không trăm lẻ năm", "1000005"),
+    ("một triệu không trăm lẻ hai", "1000002"),
+    ("một triệu hai trăm nghìn", "1200000"),
     ("một tỷ hai triệu", "1002000000"),
     ("bảy trăm đồng", "700 đồng"),
 ]
@@ -26,6 +28,9 @@ _UNCHANGED = [
     "một số người",
     "một nghìn hai triệu",
     "bốn nghìn năm",
+    "một triệu hai cho cả bộ",
+    "hai nghìn ba",
+    "một tỷ bảy",
     "ba trăm năm",
     "tư vấn",
 ]
