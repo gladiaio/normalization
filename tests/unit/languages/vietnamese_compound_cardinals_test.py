@@ -32,7 +32,7 @@ _UNCHANGED = [
 
 
 @pytest.fixture
-def preview(tmp_path: Path) -> NormalizationPipeline:
+def preview_config(tmp_path: Path) -> Path:
     # Exercise the opt-in step without adding it to an immutable released preset.
     base = Path(__file__).resolve().parents[3] / "normalization/presets/gladia-5.yaml"
     config = tmp_path / "compounds.yaml"
@@ -45,7 +45,31 @@ def preview(tmp_path: Path) -> NormalizationPipeline:
         yaml.replace(after, after + "    - expand_compound_cardinals_keeping_emails\n"),
         encoding="utf-8",
     )
-    return load_pipeline(config, "vi-VN")
+    return config
+
+
+@pytest.fixture
+def preview(preview_config: Path) -> NormalizationPipeline:
+    return load_pipeline(preview_config, "vi-VN")
+
+
+@pytest.mark.parametrize(
+    ("language", "resolved"), (("en-US", "en"), ("xx-ZZ", "default"))
+)
+def test_opt_in_step_is_a_no_op_outside_vietnamese(
+    preview_config: Path, language: str, resolved: str
+) -> None:
+    preview = load_pipeline(preview_config, language)
+    base = load_pipeline("gladia-5", language)
+    description = preview.describe()
+    assert description["language"] == resolved
+    assert "expand_compound_cardinals_keeping_emails" in description["text_pre_steps"]
+    for source in (
+        "Hai mươi lăm và 25",
+        "There are twenty-five items",
+        "john123@example.org gửi mười lăm thư",
+    ):
+        assert preview.normalize(source) == base.normalize(source)
 
 
 @pytest.mark.parametrize(("source", "expected"), _COMPOUNDS)
