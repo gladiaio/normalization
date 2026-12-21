@@ -211,6 +211,21 @@ pipeline.describe()
 # {'name': 'my-preset-v1', 'language': 'en', 'text_pre_steps': [...], ...}
 ```
 
+To opt into Vietnamese compound cardinals, copy `gladia-5.yaml` to a custom
+preset, give the copy its own `name`, and add
+`expand_compound_cardinals_keeping_emails` to `stages.text_pre` directly after
+`expand_written_numbers_to_digits_protecting_ordinals_keeping_emails`.
+Use `language="vi"`, for example:
+
+```python
+pipeline = load_pipeline("path/to/vi-compounds.yaml", language="vi")
+pipeline.normalize("hai mươi lăm và 25")  # "25 và 25"
+```
+
+The step handles unambiguous compound cardinals. It does not interpret bare
+number words, decimals, ordinals, or approximate numbers, and it preserves
+quoted spans. It is not enabled in a built-in preset.
+
 **Built-in presets:**
 
 | Name | What it adds |

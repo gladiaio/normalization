@@ -157,6 +157,10 @@ class LanguageOperators:
         """
         return {}
 
+    def expand_compound_cardinals(self, text: str) -> str:
+        """Expand compounds for a preset requesting this optional step."""
+        return text
+
     def expand_written_numbers(self, text: str) -> str:
         """
         Expand written-out number expressions to digit form.
