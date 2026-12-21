@@ -18,7 +18,22 @@ _VOCABULARY = _SCALES.keys() | _TAILS.keys() | {"mười", "mươi", "trăm", "l
 _WORD = re.compile(r"[\w\u0300-\u036f]+")
 _SPACE = re.compile(r"[ \t\u00a0]+")
 # Leave these constructions to their own normalizers rather than half converting them.
-_KEEP_AFTER = {"âm", "chấm", "cụm", "dăm", "phẩy", "thứ", "vài"}
+_KEEP_AFTER = {
+    "âm",
+    "chấm",
+    "chừng",
+    "cụm",
+    "cỡ",
+    "dăm",
+    "độ",
+    "gần",
+    "khoảng",
+    "phẩy",
+    "tầm",
+    "thứ",
+    "vài",
+}
+_KEEP_AFTER_PHRASES = {("xấp", "xỉ"), ("ước", "tính")}
 _KEEP_BEFORE = {"chấm", "độ", "phẩy"}
 _QUOTED = re.compile(r"""(?<!\w)'[^'\n]+'(?!\w)|"[^"\n]+"|‘[^’\n]+’|“[^”\n]+”""")
 
@@ -81,7 +96,8 @@ def expand_compound_cardinals(text: str) -> str:
     parts: list[str] = []
     words: list[str] = []
     start = end = cursor = previous_end = 0
-    previous_word = left_context = ""
+    previous_word = left_context = previous_left = ""
+    approximate = False
     quotes = iter(_QUOTED.finditer(text))
     quote = next(quotes, None)
 
@@ -92,6 +108,7 @@ def expand_compound_cardinals(text: str) -> str:
         quoted = quote is not None and quote.start() < start < quote.end()
         if (
             not quoted
+            and not approximate
             and left_context not in _KEEP_AFTER
             and right_context not in _KEEP_BEFORE
         ):
@@ -110,8 +127,12 @@ def expand_compound_cardinals(text: str) -> str:
             if not words:
                 start = match.start()
                 left_context = previous_word if adjacent else ""
+                approximate = (
+                    adjacent and (previous_left, previous_word) in _KEEP_AFTER_PHRASES
+                )
             words.append(word)
             end = match.end()
+        previous_left = previous_word if adjacent else ""
         previous_word, previous_end = word, match.end()
     if words:
         flush()

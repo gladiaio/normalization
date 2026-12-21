@@ -154,3 +154,50 @@ def test_quoted_compound_does_not_block_a_later_cardinal(
     assert preview.normalize(
         "gõ 'mười lăm'; rồi gửi hai mươi lăm thư"
     ) == base.normalize("gõ 'mười lăm'; rồi gửi 25 thư")
+
+
+@pytest.mark.parametrize(
+    "prefix",
+    (
+        "khoảng",
+        "chừng",
+        "tầm",
+        "xấp xỉ",
+        "ước chừng",
+        "cỡ",
+        "độ",
+        "gần",
+        "ước tính",
+        "vào khoảng",
+        "khoảng độ",
+        "ước khoảng",
+        "dăm",
+        "vài",
+    ),
+)
+def test_approximate_compound_stays_in_words(
+    preview: NormalizationPipeline, prefix: str
+) -> None:
+    base = load_pipeline("gladia-5", "vi")
+    for form in ("NFC", "NFD"):
+        text = unicodedata.normalize(form, f"Có {prefix} hai mươi lăm người.")
+        assert preview.normalize(text) == base.normalize(text)
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    (
+        ("tính hai mươi lăm người", "tính 25 người"),
+        ("khoảng: hai mươi lăm người", "khoảng: 25 người"),
+        ("xấp, xỉ hai mươi lăm người", "xấp, xỉ 25 người"),
+        (
+            "khoảng hai mươi lăm người, đúng mười lăm khách",
+            "khoảng hai mươi lăm người, đúng 15 khách",
+        ),
+    ),
+)
+def test_approximation_guard_is_local(
+    preview: NormalizationPipeline, source: str, expected: str
+) -> None:
+    base = load_pipeline("gladia-5", "vi")
+    assert preview.normalize(source) == base.normalize(expected)
