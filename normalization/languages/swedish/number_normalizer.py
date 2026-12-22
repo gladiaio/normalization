@@ -187,6 +187,39 @@ def _hundred_multiplier(word: str) -> int | None:
     return _get(_ONES_2_9, word)
 
 
+# Parts a glued Swedish number is made of ("tvåhundra", "nittonhundranittio").
+_GLUED_PARTS: frozenset[str] = frozenset(
+    {*_ONES_2_9, *_TEENS, *_TENS, "hundra", "tusen"}
+)
+_GLUED_FIRST_PARTS: frozenset[str] = frozenset({"ett", "en"})
+
+
+def _is_glued_tens(part: str) -> bool:
+    for prefix, _ in _TENS_PREFIXES:
+        rest = part[len(prefix) :]
+        if part.startswith(prefix) and rest and rest in _ONES_AFTER_TENS:
+            return True
+    return False
+
+
+def _split_into_parts(word: str) -> list[str] | None:
+    best: list[list[str] | None] = [None] * (len(word) + 1)
+    best[0] = []
+    for end in range(1, len(word) + 1):
+        for start in range(end):
+            head = best[start]
+            if head is None:
+                continue
+            part = word[start:end]
+            allowed = _GLUED_PARTS | _GLUED_FIRST_PARTS if start == 0 else _GLUED_PARTS
+            if part in allowed or (start > 0 and _is_glued_tens(part)):
+                candidate = [*head, part]
+                current = best[end]
+                if current is None or len(candidate) < len(current):
+                    best[end] = candidate
+    return best[len(word)]
+
+
 class SwedishNumberNormalizer:
     """Convert Swedish spelled-out numbers to digits."""
 
@@ -201,7 +234,7 @@ class SwedishNumberNormalizer:
             return text
         text = _normalize_currency_symbols(text, self._currency_symbol_to_word)
         text = _normalize_mixed_numbers(text)
-        words = text.split()
+        words = [part for word in text.split() for part in self._split_glued(word)]
         out: list[str] = []
         i = 0
         n = len(words)
@@ -217,6 +250,15 @@ class SwedishNumberNormalizer:
         text = " ".join(out)
         text = _apply_currency_plural_fixes(text, self._currency_plural_fixes)
         return text
+
+    def _split_glued(self, word: str) -> list[str]:
+        parts = _split_into_parts(_fold(word))
+        if parts is None or len(parts) < 2:
+            return [word]
+        parsed = self._parse_number(parts, 0, len(parts))
+        if parsed is None or parsed[0] != len(parts):
+            return [word]
+        return parts
 
     def _parse_number(self, words: list[str], i: int, n: int) -> tuple[int, int] | None:
         if i >= n:
@@ -330,6 +372,9 @@ class SwedishNumberNormalizer:
 
         if i + 1 < n and _fold(words[i + 1]) == "hundra":
             m = _hundred_multiplier(words[i])
+            if m is None:
+                # Years: "nitton hundra nittio" = 1990.
+                m = _get(_TEENS, words[i])
             if m is None:
                 return None
             base = m * 100

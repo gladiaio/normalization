@@ -21,6 +21,7 @@ class RemoveSpacesBetweenAdjacentDigitsStep(TextStep):
     def __call__(self, text: str, operators: LanguageOperators) -> str:
         decimal_word = operators.config.decimal_word
         sep = ProtectPlaceholder.NUMBER_SEPARATOR.value
+        gap = "xnumgapx"
 
         if decimal_word is not None:
             text = text.replace(f" {decimal_word} ", "XDECWORDX")
@@ -38,12 +39,16 @@ class RemoveSpacesBetweenAdjacentDigitsStep(TextStep):
 
             text = ordinal_re.sub(_protect_ordinal, text)
 
-        if sep not in text:
+        markers = [marker for marker in (sep, gap) if marker in text]
+        if not markers:
             text = _RE_SPACES_BETWEEN_DIGITS.sub(r"\1", text)
         else:
-            parts = text.split(sep)
-            parts = [_RE_SPACES_BETWEEN_DIGITS.sub(r"\1", p) for p in parts]
-            text = sep.join(parts)
+            pattern = "|".join(re.escape(marker) for marker in markers)
+            bits = re.split(f"({pattern})", text)
+            text = "".join(
+                bit if bit in markers else _RE_SPACES_BETWEEN_DIGITS.sub(r"\1", bit)
+                for bit in bits
+            )
 
         for i, ordinal in enumerate(ordinals):
             text = text.replace(f"XORDINAL{i}X", ordinal.strip())

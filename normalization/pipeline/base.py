@@ -57,6 +57,10 @@ class NormalizationPipeline:
                 flags=re.IGNORECASE,
             )
 
+        # Swedish number ranges are held apart with this letter token so the
+        # published gladia-3 steps can keep "11-4" as "11 4".
+        text = re.sub(r"\s*\bxnumgapx\b\s*", " ", text, flags=re.IGNORECASE)
+
         return re.sub(r"\s+", " ", text).strip()
 
     def _apply_word_steps(self, word: str) -> str:

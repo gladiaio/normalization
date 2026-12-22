@@ -11,4 +11,9 @@ SWEDISH_REPLACEMENTS: dict[str, str] = {
     "såna": "sådana",
     "euro": "euros",
     "krona": "kronor",
+    "dr": "doktor",
+    "ca": "cirka",
+    "nr": "nummer",
+    "kl": "klockan",
+    "km": "kilometer",
 }

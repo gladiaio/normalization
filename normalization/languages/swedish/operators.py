@@ -45,14 +45,14 @@ SWEDISH_CONFIG = LanguageConfig(
         "eh",
         "äh",
         "öh",
+        "ehm",
+        "öhm",
         "hm",
         "hmm",
         "mm",
         "mhm",
         "asså",
         "alltså",
-        "liksom",
-        "typ",
         "ba",
         "va",
         "nå",
@@ -104,6 +104,22 @@ class SwedishOperators(LanguageOperators):
     def expand_written_numbers(self, text: str) -> str:
         """Convert Swedish spelled-out numbers to digits (e.g. tjugo fem → 25)."""
         return self._number_normalizer(text)
+
+    def normalize_numeric_time_formats(self, text: str) -> str:
+        """Rewrite Swedish clock periods, decimals, ranges, fractions and §."""
+        from normalization.languages.swedish.surface_forms import (
+            rewrite_numeric_surface_forms,
+        )
+
+        return rewrite_numeric_surface_forms(text)
+
+    def expand_contractions(self, text: str) -> str:
+        """Rewrite Swedish abbreviations, compounds and colon forms."""
+        from normalization.languages.swedish.surface_forms import (
+            rewrite_linguistic_surface_forms,
+        )
+
+        return rewrite_linguistic_surface_forms(text)
 
     def get_word_replacements(self) -> dict[str, str]:
         from normalization.languages.swedish.replacements import SWEDISH_REPLACEMENTS
