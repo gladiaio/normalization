@@ -104,14 +104,14 @@ SWEDISH_CONFIG = LanguageConfig(
         "eh",
         "äh",
         "öh",
+        "ehm",
+        "öhm",
         "hm",
         "hmm",
         "mm",
         "mhm",
         "asså",
         "alltså",
-        "liksom",
-        "typ",
         "ba",
         "va",
         "nå",
@@ -234,8 +234,12 @@ def _pronoun_dom_to_de(text: str) -> str:
 class SwedishOperators(LanguageOperators):
     def __init__(self) -> None:
         super().__init__(SWEDISH_CONFIG)
+        # gladia-3 reads expand_written_numbers. Compound years such as
+        # "nittonhundranittio" are part of the Swedish issue list, so this
+        # expansion now reads the same glued numbers as gladia-4.
         self._number_normalizer = SwedishNumberNormalizer(
             SWEDISH_CONFIG.currency_symbol_to_word,
+            read_compound_numbers=True,
         )
         # gladia-4 writes currency symbols with convert_currency_symbols_to_words, after
         # the whole amount, and agrees the word with it: its expansion leaves them. It
@@ -248,6 +252,35 @@ class SwedishOperators(LanguageOperators):
         """Convert Swedish spelled-out numbers to digits (e.g. tjugo fem → 25)."""
         return self._number_normalizer(text)
 
+    def normalize_numeric_time_formats(self, text: str) -> str:
+        """Rewrite Swedish clock periods, decimals, ranges, fractions and §."""
+        from normalization.languages.swedish.surface_forms import (
+            rewrite_numeric_surface_forms,
+        )
+
+        return rewrite_numeric_surface_forms(text)
+
+    def normalize_time_formats_keeping_quantities(self, text: str) -> str:
+        """Keep the later-preset time reading unchanged.
+
+        gladia-4 and gladia-5 call this method, which used to fall through to the
+        no-op normalize_numeric_time_formats. The Swedish numeric rewrites stay
+        on the gladia-3 path only.
+        """
+        return text
+
+    def expand_contractions(self, text: str) -> str:
+        """Apply gladia-3 Swedish surface-form rewrites.
+
+        Later presets call expand_contractions_and_short_forms instead, so their
+        locked outputs stay unchanged.
+        """
+        from normalization.languages.swedish.surface_forms import (
+            rewrite_linguistic_surface_forms,
+        )
+
+        return rewrite_linguistic_surface_forms(text)
+
     def expand_written_numbers_protecting_ordinals(self, text: str) -> str:
         """The number expansion of gladia-4: expand_written_numbers, plus the numbers
         gladia-3 leaves as words (see read_compound_numbers), leaving currency symbols
@@ -257,9 +290,13 @@ class SwedishOperators(LanguageOperators):
         )
 
     def expand_contractions_and_short_forms(self, text: str) -> str:
-        """expand_contractions, plus the spoken "dom" read as "de" where it is the
-        pronoun ("dom kommer"), not the noun ("tingsrättens dom")."""
-        return self.expand_contractions(_pronoun_dom_to_de(text))
+        """Read the spoken "dom" as "de" where it is the pronoun ("dom kommer"),
+        not the noun ("tingsrättens dom").
+
+        Later presets call this method rather than expand_contractions, so the
+        gladia-3 Swedish surface-form rewrites stay off their locked outputs.
+        """
+        return _pronoun_dom_to_de(text)
 
     def get_word_replacements(self) -> dict[str, str]:
         from normalization.languages.swedish.replacements import SWEDISH_REPLACEMENTS
