@@ -149,3 +149,45 @@ def test_glide_ya_is_not_a_general_rule(a: str, b: str) -> None:
 )
 def test_numbers(text: str, expected: str) -> None:
     assert load_pipeline("gladia-5", "hi").normalize(text) == expected
+
+
+@pytest.mark.parametrize(
+    ("digits", "words", "expected"),
+    [
+        ("5 लाख", "पांच लाख", "500000"),
+        ("५ लाख", "पाँच लाख", "500000"),
+        ("2 सौ", "दो सौ", "200"),
+        ("10 हज़ार रुपये", "दस हज़ार रुपये", "10000 रुपए"),
+        ("5 करोड़", "पांच करोड़", "50000000"),
+        ("2 अरब", "दो अरब", "2000000000"),
+        ("3 लाख 25 हजार", "तीन लाख पच्चीस हजार", "325000"),
+        ("दो लाख 50 हजार", "दो लाख पचास हजार", "250000"),
+        ("50 हजार करोड़", "पचास हजार करोड़", "500000000000"),
+        ("2 हजार 500 रुपये", "दो हजार पांच सौ रुपये", "2500 रुपए"),
+        ("3 हजार दो सौ पचास", "तीन हजार दो सौ पचास", "3250"),
+        ("1.5 लाख", "एक लाख पचास हजार", "150000"),
+        ("उसने 5 लाख दिए।", "उसने पांच लाख दिए।", "उसने 500000 दिए"),
+        # Punctuation ends a number.
+        ("5 लाख, 6 हजार", "पांच लाख, छह हजार", "500000 6000"),
+    ],
+)
+def test_digit_count_before_a_scale_word(
+    digits: str, words: str, expected: str
+) -> None:
+    pipeline = load_pipeline("gladia-5", "hi")
+    assert pipeline.normalize(digits) == pipeline.normalize(words) == expected
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("5 लाख 6 लाख", "500000 600000"),
+        ("2 हजार 2024 में", "2000 2024 में"),
+        ("2-3 लाख", "2 300000"),
+        # Not a whole number: left as it was.
+        ("1.234567 लाख", "1.234567 100000"),
+        ("लाखों लोग", "लाखों लोग"),
+    ],
+)
+def test_digit_count_keeps_other_numbers_apart(text: str, expected: str) -> None:
+    assert load_pipeline("gladia-5", "hi").normalize(text) == expected
