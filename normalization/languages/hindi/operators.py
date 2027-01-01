@@ -4,6 +4,7 @@ from words2num2 import words2num_sentence
 
 from normalization.languages.base import LanguageConfig, LanguageOperators
 from normalization.languages.hindi.replacements import HINDI_REPLACEMENTS
+from normalization.languages.indian_scales import read_digit_scales
 from normalization.languages.registry import register_opt_in_language
 
 # Devanagari digits ० to ९ (U+0966-U+096F) become ASCII so that every numeric
@@ -55,6 +56,17 @@ _RE_NASAL_CONJUNCT = re.compile(
 _CHANDRABINDU_KEPT_STEMS = ("हँस", "अँगन")
 _RE_DEVANAGARI_WORD = re.compile(r"[ऀ-ॿ]+")
 
+# The scale words that words2num2 reads after a spelled-out count.
+_SCALES: dict[str, int] = {
+    "सौ": 100,
+    "हजार": 1_000,
+    "लाख": 100_000,
+    "करोड\u093c": 10_000_000,
+    "करो\u095c": 10_000_000,
+    "अरब": 1_000_000_000,
+    "खरब": 100_000_000_000,
+}
+
 HINDI_CONFIG = LanguageConfig(
     code="hi",
     # Email and technical symbols are read as the English words; "%" is
@@ -92,8 +104,13 @@ class HindiOperators(LanguageOperators):
         """Convert spelled-out Hindi numbers to digits (पच्चीस -> 25, तीन सौ पचास -> 350).
 
         words2num2 writes ordinals with Devanagari digits ("तीसरा" -> "३रा"):
-        they are turned to ASCII like the digits of the input.
+        they are turned to ASCII like the digits of the input. A digit count before a
+        scale word is read first (5 लाख -> 500000, like पांच लाख).
         """
+        text = read_digit_scales(text, _SCALES, self._read_words)
+        return self._read_words(text)
+
+    def _read_words(self, text: str) -> str:
         return words2num_sentence(text, lang=HINDI_CONFIG.code).translate(self._digits)
 
     def get_word_replacements(self) -> dict[str, str]:

@@ -66,3 +66,21 @@ def test_chandrabindu_is_not_folded() -> None:
 )
 def test_numbers(text: str, expected: str) -> None:
     assert load_pipeline("gladia-5", "bn").normalize(text) == expected
+
+
+@pytest.mark.parametrize(
+    ("digits", "words", "expected"),
+    [
+        ("৫ লাখ", "পাঁচ লাখ", "500000"),
+        ("১০ হাজার টাকা", "দশ হাজার টাকা", "10000 টাকা"),
+        ("২ কোটি", "দুই কোটি", "20000000"),
+        ("3 লাখ 25 হাজার", "তিন লাখ পঁচিশ হাজার", "325000"),
+        ("5 হাজার তিনশো পঞ্চাশ", "পাঁচ হাজার তিনশো পঞ্চাশ", "5350"),
+        ("1.5 লাখ", "এক লাখ পঞ্চাশ হাজার", "150000"),
+    ],
+)
+def test_digit_count_before_a_scale_word(
+    digits: str, words: str, expected: str
+) -> None:
+    pipeline = load_pipeline("gladia-5", "bn")
+    assert pipeline.normalize(digits) == pipeline.normalize(words) == expected

@@ -4,6 +4,7 @@ from words2num2 import words2num_sentence
 
 from normalization.languages.base import LanguageConfig, LanguageOperators
 from normalization.languages.bengali.replacements import BENGALI_REPLACEMENTS
+from normalization.languages.indian_scales import read_digit_scales
 from normalization.languages.registry import register_opt_in_language
 
 # Bengali digits ০ to ৯ (U+09E6-U+09EF) become ASCII so that every numeric step
@@ -45,6 +46,13 @@ _RE_SPOKEN_HUNDRED = re.compile(
     + r")(?:শো|শ| শো)(?![ঀ-৿])"
 )
 
+# The scale words that words2num2 reads after a spelled-out count.
+_SCALES: dict[str, int] = {
+    "হাজার": 1_000,
+    "লাখ": 100_000,
+    "কোটি": 10_000_000,
+}
+
 BENGALI_CONFIG = LanguageConfig(
     code="bn",
     # Email and technical symbols are read as the English words; "%" is
@@ -73,11 +81,16 @@ class BengaliOperators(LanguageOperators):
         """Convert spelled-out Bengali numbers to digits (পঁচিশ -> 25, তিনশো পঞ্চাশ -> 350).
 
         words2num2 writes ordinals with Bengali digits ("তৃতীয়" -> "৩য়"): they
-        are turned to ASCII like the digits of the input.
+        are turned to ASCII like the digits of the input. A digit count before a scale
+        word is read first (৫ লাখ -> 500000, like পাঁচ লাখ).
         """
         text = _RE_SPOKEN_HUNDRED.sub(
             lambda m: f"{_HUNDRED_COUNTS[m.group(1)]}{_HUNDRED}", text
         )
+        text = read_digit_scales(text, _SCALES, self._read_words)
+        return self._read_words(text)
+
+    def _read_words(self, text: str) -> str:
         return words2num_sentence(text, lang=BENGALI_CONFIG.code).translate(
             self._digits
         )
